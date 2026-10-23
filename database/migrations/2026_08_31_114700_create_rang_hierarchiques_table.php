@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        // Schema::create('rang_hierarchiques', function (Blueprint $table) {
+        //     $table->id();
+        //     $table->timestamps();
+        // });
+
+        Schema::create('rangs_hierarchiques', function (Blueprint $table) {
+            $table->id();
+
+            $table->string('code')->unique();
+            $table->string('libelle');
+
+            // Permet de classer les rangs dans l'ordre hiérarchique
+            $table->unsignedInteger('niveau')->unique();
+
+            $table->text('description')->nullable();
+
+            $table->boolean('actif')->default(true);
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('rang_hierarchiques');
+    }
+};

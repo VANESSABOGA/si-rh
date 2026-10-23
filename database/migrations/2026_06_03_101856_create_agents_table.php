@@ -39,10 +39,13 @@ return new class extends Migration
             $table->string('statut')->default('actif');
             // actif, inactif, suspendu, sorti
 
+           
+
+
             $table->timestamps();
             $table->softDeletes();
-            
         });
+
     }
 
 

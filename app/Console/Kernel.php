@@ -13,6 +13,23 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         // $schedule->command('inspire')->hourly();
+        $schedule->command('conges:reporter-soldes')->yearlyOn(1, 1, '00:05');
+
+        // Traitement de la file d'attente des emails (QUEUE_CONNECTION=database)
+        // sur un hébergement sans superviseur : nécessite le cron "schedule:run".
+        if (config('queue.default') === 'database') {
+            $schedule->command('queue:work --stop-when-empty --tries=3 --max-time=55')
+                ->everyMinute()
+                ->withoutOverlapping();
+        }
+
+        // Purge des notifications applicatives lues depuis plus de 6 mois.
+        $schedule->call(function () {
+            \Illuminate\Notifications\DatabaseNotification::query()
+                ->whereNotNull('read_at')
+                ->where('read_at', '<', now()->subMonths(6))
+                ->delete();
+        })->weekly()->name('purge-notifications')->withoutOverlapping();
     }
 
     /**
@@ -20,7 +37,7 @@ class Kernel extends ConsoleKernel
      */
     protected function commands(): void
     {
-        $this->load(__DIR__.'/Commands');
+        $this->load(__DIR__ . '/Commands');
 
         require base_path('routes/console.php');
     }

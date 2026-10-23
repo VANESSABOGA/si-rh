@@ -48,7 +48,7 @@ return new class extends Migration
             $table->string('service_id')->nullable();
             $table->string('poste_id')->nullable();
             $table->string('superieur_id')->nullable();
-
+           
             $table->date('date_debut')->nullable();
             $table->date('date_fin')->nullable();
 

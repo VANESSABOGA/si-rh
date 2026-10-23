@@ -29,9 +29,12 @@ return new class extends Migration
             $table->id();
             $table->string('nom');                          // Ex: "Comptable"
             $table->string('code')->unique();               // Ex: "COMPTA"
-            $table->string('libelle');   
-             $table->string('categorie');                    // Ex: "Financier"
+            $table->string('libelle');
+            $table->string('categorie');                    // Ex: "Financier"
             $table->text('description')->nullable();
+            // departement_id
+            $table->string('departement_id')->nullable();
+            $table->string('direction_id')->nullable();
             $table->boolean('actif')->default(true);
             $table->timestamps();
         });

@@ -11,6 +11,7 @@ use Laravel\Sanctum\HasApiTokens;
 // app/Models/User.php
 use Spatie\Permission\Traits\HasRoles;
 
+
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
@@ -24,8 +25,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        // 'roles',
     ];
 
+    //ALTER TABLE `users` ADD `roles` ENUM('admin','rh','manager','agent','default') NOT NULL DEFAULT 'agent' AFTER `email`;
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -44,4 +47,9 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    public function agent()
+    {
+        return $this->belongsTo(Agent::class, 'id', 'uuid');
+    }
 }

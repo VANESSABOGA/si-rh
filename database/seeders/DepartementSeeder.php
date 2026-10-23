@@ -21,16 +21,22 @@ class DepartementSeeder extends Seeder
             ['libelle' => 'Direction Générale', 'code' => 'DG', 'direction_id' => 1],
             ['libelle' => 'Audit Interne', 'code' => 'AUDI', 'direction_id' => 1],
             ['libelle' => 'Contrôle Interne', 'code' => 'CINT', 'direction_id' => 1],
-            ['libelle' => 'Stratégie & Développement', 'code' => 'STRA', 'direction_id' => 1],
+            ['libelle' => 'Relation Publique', 'code' => 'RELP', 'direction_id' => 1],
 
             // DIRECTION MARKETING, COMMUNICATION ET RELATIONS CLIENTS (2)
             ['libelle' => 'Marketing & Communication', 'code' => 'MKTG', 'direction_id' => 2],
             ['libelle' => 'Relation Client', 'code' => 'RELC', 'direction_id' => 2],
             ['libelle' => 'Digital & E-commerce', 'code' => 'DIGE', 'direction_id' => 2],
 
+
             // DIRECTION DU DEVELOPPEMENT COMMERCIAL (3)
-            ['libelle' => 'Direction Commerciale', 'code' => 'DCOM', 'direction_id' => 3],
             ['libelle' => 'Développement Commercial', 'code' => 'DEVCO', 'direction_id' => 3],
+            ['libelle' => 'Particuliers', 'code' => 'DCOM', 'direction_id' => 3],
+            ['libelle' => 'Direct Entreprise', 'code' => 'DENT', 'direction_id' => 3],
+            ['libelle' => 'Bancassurance', 'code' => 'BANCASS', 'direction_id' => 3],
+            ['libelle' => 'Courtiers', 'code' => 'COUR', 'direction_id' => 3],
+            ['libelle' => 'Agent Generale', 'code' => 'AG', 'direction_id' => 3],
+
 
             // DIRECTION TECHNIQUE ET ACTUARIAT (4)
             ['libelle' => 'Gestion des Contrats Vie', 'code' => 'GCV', 'direction_id' => 4],
@@ -51,7 +57,7 @@ class DepartementSeeder extends Seeder
             ['libelle' => 'Gestion des Placements', 'code' => 'GPLA', 'direction_id' => 5],
             ['libelle' => 'Gestion Actif-Passif (ALM)', 'code' => 'ALM', 'direction_id' => 5],
             ['libelle' => 'Trésorerie', 'code' => 'TRES', 'direction_id' => 5],
-
+            
             // DIRECTION CONTROLE ET CONFORMITE (6)
             ['libelle' => 'Conformité & Compliance', 'code' => 'CONF', 'direction_id' => 6],
             ['libelle' => 'Lutte Anti-Blanchiment', 'code' => 'LCBF', 'direction_id' => 6],
@@ -65,6 +71,7 @@ class DepartementSeeder extends Seeder
             ['libelle' => 'Relations Sociales', 'code' => 'RELS', 'direction_id' => 7],
             ['libelle' => 'Transformation', 'code' => 'TDIG', 'direction_id' => 7],
             ['libelle' => 'Moyens generaux', 'code' => 'ACHA', 'direction_id' => 7],
+            ['libelle' => 'Stratégie & Développement', 'code' => 'STRA', 'direction_id' => 7],
 
             // DIRECTION DES SYSTEMES D'INFORMATION (8)
             ['libelle' => 'Développement Applicatif', 'code' => 'DEVA', 'direction_id' => 8],
@@ -81,7 +88,6 @@ class DepartementSeeder extends Seeder
                     'direction_id' => $dept['direction_id']
                 ]
             );
-            
         }
     }
 }

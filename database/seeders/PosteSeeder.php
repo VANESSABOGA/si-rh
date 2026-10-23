@@ -4,377 +4,420 @@ namespace Database\Seeders;
 
 use App\Models\Departement;
 use App\Models\Poste;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class PosteSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-    // public function run(): void
-    // {
-    //     // $postes = [
-    //     //     // Formation
-    //     //     ['nom' => 'Stagiaire',          'code' => 'STAGE',   'categorie' => 'Formation', 'code_departement' => ''],
-    //     //     ['nom' => 'Alternant',          'code' => 'ALTER',   'categorie' => 'Formation'],
-    //     //     ['nom' => 'Assistant junior',   'code' => 'ASJR',    'categorie' => 'Formation'],
-
-    //     //     // Opérationnel
-    //     //     ['nom' => 'Assistant administratif', 'code' => 'ASAD', 'categorie' => 'Opérationnel'],
-    //     //     ['nom' => 'Secrétaire',              'code' => 'SECR', 'categorie' => 'Opérationnel'],
-    //     //     ['nom' => 'Secrétaire de direction', 'code' => 'SDIR', 'categorie' => 'Opérationnel'],
-    //     //     ['nom' => 'Agent administratif',     'code' => 'AGAD', 'categorie' => 'Opérationnel'],
-    //     //     ['nom' => 'Chargé d\'accueil',       'code' => 'ACCU', 'categorie' => 'Opérationnel'],
-    //     //     ['nom' => 'Chargé de clientèle', 'code' => 'CCLAS', 'categorie' => 'Opérationnel'],
-    //     //     ['nom' => 'Gestionnaire administratif', 'code' => 'GEAD', 'categorie' => 'Opérationnel'],
-    //     //     ['nom' => 'Assistant RH',            'code' => 'ASRH', 'categorie' => 'Opérationnel'],
-    //     //     ['nom' => 'Assistant comptable',     'code' => 'ASCO', 'categorie' => 'Opérationnel'],
-    //     //     ['nom' => 'Assistant Juridique',     'code' => 'ASJU', 'categorie' => 'Opérationnel'],
-
-    //     //     // RH
-    //     //     ['nom' => 'Chargé de recrutement',  'code' => 'CHREC', 'categorie' => 'Ressources Humaines'],
-    //     //     ['nom' => 'Gestionnaire de paie',   'code' => 'GPAIE', 'categorie' => 'Ressources Humaines'],
-    //     //     ['nom' => 'Chargé de formation',    'code' => 'CHFOR', 'categorie' => 'Ressources Humaines'],
-    //     //     ['nom' => 'Responsable RH',         'code' => 'RESRH', 'categorie' => 'Ressources Humaines'],
-    //     //     ['nom' => 'DRH',                    'code' => 'DRH',   'categorie' => 'Ressources Humaines'],
-
-    //     //     // Management
-    //     //     ['nom' => 'Responsable administratif', 'code' => 'RESAD', 'categorie' => 'Management'],
-    //     //     ['nom' => 'Chef de service',            'code' => 'CHSV',  'categorie' => 'Management'],
-    //     //     ['nom' => 'Directeur administratif',    'code' => 'DIRAD', 'categorie' => 'Management'],
-    //     //     ['nom' => 'Secrétaire général',         'code' => 'SEGEN', 'categorie' => 'Management'],
-    //     //     ['nom' => 'Directeur général adjoint',  'code' => 'DGA',   'categorie' => 'Management'],
-    //     //     ['nom' => 'Directeur général',          'code' => 'DG',    'categorie' => 'Management'],
-
-    //     //     // Financier
-    //     //     ['nom' => 'Comptable',              'code' => 'COMPT', 'categorie' => 'Financier'],
-    //     //     ['nom' => 'Contrôleur de gestion',  'code' => 'CDGE',  'categorie' => 'Financier'],
-    //     //     ['nom' => 'Responsable financier',  'code' => 'RESFI', 'categorie' => 'Financier'],
-    //     //     ['nom' => 'Directeur financier',    'code' => 'DAF',   'categorie' => 'Financier'],
-    //     //     ['nom' => 'Auditeur interne',        'code' => 'AUDIT', 'categorie' => 'Financier'],
-
-    //     //     // Juridique
-    //     //     ['nom' => 'Juriste',                'code' => 'JURIS', 'categorie' => 'Juridique'],
-    //     //     ['nom' => 'Responsable conformité', 'code' => 'CONFO', 'categorie' => 'Juridique'],
-    //     //     ['nom' => 'Responsable qualité',    'code' => 'QUALI', 'categorie' => 'Juridique'],
-
-    //     //     // Marketing
-    //     //     ['nom' => 'Responsable marketing',  'code' => 'RESMA', 'categorie' => 'Marketing'],
-    //     //     ['nom' => 'Directeur marketing',    'code' => 'DIRMA', 'categorie' => 'Marketing'],
-
-    //     //     //sTRATEGIE
-    //     //     ['nom' => 'Responsable stratégie',  'code' => 'RESS', 'categorie' => 'Stratégie'],
-    //     //     ['nom' => 'Directeur stratégie',    'code' => 'DIRS', 'categorie' => 'Stratégie'],
-
-    //     //     ['nom' => 'Gestionnaire ALM',              'code' => 'GALM',  'categorie' => 'Financier'],
-    //     //     ['nom' => 'Gestionnaire de portefeuille',  'code' => 'GPORTF', 'categorie' => 'Financier'],
-
-    //     //     //ACTUARIAT
-    //     //     ['nom' => 'Responsable Actuariat',  'code' => 'RESAC', 'categorie' => 'Actuariat'],
-    //     //     ['nom' => 'Directeur Technique et Actuariat',    'code' => 'DIRAC', 'categorie' => 'Actuariat'],
-    //     //     // Gestion contrats
-    //     //     ['nom' => 'Gestionnaire de contrats vie',  'code' => 'GCVIE', 'categorie' => 'Actuariat'],
-    //     //     ['nom' => 'Gestionnaire de prestations',   'code' => 'GPRES', 'categorie' => 'Actuariat'],
-    //     //     ['nom' => 'Gestionnaire sinistres vie',     'code' => 'GSINI', 'categorie' => 'Actuariat'],
-    //     //     ['nom' => 'Chargé de liquidation',         'code' => 'CHLIQ', 'categorie' => 'Actuariat'],
-    //     //     ['nom' => 'Technicien en assurance vie',   'code' => 'TASVI', 'categorie' => 'Actuariat'],
-    //     //     ['nom' => 'Gestionnaire back-office',      'code' => 'GBOFF', 'categorie' => 'Actuariat'],
-    //     //     ['nom' => 'Gestionnaire de portefeuille',  'code' => 'GPORT', 'categorie' => 'Actuariat'],
-
-    //     //     // IT / Logistique
-    //     //     ['nom' => 'Responsable informatique', 'code' => 'DSI',  'categorie' => 'Informatique'],
-    //     //     ['nom' => 'Responsable informatique Adjoint', 'code' => 'DSI-AD',  'categorie' => 'Informatique'],
-    //     //     ['nom' => 'Technicien IT',   'code' => 'TECH', 'categorie' => 'Informatique'],
-    //     //     ['nom' => 'Developpeur',   'code' => 'DEV', 'categorie' => 'Informatique'],
-    //     //     ['nom' => 'Gestionnaire de base de données',   'code' => 'GDB', 'categorie' => 'Informatique'],
-    //     //     ['nom' => 'Data Analyste',   'code' => 'DATA', 'categorie' => 'Informatique'],
-    //     //     ['nom' => 'Chef de projet',   'code' => 'CHPRI', 'categorie' => 'Informatique'],
-    //     //     ['nom' => 'Securité informatique',   'code' => 'SEC', 'categorie' => 'Informatique'],
-    //     //     ['nom' => 'UX Designer',   'code' => 'UX', 'categorie' => 'Informatique'],
-
-
-
-    //     //     ['nom' => 'Responsable logistique',    'code' => 'LOGO', 'categorie' => 'Logistique'],
-    //     //     ['nom' => 'Chargé des achats',         'code' => 'ACHA', 'categorie' => 'Logistique'],
-
-    //     // ];
-
-
-
-    //     foreach ($postes as $poste) {
-    //         Poste::create($poste);
-    //     }
-    // }
-
     public function run(): void
     {
+        // Récupération des départements sous la forme :
+        // ['CODE_DEPARTEMENT' => ID]
         $departements = Departement::pluck('id', 'code');
 
         $postes = [
 
+            // ============================================================
             // DIRECTION GENERALE
+            // ============================================================
             [
+                'nom' => 'Directeur Général',
                 'libelle' => 'Directeur Général',
                 'code' => 'DG',
-                'departement_id' => $departements['DG'],
+                'categorie' => 'Direction',
+                'departement_code' => 'DG',
             ],
             [
+                'nom' => 'Directeur Général Adjoint',
                 'libelle' => 'Directeur Général Adjoint',
                 'code' => 'DGA',
-                'departement_id' => $departements['DG'],
+                'categorie' => 'Direction',
+                'departement_code' => 'DG',
             ],
             [
+                'nom' => 'Secrétaire Général',
                 'libelle' => 'Secrétaire Général',
                 'code' => 'SEGEN',
-                'departement_id' => $departements['DG'],
+                'categorie' => 'Direction',
+                'departement_code' => 'DG',
             ],
 
+            // ============================================================
             // AUDIT INTERNE
+            // ============================================================
             [
+                'nom' => 'Auditeur Interne',
                 'libelle' => 'Auditeur Interne',
                 'code' => 'AUDIT',
-                'departement_id' => $departements['AUDI'],
+                'categorie' => 'Audit',
+                'departement_code' => 'AUDI',
             ],
 
+            // ============================================================
             // STRATEGIE
+            // ============================================================
             [
+                'nom' => 'Directeur Stratégie',
                 'libelle' => 'Directeur Stratégie',
                 'code' => 'DIRS',
-                'departement_id' => $departements['STRA'],
+                'categorie' => 'Stratégie',
+                'departement_code' => 'STRA',
             ],
             [
+                'nom' => 'Responsable Stratégie',
                 'libelle' => 'Responsable Stratégie',
                 'code' => 'RESS',
-                'departement_id' => $departements['STRA'],
+                'categorie' => 'Stratégie',
+                'departement_code' => 'STRA',
             ],
 
+            // ============================================================
             // MARKETING
+            // ============================================================
             [
+                'nom' => 'Directeur Marketing',
                 'libelle' => 'Directeur Marketing',
                 'code' => 'DIRMA',
-                'departement_id' => $departements['MKTG'],
+                'categorie' => 'Marketing',
+                'departement_code' => 'MKTG',
             ],
             [
+                'nom' => 'Responsable Marketing',
                 'libelle' => 'Responsable Marketing',
                 'code' => 'RESMA',
-                'departement_id' => $departements['MKTG'],
+                'categorie' => 'Marketing',
+                'departement_code' => 'MKTG',
             ],
 
+            // ============================================================
             // RELATION CLIENT
+            // ============================================================
             [
+                'nom' => 'Chargé de Clientèle',
                 'libelle' => 'Chargé de Clientèle',
                 'code' => 'CCLAS',
-                'departement_id' => $departements['RELC'],
+                'categorie' => 'Commercial',
+                'departement_code' => 'RELC',
             ],
             [
+                'nom' => 'Chargé d’Accueil',
                 'libelle' => 'Chargé d’Accueil',
                 'code' => 'ACCU',
-                'departement_id' => $departements['RELC'],
+                'categorie' => 'Commercial',
+                'departement_code' => 'RELC',
             ],
 
+            // ============================================================
             // DEVELOPPEMENT COMMERCIAL
+            // ============================================================
             [
+                'nom' => 'Responsable Commercial',
                 'libelle' => 'Responsable Commercial',
                 'code' => 'RESCOM',
-                'departement_id' => $departements['DEVCO'],
+                'categorie' => 'Commercial',
+                'departement_code' => 'DEVCO',
             ],
             [
+                'nom' => 'Chargé d’Affaires',
                 'libelle' => 'Chargé d’Affaires',
                 'code' => 'CHAFF',
-                'departement_id' => $departements['DEVCO'],
+                'categorie' => 'Commercial',
+                'departement_code' => 'DEVCO',
             ],
 
+            // ============================================================
             // CONTRATS VIE
+            // ============================================================
             [
+                'nom' => 'Gestionnaire de Contrats Vie',
                 'libelle' => 'Gestionnaire de Contrats Vie',
                 'code' => 'GCVIE',
-                'departement_id' => $departements['GCV'],
+                'categorie' => 'Opérationnel',
+                'departement_code' => 'GCV',
             ],
             [
+                'nom' => 'Technicien Assurance Vie',
                 'libelle' => 'Technicien Assurance Vie',
                 'code' => 'TASVI',
-                'departement_id' => $departements['GCV'],
+                'categorie' => 'Opérationnel',
+                'departement_code' => 'GCV',
             ],
 
+            // ============================================================
             // PRESTATIONS
+            // ============================================================
             [
+                'nom' => 'Gestionnaire de Prestations',
                 'libelle' => 'Gestionnaire de Prestations',
                 'code' => 'GPRES',
-                'departement_id' => $departements['GPRE'],
+                'categorie' => 'Opérationnel',
+                'departement_code' => 'GPRE',
             ],
 
+            // ============================================================
             // SINISTRES
+            // ============================================================
             [
+                'nom' => 'Gestionnaire Sinistres',
                 'libelle' => 'Gestionnaire Sinistres',
                 'code' => 'GSINI',
-                'departement_id' => $departements['GSIN'],
+                'categorie' => 'Opérationnel',
+                'departement_code' => 'GSIN',
             ],
             [
+                'nom' => 'Chargé de Liquidation',
                 'libelle' => 'Chargé de Liquidation',
                 'code' => 'CHLIQ',
-                'departement_id' => $departements['GSIN'],
+                'categorie' => 'Opérationnel',
+                'departement_code' => 'GSIN',
             ],
 
+            // ============================================================
             // BACK OFFICE
+            // ============================================================
             [
+                'nom' => 'Gestionnaire Back-Office',
                 'libelle' => 'Gestionnaire Back-Office',
                 'code' => 'GBOFF',
-                'departement_id' => $departements['BOFF'],
+                'categorie' => 'Opérationnel',
+                'departement_code' => 'BOFF',
             ],
 
+            // ============================================================
             // ACTUARIAT
+            // ============================================================
             [
+                'nom' => 'Actuaire',
                 'libelle' => 'Actuaire',
                 'code' => 'ACTUA',
-                'departement_id' => $departements['ACVI'],
+                'categorie' => 'Actuariat',
+                'departement_code' => 'ACVI',
             ],
             [
+                'nom' => 'Responsable Actuariat',
                 'libelle' => 'Responsable Actuariat',
                 'code' => 'RESAC',
-                'departement_id' => $departements['ACVI'],
+                'categorie' => 'Actuariat',
+                'departement_code' => 'ACVI',
             ],
             [
+                'nom' => 'Directeur Technique et Actuariat',
                 'libelle' => 'Directeur Technique et Actuariat',
                 'code' => 'DIRAC',
-                'departement_id' => $departements['ACVI'],
+                'categorie' => 'Actuariat',
+                'departement_code' => 'ACVI',
             ],
 
+            // ============================================================
             // RISQUES
+            // ============================================================
             [
+                'nom' => 'Risk Manager',
                 'libelle' => 'Risk Manager',
                 'code' => 'RISK',
-                'departement_id' => $departements['GRIS'],
+                'categorie' => 'Risques',
+                'departement_code' => 'GRIS',
             ],
 
+            // ============================================================
             // COMPTABILITE
+            // ============================================================
             [
+                'nom' => 'Assistant Comptable',
                 'libelle' => 'Assistant Comptable',
                 'code' => 'ASCO',
-                'departement_id' => $departements['COMP'],
+                'categorie' => 'Financier',
+                'departement_code' => 'COMP',
             ],
             [
+                'nom' => 'Comptable',
                 'libelle' => 'Comptable',
                 'code' => 'COMPT',
-                'departement_id' => $departements['COMP'],
+                'categorie' => 'Financier',
+                'departement_code' => 'COMP',
             ],
             [
+                'nom' => 'Chef Comptable',
                 'libelle' => 'Chef Comptable',
                 'code' => 'CHEFC',
-                'departement_id' => $departements['COMP'],
+                'categorie' => 'Financier',
+                'departement_code' => 'COMP',
             ],
 
+            // ============================================================
             // CONTROLE DE GESTION
+            // ============================================================
             [
+                'nom' => 'Contrôleur de Gestion',
                 'libelle' => 'Contrôleur de Gestion',
                 'code' => 'CDGE',
-                'departement_id' => $departements['CDGE'],
+                'categorie' => 'Financier',
+                'departement_code' => 'CDGE',
             ],
 
+            // ============================================================
             // TRESORERIE
+            // ============================================================
             [
+                'nom' => 'Trésorier',
                 'libelle' => 'Trésorier',
                 'code' => 'TRESO',
-                'departement_id' => $departements['TRES'],
+                'categorie' => 'Financier',
+                'departement_code' => 'TRES',
             ],
 
+            // ============================================================
             // CONFORMITE
+            // ============================================================
             [
+                'nom' => 'Responsable Conformité',
                 'libelle' => 'Responsable Conformité',
                 'code' => 'CONFO',
-                'departement_id' => $departements['CONF'],
+                'categorie' => 'Juridique',
+                'departement_code' => 'CONF',
             ],
 
+            // ============================================================
             // CONTENTIEUX
+            // ============================================================
             [
+                'nom' => 'Juriste',
                 'libelle' => 'Juriste',
                 'code' => 'JURIS',
-                'departement_id' => $departements['CONT'],
+                'categorie' => 'Juridique',
+                'departement_code' => 'CONT',
             ],
             [
+                'nom' => 'Assistant Juridique',
                 'libelle' => 'Assistant Juridique',
                 'code' => 'ASJU',
-                'departement_id' => $departements['CONT'],
+                'categorie' => 'Juridique',
+                'departement_code' => 'CONT',
             ],
 
+            // ============================================================
             // RH
+            // ============================================================
             [
+                'nom' => 'DRH',
                 'libelle' => 'DRH',
                 'code' => 'DRH',
-                'departement_id' => $departements['RECR'],
+                'categorie' => 'Ressources Humaines',
+                'departement_code' => 'RECR',
             ],
             [
+                'nom' => 'Chargé de Recrutement',
                 'libelle' => 'Chargé de Recrutement',
                 'code' => 'CHREC',
-                'departement_id' => $departements['RECR'],
+                'categorie' => 'Ressources Humaines',
+                'departement_code' => 'RECR',
             ],
             [
+                'nom' => 'Chargé de Formation',
                 'libelle' => 'Chargé de Formation',
                 'code' => 'CHFOR',
-                'departement_id' => $departements['FORM'],
+                'categorie' => 'Ressources Humaines',
+                'departement_code' => 'FORM',
             ],
             [
+                'nom' => 'Gestionnaire de Paie',
                 'libelle' => 'Gestionnaire de Paie',
                 'code' => 'GPAIE',
-                'departement_id' => $departements['PAIE'],
+                'categorie' => 'Ressources Humaines',
+                'departement_code' => 'PAIE',
             ],
 
+            // ============================================================
             // DSI
+            // ============================================================
             [
+                'nom' => 'Responsable Informatique',
                 'libelle' => 'Responsable Informatique',
                 'code' => 'DSI',
-                'departement_id' => $departements['DEVA'],
+                'categorie' => 'Informatique',
+                'departement_code' => 'DEVA',
             ],
             [
+                'nom' => 'Développeur',
                 'libelle' => 'Développeur',
                 'code' => 'DEV',
-                'departement_id' => $departements['DEVA'],
+                'categorie' => 'Informatique',
+                'departement_code' => 'DEVA',
             ],
             [
+                'nom' => 'Chef de Projet',
                 'libelle' => 'Chef de Projet',
                 'code' => 'CHPRI',
-                'departement_id' => $departements['DEVA'],
+                'categorie' => 'Informatique',
+                'departement_code' => 'DEVA',
             ],
             [
+                'nom' => 'Administrateur Base de Données',
                 'libelle' => 'Administrateur Base de Données',
                 'code' => 'GDB',
-                'departement_id' => $departements['DATA'],
+                'categorie' => 'Informatique',
+                'departement_code' => 'DATA',
             ],
             [
+                'nom' => 'Data Analyst',
                 'libelle' => 'Data Analyst',
                 'code' => 'DATA',
-                'departement_id' => $departements['DATA'],
+                'categorie' => 'Informatique',
+                'departement_code' => 'DATA',
             ],
             [
+                'nom' => 'Technicien IT',
                 'libelle' => 'Technicien IT',
                 'code' => 'TECH',
-                'departement_id' => $departements['INFR'],
+                'categorie' => 'Informatique',
+                'departement_code' => 'INFR',
             ],
 
+            // ============================================================
             // LOGISTIQUE
+            // ============================================================
             [
+                'nom' => 'Responsable Logistique',
                 'libelle' => 'Responsable Logistique',
                 'code' => 'LOGO',
-                'departement_id' => $departements['ACHA'],
+                'categorie' => 'Logistique',
+                'departement_code' => 'ACHA',
             ],
             [
+                'nom' => 'Chargé des Achats',
                 'libelle' => 'Chargé des Achats',
                 'code' => 'ACHA',
-                'departement_id' => $departements['ACHA'],
+                'categorie' => 'Logistique',
+                'departement_code' => 'ACHA',
             ],
         ];
 
         foreach ($postes as $poste) {
+
+            // Vérification de l'existence du département
+            if (!isset($departements[$poste['departement_code']])) {
+                $this->command->warn(
+                    "Département introuvable : {$poste['departement_code']} " .
+                    "pour le poste {$poste['libelle']}"
+                );
+
+                continue;
+            }
+
             Poste::updateOrCreate(
                 [
                     'code' => $poste['code'],
-                    'libelle' => $poste['libelle'],
-                    'nom' => $poste['libelle'],
-                    'departement_id' => $poste['departement_id']
                 ],
-
-                $poste
+                [
+                    'nom' => $poste['nom'],
+                    'libelle' => $poste['libelle'],
+                    'categorie' => $poste['categorie'],
+                    'departement_id' => (string) $departements[$poste['departement_code']],
+                    'direction_id' => null,
+                    'actif' => true,
+                ]
             );
         }
+
+        $this->command->info('Postes enregistrés avec succès.');
     }
 }
