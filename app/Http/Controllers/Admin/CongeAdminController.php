@@ -399,6 +399,7 @@ class CongeAdminController extends Controller
         // 1. Agents sous ma responsabilité DIRECTE
         // ============================================================
         $agentsDirects = Agent::query()
+            ->whereNotIn('statut', ['inactif', 'Inactif', 'sorti', 'Sorti'])
             ->whereHas('affectationActuelle', function ($q) use ($agent) {
                 $q->where('superieur_id', $agent->id)
                     ->where('statut', 'actif');
@@ -575,7 +576,7 @@ class CongeAdminController extends Controller
     }
 
 
-    public function organigramme(Request $request): View
+    public function organigramme_27102026(Request $request): View
     {
         $user  = Auth::user();
         $agent = $user?->agent;
@@ -691,6 +692,385 @@ class CongeAdminController extends Controller
             'demandesEnAttente'    => 0, // optionnel : compter les congés N1
         ]);
     }
+
+    // ============================================================
+    // ORGANIGRAMME RÉCURSIF (N+1 à N+4)
+    // ============================================================
+
+    public function organigramme(Request $request): View
+    {
+        $user  = Auth::user();
+        $agent = $user?->agent;
+
+        abort_if(! $agent, 403, "Aucun agent associé à ce compte.");
+
+        // 1. Construction de l'arbre récursif
+        $arbre = $this->construireArbreRecursif($agent, profondeurMax: 10);
+
+        // 2. Tous les IDs présents dans l'arbre
+        $tousLesIds = $this->collecterIdsArbre($arbre);
+
+        // 3. Congés en cours
+        $congeEnCours = DemandeConge::query()
+            ->whereIn('agent_id', $tousLesIds)
+            ->where('statut', StatutDemandeConge::VALIDEE_RH->value)
+            ->where('date_debut', '<=', now())
+            ->where('date_fin', '>=', now())
+            ->orderByDesc('date_debut')
+            ->get()
+            ->keyBy('agent_id');
+
+        // 4. Marquage récursif des congés
+        $this->marquerCongesRecursif($arbre, $congeEnCours);
+
+        // 5. KPIs
+        $nbTotal     = count($tousLesIds);
+        $nbParNiveau = $this->compterParNiveau($arbre);
+
+        return view('conges.organigramme', [
+            'moi'               => $agent,
+            'monSuperieur'      => $agent->mon_superieur,
+            'arbre'             => $arbre,
+            'nbTotal'           => $nbTotal,
+            'nbParNiveau'       => $nbParNiveau,
+            'demandesEnAttente' => DemandeConge::query()
+                ->whereIn('agent_id', $tousLesIds)
+                ->where('statut', StatutDemandeConge::EN_ATTENTE_N1->value)
+                ->count(),
+        ]);
+    }
+
+    private function construireArbreRecursif(Agent $racine, int $profondeurMax = 10): array
+    {
+        return $this->chargerEnfants($racine, niveau: 1, profondeurMax: $profondeurMax);
+    }
+
+
+    private function chargerEnfants(Agent $parent, int $niveau, int $profondeurMax): array
+    {
+        if ($niveau > $profondeurMax) {
+            return [];
+        }
+
+        $enfants = Agent::query()
+            // ->whereNotIn('statut', ['inactif', 'Inactif', 'sorti', 'Sorti'])
+            ->whereHas('affectationActuelle', function ($q) use ($parent) {
+                $q->where('superieur_id', $parent->id)
+                    ->where('statut', 'actif');
+            })
+            ->with([
+                'affectationActuelle.direction',
+                'affectationActuelle.departement',   // ← déjà chargé
+                'affectationActuelle.service',       // ← déjà chargé
+                'affectationActuelle.poste',
+                'affectationActuelle.superviseur',
+                'contacts',
+            ])
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
+
+        return $enfants->map(function ($enfant) use ($niveau, $profondeurMax) {
+            $aff = $enfant->affectationActuelle;
+
+            // Détermination du rôle selon le niveau
+            $roleLabel = match (true) {
+                $niveau === 1 => 'Chef de Département',
+                $niveau === 2, $niveau === 3 => 'Chef de Service',
+                default => 'Agent',
+            };
+
+            // Icône associée
+            $roleIcon = match (true) {
+                $niveau === 1 => 'bx-building-house',
+                $niveau === 2, $niveau === 3 => 'bx-buildings',
+                default => 'bx-user',
+            };
+
+$subordonnes = $this->chargerEnfants(
+    $enfant,
+    $niveau + 1,
+    $profondeurMax
+);
+
+$roleLabel = !empty($subordonnes) ? 'Responsable' : 'Agent';
+
+$roleIcon = !empty($subordonnes) ? 'bx-buildings' : 'bx-user';
+
+            return [
+                'agent'       => $enfant,
+                'niveau'      => $niveau,
+
+                // ✅ Contexte organisationnel
+                'role_label'  => $roleLabel,
+                'role_icon'   => $roleIcon,
+                'departement' => $aff?->departement?->libelle,
+                'service'     => $aff?->service?->libelle,
+                'direction'   => $aff?->direction?->libelle,
+
+                'subordonnes' => $subordonnes,
+            ];
+        })->all();
+    }
+
+    // ============================================================
+    // ORGANIGRAMME RÉCURSIF (N+1 à N+10)
+    // ============================================================
+
+    public function organigramme2(Request $request): View
+    {
+        $user  = Auth::user();
+        $agent = $user?->agent;
+
+        abort_if(! $agent, 403, "Aucun agent associé à ce compte.");
+
+        // 1. Construction de l'arbre récursif
+        $arbre = $this->construireArbreRecursif($agent, profondeurMax: 10);
+
+        // 2. Tous les IDs présents dans l'arbre
+        $tousLesIds = $this->collecterIdsArbre($arbre);
+
+        // 3. Congés en cours
+        $congeEnCours = DemandeConge::query()
+            ->whereIn('agent_id', $tousLesIds)
+            ->where('statut', StatutDemandeConge::VALIDEE_RH->value)
+            ->where('date_debut', '<=', now())
+            ->where('date_fin', '>=', now())
+            ->orderByDesc('date_debut')
+            ->get()
+            ->keyBy('agent_id');
+
+        // 4. Marquage récursif des congés
+        $this->marquerCongesRecursif($arbre, $congeEnCours);
+
+        // 5. KPIs
+        $nbTotal     = count($tousLesIds);
+        $nbParNiveau = $this->compterParNiveau($arbre);
+
+        return view('conges.organigramme', [
+            'moi'               => $agent,
+            'monSuperieur'      => $agent->mon_superieur,
+            'arbre'             => $arbre,
+            'nbTotal'           => $nbTotal,
+            'nbParNiveau'       => $nbParNiveau,
+            'demandesEnAttente' => DemandeConge::query()
+                ->whereIn('agent_id', $tousLesIds)
+                ->where('statut', StatutDemandeConge::EN_ATTENTE_N1->value)
+                ->count(),
+        ]);
+    }
+
+
+
+    private function chargerEnfants3(Agent $parent, int $niveau, int $profondeurMax): array
+    {
+        if ($niveau > $profondeurMax) {
+            return [];
+        }
+
+        $enfants = Agent::query()
+            // ->whereNotIn('statut', ['inactif', 'Inactif', 'sorti', 'Sorti'])
+            ->whereHas('affectationActuelle', function ($q) use ($parent) {
+                $q->where('superieur_id', $parent->id)
+                    ->where('statut', 'actif');
+            })
+            ->with([
+                'roles',                              // ← pour hasRole() dans determinerRole()
+                'affectationActuelle.direction',
+                'affectationActuelle.departement',
+                'affectationActuelle.service',
+                'affectationActuelle.poste',
+                'affectationActuelle.superviseur',
+                'contacts',
+            ])
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
+
+        return $enfants->map(function ($enfant) use ($niveau, $profondeurMax) {
+            $aff  = $enfant->affectationActuelle;
+            $role = $this->determinerRole($enfant, $niveau);
+
+            return [
+                'agent'       => $enfant,
+                'niveau'      => $niveau,
+
+                'role_label'  => $role['label'],
+                'role_icon'   => $role['icon'],
+                'role_class'  => $role['class'],
+
+                'departement' => $aff?->departement?->libelle,
+                'service'     => $aff?->service?->libelle,
+                'direction'   => $aff?->direction?->libelle,
+
+                'subordonnes' => $this->chargerEnfants($enfant, $niveau + 1, $profondeurMax),
+            ];
+        })->all();
+    }
+
+    /**
+     * Détermine le rôle métier d'un agent, indépendamment de son niveau N+x.
+     * Le niveau ne sert QUE de fallback si le poste / rôle ne permet pas de trancher.
+     *
+     * Règles métier :
+     *  - Directeur Adjoint (priorité 1 — testé avant Directeur, sinon conflit str_contains)
+     *  - Directeur
+     *  - Chef de Département
+     *  - Responsable / Chef de Service
+     *  - Agent (défaut)
+     */
+    private function determinerRole2(Agent $agent, int $niveau): array
+    {
+        $poste = strtolower($agent->affectationActuelle?->poste?->libelle ?? '');
+
+        // --- 1. Directeur Adjoint (AVANT Directeur !) ---
+        if (
+            str_contains($poste, 'directeur adjoint')
+            || str_contains($poste, 'directeur-adjoint')
+            || str_contains($poste, 'directrice adjointe')
+            || $agent->hasRole('directeur_adjoint')
+        ) {
+            return ['label' => 'Directeur Adjoint', 'icon' => 'bx-user-voice', 'class' => 'og-role-dir-adj'];
+        }
+
+        // --- 2. Directeur ---
+        if (
+            str_contains($poste, 'directeur')
+            || str_contains($poste, 'directrice')
+            || $agent->hasRole('directeur')
+        ) {
+            return ['label' => 'Directeur', 'icon' => 'bx-crown', 'class' => 'og-role-dir'];
+        }
+
+        // --- 3. Chef de Département ---
+        if (
+            str_contains($poste, 'chef de département')
+            || str_contains($poste, 'chef département')
+            || str_contains($poste, 'chef de departement')
+            || $agent->hasRole('chef_departement')
+        ) {
+            return ['label' => 'Chef de Département', 'icon' => 'bx-building-house', 'class' => 'og-role-dept'];
+        }
+
+        // --- 4. Responsable / Chef de Service ---
+        if (
+            str_contains($poste, 'responsable')
+            || str_contains($poste, 'chef de service')
+            || str_contains($poste, 'chef service')
+            || $agent->hasRole('responsable')
+            || $agent->hasRole('chef_service')
+        ) {
+            return ['label' => 'Responsable', 'icon' => 'bx-buildings', 'class' => 'og-role-service'];
+        }
+
+        // --- 5. Fallback : rôle déduit du niveau ---
+        return match (true) {
+            $niveau === 1 => ['label' => 'Chef de Département', 'icon' => 'bx-building-house', 'class' => 'og-role-dept'],
+            $niveau === 2 => ['label' => 'Responsable',         'icon' => 'bx-buildings',      'class' => 'og-role-service'],
+            default       => ['label' => 'Agent',               'icon' => 'bx-user',           'class' => 'og-role-agent'],
+        };
+    }
+
+    private function determinerRole(Agent $agent): array
+    {
+        // ✅ Accès via propriété (?->) — pas de ()
+        $poste = strtolower($agent->affectationActuelle?->poste?->libelle ?? '');
+
+        // --- 1. Directeur Adjoint (AVANT Directeur) ---
+        if (
+            str_contains($poste, 'directeur adjoint')
+            || str_contains($poste, 'directeur-adjoint')
+            || str_contains($poste, 'directrice adjointe')
+            || $agent->hasRole('directeur_adjoint')
+        ) {
+            return ['label' => 'Directeur Adjoint', 'icon' => 'bx-user-voice', 'class' => 'og-role-dir-adj'];
+        }
+
+        // --- 2. Directeur ---
+        if (
+            str_contains($poste, 'directeur')
+            || str_contains($poste, 'directrice')
+            || $agent->hasRole('directeur')
+        ) {
+            return ['label' => 'Directeur', 'icon' => 'bx-crown', 'class' => 'og-role-dir'];
+        }
+
+        // --- 3. Chef de Département ---
+        if (
+            str_contains($poste, 'chef de département')
+            || str_contains($poste, 'chef département')
+            || str_contains($poste, 'chef de departement')
+            || $agent->hasRole('chef_departement')
+        ) {
+            return ['label' => 'Chef de Département', 'icon' => 'bx-building-house', 'class' => 'og-role-dept'];
+        }
+
+        // --- 4. Responsable / Chef de Service ---
+        if (
+            str_contains($poste, 'responsable')
+            || str_contains($poste, 'chef de service')
+            || str_contains($poste, 'chef service')
+            || $agent->hasRole('responsable')
+            || $agent->hasRole('chef_service')
+        ) {
+            return ['label' => 'Responsable', 'icon' => 'bx-buildings', 'class' => 'og-role-service'];
+        }
+
+        // --- 5. Défaut : Agent (même si N+1) ---
+        return ['label' => 'Agent', 'icon' => 'bx-user', 'class' => 'og-role-agent'];
+    }
+
+
+
+
+
+
+
+    private function collecterIdsArbre(array $arbre): array
+    {
+        $ids = [];
+        foreach ($arbre as $noeud) {
+            $ids[] = $noeud['agent']->id;
+            if (!empty($noeud['subordonnes'])) {
+                $ids = array_merge($ids, $this->collecterIdsArbre($noeud['subordonnes']));
+            }
+        }
+        return $ids;
+    }
+
+
+
+    private function marquerCongesRecursif(array &$arbre, $congeEnCours): void
+    {
+        foreach ($arbre as &$noeud) {
+            $noeud['agent']->en_conge_actuel = $congeEnCours->has($noeud['agent']->id);
+            if (!empty($noeud['subordonnes'])) {
+                $this->marquerCongesRecursif($noeud['subordonnes'], $congeEnCours);
+            }
+        }
+        unset($noeud);
+    }
+
+
+    private function compterParNiveau(array $arbre): array
+    {
+        $counts = [];
+        $this->compterRecursif($arbre, $counts);
+        return $counts;
+    }
+
+
+    private function compterRecursif(array $arbre, array &$counts): void
+    {
+        foreach ($arbre as $noeud) {
+            $n = $noeud['niveau'];
+            $counts[$n] = ($counts[$n] ?? 0) + 1;
+            if (!empty($noeud['subordonnes'])) {
+                $this->compterRecursif($noeud['subordonnes'], $counts);
+            }
+        }
+    }
+
 
 
     /* ============================================================

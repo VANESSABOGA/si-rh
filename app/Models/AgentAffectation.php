@@ -17,6 +17,7 @@ class AgentAffectation extends Model
         'service_id',
         'poste_id',
         'rang_hierarchique_id',
+        'lieu_professionnel',
         'superieur_id',
         'date_debut',
         'date_fin',

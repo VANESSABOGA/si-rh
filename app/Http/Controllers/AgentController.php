@@ -1537,27 +1537,29 @@ class AgentController extends Controller
 
     private function queryAgents()
     {
-        return Agent::query()->with([
-            'contacts',
-            'urgences',
-            'habilitation',
+        return Agent::query()
+            // ->whereNotIn('statut', ['inactif', 'Inactif', 'sorti', 'Sorti'])
+            ->with([
+                'contacts',
+                'urgences',
+                'habilitation',
 
-            // Affectation active uniquement
-            'affectations' => fn($q) => $q->whereNull('date_fin')
-                ->latest('date_debut')
-                ->limit(1),
-            'affectations.direction',
-            'affectations.departement',
-            'affectations.service',
-            'affectations.poste',
-            'affectations.superviseur',
-            'affectations.superviseur.contacts',
+                // Affectation active uniquement
+                'affectations' => fn($q) => $q->whereNull('date_fin')
+                    ->latest('date_debut')
+                    ->limit(1),
+                'affectations.direction',
+                'affectations.departement',
+                'affectations.service',
+                'affectations.poste',
+                'affectations.superviseur',
+                'affectations.superviseur.contacts',
 
-            // Contrat actif uniquement
-            'contrats' => fn($q) => $q->where('statut', 'actif')
-                ->latest('date_debut')
-                ->limit(1),
-        ]);
+                // Contrat actif uniquement
+                'contrats' => fn($q) => $q->where('statut', 'actif')
+                    ->latest('date_debut')
+                    ->limit(1),
+            ]);
     }
 
 
@@ -1752,6 +1754,7 @@ class AgentController extends Controller
     public function listeAgents222(Request $request)
     {
         $mesAGENTS = $this->queryAgents()
+            // ->whereNotIn('statut', ['inactif', 'Inactif', 'sorti', 'Sorti'])
             ->orderBy('nom')
             ->orderBy('prenom')
             ->paginate(self::PER_PAGE)
@@ -1770,19 +1773,154 @@ class AgentController extends Controller
         );
     }
 
+    /**
+     * Prépare les statistiques et listes dérivées pour la vue liste-agents
+     * à partir d'une Collection (pas d'un paginator).
+     */
+    private function preparerDonneesListePourCollection($agents): array
+    {
+        $now = \Carbon\Carbon::now();
+
+        $transformes = $agents->map(function ($agent) {
+            $affectation = $agent->affectations->first();
+            $contrat     = $agent->contrats->first();
+
+            return [
+                'agent'          => $agent,
+                'affectation'    => $affectation,
+                'contrat'        => $contrat,
+                'contact'        => $agent->contacts,
+                'direction'      => strtoupper($affectation?->direction?->libelle ?? ''),
+                'departement'    => strtoupper($affectation?->departement?->libelle ?? ''),
+                'service'        => strtoupper($affectation?->service?->libelle ?? ''),
+                'poste'          => $affectation?->poste?->libelle ?? '-',
+                'type_contrat'   => $contrat
+                    ? ucfirst(str_replace('_', ' ', $contrat->type_contrat))
+                    : null,
+                'statut_libelle' => $agent->statut === 'actif' ? 'Actif' : 'Inactif',
+            ];
+        });
+
+        // Directions / départements / services uniques (uniquement ceux des agents)
+        $directions = $transformes->pluck('affectation.direction')
+            ->filter()->unique('id')->sortBy('libelle')->values();
+
+        $departements = $transformes->pluck('affectation.departement')
+            ->filter()->unique('id')->sortBy('libelle')->values();
+
+        $services = $transformes->pluck('affectation.service')
+            ->filter()->unique('id')->sortBy('libelle')->values();
+
+        // Répartition contrats
+        $repartitionContrats = $transformes->pluck('type_contrat')
+            ->filter()->countBy()->sortDesc();
+
+        $agentsSansContrat = $transformes->whereNull('type_contrat')->count();
+
+        // Ancienneté
+        $anciennetes = $transformes
+            ->filter(fn($i) => $i['contrat']?->date_debut)
+            ->map(function ($i) use ($now) {
+                try {
+                    $date = $i['contrat']->date_debut instanceof \Carbon\Carbon
+                        ? $i['contrat']->date_debut
+                        : \Carbon\Carbon::parse($i['contrat']->date_debut);
+                    return ['date' => $date];
+                } catch (\Exception $e) {
+                    return null;
+                }
+            })->filter()->values();
+
+        $ancienneteMoyenne = $anciennetes->isNotEmpty()
+            ? round($anciennetes->avg(fn($i) => $i['date']->diffInYears($now)), 1)
+            : 0;
+
+        $nouvellesRecrues90j = $anciennetes
+            ->filter(fn($i) => $i['date']->diffInDays($now) <= 90)->count();
+
+        $embauchesCetteAnnee = $anciennetes
+            ->filter(fn($i) => $i['date']->year === $now->year)->count();
+
+        $agentsSansDateEmbauche = $agents->count() - $anciennetes->count();
+
+        // Tranches ancienneté
+        $tranchesAnciennete = [
+            '< 1 an'      => 0,
+            '1 - 3 ans'   => 0,
+            '3 - 5 ans'   => 0,
+            '5 - 10 ans'  => 0,
+            '10 ans et +' => 0,
+        ];
+        foreach ($anciennetes as $item) {
+            $annees = $item['date']->diffInYears($now);
+            if ($annees < 1)        $tranchesAnciennete['< 1 an']++;
+            elseif ($annees < 3)    $tranchesAnciennete['1 - 3 ans']++;
+            elseif ($annees < 5)    $tranchesAnciennete['3 - 5 ans']++;
+            elseif ($annees < 10)   $tranchesAnciennete['5 - 10 ans']++;
+            else                    $tranchesAnciennete['10 ans et +']++;
+        }
+
+        // Agents par direction (groupement O(n))
+        $agentsParDirection = $transformes
+            ->filter(fn($i) => $i['affectation']?->direction)
+            ->groupBy(fn($i) => $i['affectation']->direction->id)
+            ->map->count();
+
+        return [
+            'agentsTransformes'      => $transformes,
+            'totalAgents'            => $agents->count(),
+            'agentsActifs'           => $agents->where('statut', 'actif')->count(),
+            'agentsInactifs'         => $agents->where('statut', '!=', 'actif')->count(),
+            'directions'             => $directions,
+            'departements'           => $departements,
+            'services'               => $services,
+            'nombreDirections'       => $directions->count(),
+            'repartitionContrats'    => $repartitionContrats,
+            'agentsSansContrat'      => $agentsSansContrat,
+            'agentsParDirection'     => $agentsParDirection,
+            'ancienneteMoyenne'      => $ancienneteMoyenne,
+            'nouvellesRecrues90j'    => $nouvellesRecrues90j,
+            'embauchesCetteAnnee'    => $embauchesCetteAnnee,
+            'agentsSansDateEmbauche' => $agentsSansDateEmbauche,
+            'tranchesAnciennete'     => $tranchesAnciennete,
+            'maxTranche'             => max($tranchesAnciennete) ?: 1,
+        ];
+    }
+
+    // public function listeAgents()
+    // {
+    //     $mesAGENTS = $this->queryAgents()
+    //         // ->whereNotIn('statut', ['inactif', 'Inactif', 'sorti', 'Sorti'])
+    //         ->orderBy('nom')->orderBy('prenom')
+    //         ->get();                    // ✅ Tous les agents
+
+    //     // $donnees = $this->preparerDonneesListe($mesAGENTS);
+
+    //     // return response()->json(['exists' => $mesAGENTS]);
+    //     return view(
+    //         'pages.admins.liste-agents',
+    //         array_merge(compact('mesAGENTS'), $this->donneesFormulaire())
+    //     );
+    // }
+
     public function listeAgents()
     {
         $mesAGENTS = $this->queryAgents()
-            ->orderBy('nom')->orderBy('prenom')
-            ->get();                    // ✅ Tous les agents
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
 
-        // $donnees = $this->preparerDonneesListe($mesAGENTS);
+        // Préparer les données dérivées pour éviter les calculs lourds dans Blade
+        $donnees = $this->preparerDonneesListePourCollection($mesAGENTS);
 
-        return response()->json(['exists' => $mesAGENTS]);
-        // return view(
-        //     'pages.admins.liste-agents',
-        //     array_merge(compact('mesAGENTS'), $this->donneesFormulaire())
-        // );
+        return view(
+            'pages.admins.liste-agents',
+            array_merge(
+                ['mesAGENTS' => $mesAGENTS],
+                $donnees,
+                $this->donneesFormulaire()
+            )
+        );
     }
 
     /**
@@ -2436,6 +2574,7 @@ class AgentController extends Controller
             'manager' => '🏛️ Directeur',
             'rh'      => '💼 Gestionnaire RH',
             'admin'   => '⚙️ Administrateur Système',
+            'conformite'   => '⚙️ Administrateur conformite',
         ];
     }
 

@@ -156,6 +156,7 @@ class Agent extends Model
         return $this->hasOne(AgentAffectation::class, 'agent_id', 'id')->latestOfMany();
     }
 
+
     public function contactsActuelle()
     {
         return $this->hasOne(AgentContact::class, 'agent_id', 'id')->latestOfMany();

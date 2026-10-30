@@ -1,802 +1,490 @@
 @extends('layouts.main')
 
 @section('content')
+@php use Carbon\Carbon; @endphp
+
+{{-- ============================================================
+     STYLES RH
+============================================================= --}}
+<style>
+    :root {
+        --rh-primary: #033f1f;
+        --rh-primary-dark: #022b15;
+        --rh-accent: #F9B233;
+        --rh-accent-dark: #d99317;
+        --rh-border: #e5e9ef;
+        --rh-bg-soft: #f8fafc;
+        --rh-muted: #6b7280;
+    }
+
+    .rh-page-title { color: var(--rh-primary); font-weight: 700; letter-spacing: .02em; }
+
+    /* Cartes */
+    .rh-card {
+        background: #fff;
+        border: 1px solid var(--rh-border);
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    }
+    .rh-card-header {
+        background: var(--rh-bg-soft);
+        border-bottom: 1px solid var(--rh-border);
+        padding: .75rem 1.1rem;
+        border-radius: 12px 12px 0 0;
+    }
+    .rh-card-header h6 {
+        margin: 0; color: var(--rh-primary);
+        font-weight: 700; font-size: .8rem;
+        text-transform: uppercase; letter-spacing: .05em;
+        display: flex; align-items: center; gap: .4rem;
+    }
+    .rh-card-header h6 i { color: var(--rh-accent); font-size: 1.05rem; }
+
+    /* KPI */
+    .rh-kpi {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: .9rem 1rem; border-radius: 12px;
+        border: 1px solid var(--rh-border); background: #fff;
+        transition: transform .15s ease, box-shadow .15s ease;
+        height: 100%;
+    }
+    .rh-kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.05); }
+    .rh-kpi-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--rh-muted); font-weight: 600; }
+    .rh-kpi-value { font-size: 1.55rem; font-weight: 700; line-height: 1.1; color: var(--rh-primary); }
+    .rh-kpi-sub   { font-size: .72rem; color: var(--rh-muted); }
+    .rh-kpi-icon {
+        width: 42px; height: 42px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(3,63,31,.06); color: var(--rh-primary);
+        font-size: 1.2rem; flex-shrink: 0;
+    }
+    .rh-kpi-icon.accent { background: rgba(249,178,51,.18); color: var(--rh-accent-dark); }
+    .rh-kpi-icon.success { background: rgba(25,135,84,.10); color: #198754; }
+
+    /* Bouton principal */
+    .rh-btn-add {
+        background: var(--rh-primary); color: #fff;
+        border: 1px solid var(--rh-primary);
+        font-weight: 600; border-radius: 8px;
+        transition: all .15s;
+    }
+    .rh-btn-add:hover { background: var(--rh-primary-dark); border-color: var(--rh-primary-dark); color: #fff; }
+
+    /* Tableau */
+    .rh-table thead th {
+        background: #f0f7f3; color: var(--rh-primary);
+        font-size: .72rem; text-transform: uppercase;
+        letter-spacing: .04em; font-weight: 700;
+        border-bottom: 2px solid #cbd5e1 !important;
+        white-space: nowrap; padding: .7rem .75rem;
+    }
+    .rh-table tbody td { vertical-align: middle; padding: .55rem .75rem; }
+    .rh-table tbody tr:hover { background: #f9fbfa; }
+
+    /* Avatar */
+    .rh-avatar, .rh-avatar-ph {
+        width: 40px; height: 40px; border-radius: 50%;
+        border: 2px solid var(--rh-accent);
+        flex-shrink: 0;
+    }
+    .rh-avatar { object-fit: cover; }
+    .rh-avatar-ph {
+        background: rgba(249,178,51,.15); color: var(--rh-primary);
+        font-weight: 700; font-size: .85rem;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Badges */
+    .rh-badge { font-size: .7rem; font-weight: 600; padding: .3rem .55rem; border-radius: 6px; }
+    .rh-badge-primary  { background: var(--rh-primary); color: #fff; }
+    .rh-badge-accent   { background: var(--rh-accent); color: var(--rh-primary); }
+    .rh-badge-success  { background: rgba(25,135,84,.12); color: #198754; }
+    .rh-badge-muted    { background: #eef1f5; color: #6b7280; }
+
+    /* Barre de progression */
+    .rh-progress { height: 7px; border-radius: 5px; background: #edf1f5; }
+    .rh-progress .progress-bar { background: var(--rh-primary); border-radius: 5px; }
+
+    /* Filtres */
+    .rh-filter-label { font-size: .7rem; font-weight: 600; color: var(--rh-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .25rem; display: block; }
+    .rh-filter-select { font-size: .82rem; }
+
+    /* DataTables */
+    .dataTables_wrapper .dataTables_filter input,
+    .dataTables_wrapper .dataTables_length select {
+        border: 1px solid var(--rh-border); border-radius: 6px;
+        padding: .3rem .55rem; font-size: .82rem;
+    }
+    .dataTables_wrapper .dataTables_filter input:focus { outline: 2px solid rgba(3,63,31,.15); }
+</style>
+
+<div class="page-content">
+
+    {{-- ============================================================
+         BREADCRUMB + TITRE + ACTION
+    ============================================================= --}}
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item">
+                        <a href="{{ url('/') }}" style="color: var(--rh-primary);"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item text-muted">Administration RH</li>
+                    <li class="breadcrumb-item active text-dark">Agents</li>
+                </ol>
+            </nav>
+            <h4 class="rh-page-title mb-0">Gestion des agents</h4>
+        </div>
+        <a href="{{ route('nouvel_agent') }}" class="btn rh-btn-add btn-sm px-3">
+            <i class="bx bx-plus me-1"></i>Nouvel agent
+        </a>
+    </div>
+
+    {{-- ============================================================
+         KPI PRINCIPAUX (4 cartes)
+    ============================================================= --}}
     @php
-        use Carbon\Carbon;
+        // Fallback minimal — le contrôleur doit normalement fournir ces variables
+        $totalAgents     = $totalAgents    ?? $mesAGENTS->count();
+        $agentsActifs    = $agentsActifs   ?? $mesAGENTS->where('statut','actif')->count();
+        $agentsInactifs  = $agentsInactifs ?? ($totalAgents - $agentsActifs);
+        $nombreDirections= $nombreDirections ?? 0;
     @endphp
 
-    {{-- Styles spécifiques RH --}}
-    <style>
-        :root {
-            --rh-primary: #033f1f;
-            --rh-primary-dark: #022b15;
-            --rh-accent: #F9B233;
-            --rh-accent-dark: #d99317;
-            --rh-border: #e2e8f0;
-            --rh-bg-soft: #f8fafc;
-        }
-
-        .rh-page-title {
-            color: var(--rh-primary);
-            font-weight: 700;
-            letter-spacing: 0.03em;
-        }
-
-        .rh-card {
-            background: #fff;
-            border: 1px solid var(--rh-border);
-            border-radius: 12px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
-            transition: all 0.2s ease;
-        }
-
-        .rh-card-header {
-            background-color: var(--rh-bg-soft);
-            border-bottom: 1px solid var(--rh-border);
-            padding: 0.9rem 1.25rem;
-            border-top-left-radius: 12px !important;
-            border-top-right-radius: 12px !important;
-        }
-
-        .rh-card-header h6 {
-            color: var(--rh-primary);
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 0.82rem;
-            letter-spacing: 0.05em;
-            display: flex;
-            align-items: center;
-            margin: 0;
-        }
-
-        .rh-card-header h6 i {
-            color: var(--rh-accent);
-            font-size: 1.1rem;
-        }
-
-        .rh-kpi-card {
-            border-radius: 12px;
-            border: 1px solid var(--rh-border);
-            background: #fff;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .rh-kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
-        }
-
-        .rh-kpi-card.border-accent {
-            border-left: 5px solid var(--rh-accent) !important;
-        }
-
-        .rh-kpi-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            color: var(--rh-primary);
-        }
-
-        .rh-kpi-icon.icon-accent {
-            background-color: rgba(249, 178, 51, 0.18);
-            color: var(--rh-accent-dark);
-        }
-
-        .rh-btn-add {
-            background-color: var(--rh-primary);
-            color: #fff;
-            border: 1px solid var(--rh-primary);
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-
-        .rh-btn-add:hover {
-            background-color: var(--rh-primary-dark);
-            color: #fff;
-            border-color: var(--rh-primary-dark);
-        }
-
-        .rh-table th {
-            background-color: #f0f7f3;
-            color: var(--rh-primary);
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            font-weight: 700;
-            border-bottom: 2px solid #cbd5e1;
-        }
-
-        .rh-avatar-frame,
-        .rh-avatar-placeholder {
-            width: 46px;
-            height: 46px;
-            border: 2px solid var(--rh-accent);
-            border-radius: 50%;
-        }
-
-        .rh-avatar-frame {
-            object-fit: cover;
-        }
-
-        .rh-avatar-placeholder {
-            background: rgba(249, 178, 51, 0.15);
-            color: var(--rh-primary);
-            font-size: 0.95rem;
-        }
-
-        .rh-progress-bar {
-            background-color: var(--rh-primary);
-        }
-
-        .rh-badge-secondary {
-            background-color: var(--rh-accent) !important;
-            color: var(--rh-primary) !important;
-            font-weight: 700;
-        }
-
-        .rh-badge-primary {
-            background-color: var(--rh-primary) !important;
-            color: #fff !important;
-        }
-    </style>
-
-    <div class="page-content">
-
-        {{-- BREADCRUMB --}}
-        <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-4">
-            <div class="breadcrumb-title pe-3 rh-page-title">ADMIN RH</div>
-            <div class="ps-3">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0 p-0">
-                        <li class="breadcrumb-item">
-                            <a href="{{ url('/') }}" class="text-decoration-none" style="color: var(--rh-primary);">
-                                <i class="bx bx-home-alt"></i>
-                            </a>
-                        </li>
-                        <li class="breadcrumb-item active text-muted">Gestion des agents</li>
-                    </ol>
-                </nav>
-            </div>
-        </div>
-
-        {{--
-            |--------------------------------------------------------------------------
-            | Données préparées en amont (dans le contrôleur ou un View Composer)
-            |--------------------------------------------------------------------------
-            | Variables attendues :
-            |  $totalAgents, $agentsActifs, $agentsInactifs, $nombreDirections
-            |  $ancienneteMoyenne, $nouvellesRecrues90j, $embauchesCetteAnnee,
-            |  $agentsSansDateEmbauche, $tranchesAnciennete, $maxTranche,
-            |  $directions, $departements, $services, $repartitionContrats,
-            |  $agentsSansContrat, $agentsParDirection, $agentsTransformes
-            |
-            | Si non fourni, on garde la préparation locale (fallback ci-dessous).
-        --}}
-
-        @php
-            // ============================================================
-            // FALLBACK : préparation locale si le contrôleur ne fournit rien
-            // ============================================================
-            $now = Carbon::now();
-
-            $totalAgents    = $totalAgents    ?? $mesAGENTS->count();
-            $agentsActifs   = $agentsActifs   ?? $mesAGENTS->where('statut', 'actif')->count();
-            $agentsInactifs = $agentsInactifs ?? ($totalAgents - $agentsActifs);
-
-            // Transformation unique des agents (évite N+1 dans la vue)
-            $agentsTransformes = $agentsTransformes ?? $mesAGENTS->map(function ($agent) {
-                $affectation = $agent->affectations->first();
-                $contrat     = $agent->contrats->first();
-
-                return [
-                    'agent'          => $agent,
-                    'affectation'    => $affectation,
-                    'contrat'        => $contrat,
-                    'contact'        => $agent->contacts,
-                    'direction'      => strtoupper($affectation?->direction?->libelle ?? ''),
-                    'departement'    => strtoupper($affectation?->departement?->libelle ?? ''),
-                    'service'        => strtoupper($affectation?->service?->libelle ?? ''),
-                    'poste'          => $affectation?->poste?->libelle ?? '-',
-                    'type_contrat'   => $contrat
-                        ? ucfirst(str_replace('_', ' ', $contrat->type_contrat))
-                        : null,
-                    'statut_libelle' => $agent->statut === 'actif' ? 'Actif' : 'Inactif',
-                ];
-            });
-
-            // Directions / Départements / Services (uniques)
-            $directions = $directions ?? $agentsTransformes
-                ->pluck('affectation.direction')
-                ->filter()
-                ->unique('id')
-                ->sortBy('libelle')
-                ->values();
-
-            $departements = $departements ?? $agentsTransformes
-                ->pluck('affectation.departement')
-                ->filter()
-                ->unique('id')
-                ->sortBy('libelle')
-                ->values();
-
-            $services = $services ?? $agentsTransformes
-                ->pluck('affectation.service')
-                ->filter()
-                ->unique('id')
-                ->sortBy('libelle')
-                ->values();
-
-            $nombreDirections = $nombreDirections ?? $directions->count();
-
-            // Répartition contrats
-            $repartitionContrats = $repartitionContrats ?? $agentsTransformes
-                ->pluck('type_contrat')
-                ->filter()
-                ->countBy()
-                ->sortDesc();
-
-            $agentsSansContrat = $agentsSansContrat ?? $agentsTransformes
-                ->whereNull('type_contrat')
-                ->count();
-
-            // Ancienneté
-            $anciennetes = $agentsTransformes
-                ->filter(fn($item) => $item['contrat']?->date_debut)
-                ->map(function ($item) use ($now) {
-                    $date = $item['contrat']->date_debut;
-                    if (!$date instanceof Carbon) {
-                        try {
-                            $date = Carbon::parse($date);
-                        } catch (\Exception $e) {
-                            return null;
-                        }
-                    }
-                    return ['agent' => $item['agent'], 'date' => $date];
-                })
-                ->filter()
-                ->values();
-
-            $ancienneteMoyenne = $ancienneteMoyenne ?? ($anciennetes->isNotEmpty()
-                ? round($anciennetes->avg(fn($i) => $i['date']->diffInYears($now)), 1)
-                : 0);
-
-            $nouvellesRecrues90j = $nouvellesRecrues90j ?? $anciennetes
-                ->filter(fn($i) => $i['date']->diffInDays($now) <= 90)
-                ->count();
-
-            $embauchesCetteAnnee = $embauchesCetteAnnee ?? $anciennetes
-                ->filter(fn($i) => $i['date']->year === $now->year)
-                ->count();
-
-            $agentsSansDateEmbauche = $agentsSansDateEmbauche ?? ($totalAgents - $anciennetes->count());
-
-            $tranchesAnciennete = $tranchesAnciennete ?? (function () use ($anciennetes, $now) {
-                $tranches = [
-                    '< 1 an'      => 0,
-                    '1 - 3 ans'   => 0,
-                    '3 - 5 ans'   => 0,
-                    '5 - 10 ans'  => 0,
-                    '10 ans et +' => 0,
-                ];
-                foreach ($anciennetes as $item) {
-                    $annees = $item['date']->diffInYears($now);
-                    if ($annees < 1)        $tranches['< 1 an']++;
-                    elseif ($annees < 3)    $tranches['1 - 3 ans']++;
-                    elseif ($annees < 5)    $tranches['3 - 5 ans']++;
-                    elseif ($annees < 10)   $tranches['5 - 10 ans']++;
-                    else                    $tranches['10 ans et +']++;
-                }
-                return $tranches;
-            })();
-
-            $maxTranche = max($tranchesAnciennete) ?: 1;
-
-            // ✅ Groupement unique par direction (O(n) au lieu de O(n²))
-            $agentsParDirection = $agentsParDirection ?? $agentsTransformes
-                ->filter(fn($i) => $i['affectation']?->direction)
-                ->groupBy(fn($i) => $i['affectation']->direction->id)
-                ->map->count();
-        @endphp
-
-        {{-- ============================================================
-             KPI PRINCIPAUX
-        ============================================================= --}}
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
-            @php
-                $kpisPrincipaux = [
-                    [
-                        'label'   => 'Total agents',
-                        'valeur'  => $totalAgents,
-                        'sous'    => 'Collaborateur(s)',
-                        'couleur' => 'var(--rh-primary)',
-                        'icone'   => 'bxs-group',
-                    ],
-                    [
-                        'label'   => 'Agents actifs',
-                        'valeur'  => $agentsActifs,
-                        'sous'    => 'En activité',
-                        'couleur' => '#198754',
-                        'icone'   => 'bxs-user-check',
-                    ],
-                    [
-                        'label'   => 'Agents inactifs',
-                        'valeur'  => $agentsInactifs,
-                        'sous'    => 'Hors activité',
-                        'couleur' => 'var(--rh-accent-dark)',
-                        'icone'   => 'bxs-user-x',
-                    ],
-                    [
-                        'label'   => 'Directions',
-                        'valeur'  => $nombreDirections,
-                        'sous'    => 'Directions représentées',
-                        'couleur' => 'var(--rh-primary)',
-                        'icone'   => 'bxs-buildings',
-                    ],
-                ];
-            @endphp
-
-            @foreach ($kpisPrincipaux as $kpi)
-                <div class="col">
-                    <div class="card rh-kpi-card p-3">
-                        <div class="d-flex align-items-center">
-                            <div>
-                                <p class="mb-0 text-muted fs-7 fw-semibold">{{ $kpi['label'] }}</p>
-                                <h3 class="my-1 fw-bold" style="color: {{ $kpi['couleur'] }};">{{ $kpi['valeur'] }}</h3>
-                                <p class="mb-0 text-muted fs-7">{{ $kpi['sous'] }}</p>
-                            </div>
-                            <div class="ms-auto rh-kpi-icon {{ $kpi['label'] === 'Agents inactifs' ? 'icon-accent' : '' }}">
-                                <i class="bx {{ $kpi['icone'] }}"></i>
-                            </div>
-                        </div>
+    <div class="row g-3 mb-4">
+        @foreach ([
+            ['label'=>'Total agents',   'value'=>$totalAgents,     'sub'=>'Collaborateurs',        'icon'=>'bxs-group',       'tone'=>''],
+            ['label'=>'Agents actifs',  'value'=>$agentsActifs,    'sub'=>'En activité',           'icon'=>'bxs-user-check',  'tone'=>'success'],
+            ['label'=>'Agents inactifs','value'=>$agentsInactifs,  'sub'=>'Hors activité',         'icon'=>'bxs-user-x',      'tone'=>'accent'],
+            ['label'=>'Directions',     'value'=>$nombreDirections,'sub'=>'Représentées',          'icon'=>'bxs-buildings',   'tone'=>''],
+        ] as $kpi)
+            <div class="col-6 col-xl-3">
+                <div class="rh-kpi">
+                    <div>
+                        <div class="rh-kpi-label">{{ $kpi['label'] }}</div>
+                        <div class="rh-kpi-value">{{ $kpi['value'] }}</div>
+                        <div class="rh-kpi-sub">{{ $kpi['sub'] }}</div>
+                    </div>
+                    <div class="rh-kpi-icon {{ $kpi['tone'] }}">
+                        <i class="bx {{ $kpi['icon'] }}"></i>
                     </div>
                 </div>
-            @endforeach
-        </div>
+            </div>
+        @endforeach
+    </div>
 
-        {{-- ============================================================
-             KPI ANCIENNETE
-        ============================================================= --}}
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
-            @php
-                $kpisAnciennete = [
-                    [
-                        'label'   => 'Ancienneté moyenne',
-                        'valeur'  => $ancienneteMoyenne,
-                        'suffixe' => 'ans',
-                        'sous'    => 'Toutes directions',
-                        'couleur' => 'var(--rh-primary)',
-                        'icone'   => 'bx-time-five',
-                    ],
-                    [
-                        'label'   => 'Nouvelles recrues',
-                        'valeur'  => $nouvellesRecrues90j,
-                        'suffixe' => '',
-                        'sous'    => 'Embauché(s) sur 90 jours',
-                        'couleur' => '#198754',
-                        'icone'   => 'bx-user-plus',
-                    ],
-                    [
-                        'label'   => 'Embauches ' . $now->year,
-                        'valeur'  => $embauchesCetteAnnee,
-                        'suffixe' => '',
-                        'sous'    => 'Depuis le 1er janvier',
-                        'couleur' => 'var(--rh-primary)',
-                        'icone'   => 'bx-calendar-plus',
-                    ],
-                    [
-                        'label'   => 'Date manquante',
-                        'valeur'  => $agentsSansDateEmbauche,
-                        'suffixe' => '',
-                        'sous'    => 'Fiche(s) à compléter',
-                        'couleur' => 'var(--rh-accent-dark)',
-                        'icone'   => 'bx-error-circle',
-                        'accent'  => true,
-                    ],
-                ];
-            @endphp
-
-            @foreach ($kpisAnciennete as $kpi)
-                <div class="col">
-                    <div class="card rh-kpi-card p-3 {{ !empty($kpi['accent']) ? 'border-accent' : '' }}">
-                        <div class="d-flex align-items-center">
-                            <div>
-                                <p class="mb-0 text-muted fs-7 fw-semibold">{{ $kpi['label'] }}</p>
-                                <h3 class="my-1 fw-bold" style="color: {{ $kpi['couleur'] }};">
-                                    {{ $kpi['valeur'] }}
-                                    @if ($kpi['suffixe'])
-                                        <small class="fs-6 fw-normal">{{ $kpi['suffixe'] }}</small>
-                                    @endif
-                                </h3>
-                                <p class="mb-0 text-muted fs-7">{{ $kpi['sous'] }}</p>
-                            </div>
-                            <div class="ms-auto rh-kpi-icon {{ !empty($kpi['accent']) ? 'icon-accent' : '' }}">
-                                <i class="bx {{ $kpi['icone'] }}"></i>
-                            </div>
-                        </div>
-                    </div>
+    {{-- ============================================================
+         RÉPARTITIONS (contrat + ancienneté)
+    ============================================================= --}}
+    <div class="row g-3 mb-4">
+        {{-- Contrats --}}
+        <div class="col-lg-6">
+            <div class="rh-card h-100">
+                <div class="rh-card-header">
+                    <h6><i class="bx bx-file"></i>Types de contrat</h6>
                 </div>
-            @endforeach
-        </div>
-
-        {{-- ============================================================
-             REPARTITION ANCIENNETE
-        ============================================================= --}}
-        <div class="card rh-card mb-4">
-            <div class="card-header rh-card-header">
-                <h6><i class="bx bx-line-chart me-2"></i>Répartition par ancienneté</h6>
-            </div>
-            <div class="card-body">
-                @foreach ($tranchesAnciennete as $libelle => $valeur)
-                    @php
-                        $pourcentage = min(100, round(($valeur / $maxTranche) * 100));
-                    @endphp
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="fw-semibold text-dark fs-7">{{ $libelle }}</span>
-                            <span class="text-muted fs-7">{{ $valeur }} agent(s)</span>
+                <div class="card-body py-3">
+                    @forelse (($repartitionContrats ?? collect()) as $type => $nb)
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-dark" style="font-size:.85rem;">{{ $type }}</span>
+                            <span class="rh-badge rh-badge-primary">{{ $nb }}</span>
                         </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar rh-progress-bar" role="progressbar"
-                                style="width: {{ $pourcentage }}%;"
-                                aria-valuenow="{{ $pourcentage }}"
-                                aria-valuemin="0"
-                                aria-valuemax="100"></div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
+                    @empty
+                        <p class="text-muted small mb-0">Aucun contrat enregistré.</p>
+                    @endforelse
 
-        {{-- ============================================================
-             REPARTITION PAR DIRECTION
-        ============================================================= --}}
-        <div class="card rh-card mb-4">
-            <div class="card-header rh-card-header">
-                <h6><i class="bx bx-buildings me-2"></i>Répartition des agents par direction</h6>
-            </div>
-            <div class="card-body">
-                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
-                    @foreach ($directions as $direction)
-                        @php $nombreAgentsDirection = $agentsParDirection[$direction->id] ?? 0; @endphp
-                        <div class="col">
-                            <div class="card rh-kpi-card p-3 h-100">
-                                <div class="d-flex align-items-center">
-                                    <div>
-                                        <p class="mb-1 text-muted fs-7 fw-bold text-uppercase">{{ $direction->libelle }}</p>
-                                        <h4 class="mb-0 fw-bold" style="color: var(--rh-primary);">
-                                            {{ $nombreAgentsDirection }}
-                                            <small class="text-muted fs-6 fw-normal">agent(s)</small>
-                                        </h4>
-                                    </div>
-                                    <div class="ms-auto rh-kpi-icon"><i class="bx bxs-buildings"></i></div>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        {{-- ============================================================
-             REPARTITION PAR TYPE DE CONTRAT
-        ============================================================= --}}
-        <div class="card rh-card mb-4">
-            <div class="card-header rh-card-header">
-                <h6><i class="bx bx-file me-2"></i>Répartition par type de contrat</h6>
-            </div>
-            <div class="card-body">
-                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
-                    @foreach ($repartitionContrats as $type => $nombre)
-                        <div class="col">
-                            <div class="card rh-kpi-card p-3 h-100">
-                                <div class="d-flex align-items-center">
-                                    <div>
-                                        <p class="mb-1 text-muted fs-7 fw-bold text-uppercase">{{ $type }}</p>
-                                        <h4 class="mb-0 fw-bold" style="color: var(--rh-primary);">
-                                            {{ $nombre }}
-                                            <small class="text-muted fs-6 fw-normal">agent(s)</small>
-                                        </h4>
-                                    </div>
-                                    <div class="ms-auto rh-kpi-icon"><i class="bx bx-file"></i></div>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-
-                    @if ($agentsSansContrat > 0)
-                        <div class="col">
-                            <div class="card rh-kpi-card border-accent p-3 h-100">
-                                <div class="d-flex align-items-center">
-                                    <div>
-                                        <p class="mb-1 text-muted fs-7 fw-bold text-uppercase">SANS CONTRAT</p>
-                                        <h4 class="mb-0 fw-bold" style="color: var(--rh-accent-dark);">
-                                            {{ $agentsSansContrat }}
-                                            <small class="text-muted fs-6 fw-normal">agent(s)</small>
-                                        </h4>
-                                    </div>
-                                    <div class="ms-auto rh-kpi-icon icon-accent"><i class="bx bx-x-circle"></i></div>
-                                </div>
-                            </div>
+                    @if (($agentsSansContrat ?? 0) > 0)
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-warning small fw-semibold"><i class="bx bx-error-circle me-1"></i>Sans contrat</span>
+                            <span class="rh-badge rh-badge-accent">{{ $agentsSansContrat }}</span>
                         </div>
                     @endif
                 </div>
             </div>
         </div>
 
-        {{-- ============================================================
-             FILTRES
-        ============================================================= --}}
-        <div class="card rh-card mb-4">
-            <div class="card-header rh-card-header">
-                <h6><i class="bx bx-filter-alt me-2"></i>Filtrer les agents</h6>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-4 col-lg-2">
-                        <label class="form-label fs-7 fw-semibold text-dark">Direction</label>
-                        <select id="filterDirection" class="form-select form-select-sm">
-                            <option value="">Toutes</option>
-                            @foreach ($directions as $direction)
-                                <option value="{{ strtoupper($direction->libelle) }}">
-                                    {{ strtoupper($direction->libelle) }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-4 col-lg-2">
-                        <label class="form-label fs-7 fw-semibold text-dark">Département</label>
-                        <select id="filterDepartement" class="form-select form-select-sm">
-                            <option value="">Tous</option>
-                            @foreach ($departements as $departement)
-                                <option value="{{ strtoupper($departement->libelle) }}">
-                                    {{ strtoupper($departement->libelle) }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-4 col-lg-2">
-                        <label class="form-label fs-7 fw-semibold text-dark">Service</label>
-                        <select id="filterService" class="form-select form-select-sm">
-                            <option value="">Tous</option>
-                            @foreach ($services as $service)
-                                <option value="{{ strtoupper($service->libelle) }}">
-                                    {{ strtoupper($service->libelle) }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-4 col-lg-2">
-                        <label class="form-label fs-7 fw-semibold text-dark">Type de contrat</label>
-                        <select id="filterContrat" class="form-select form-select-sm">
-                            <option value="">Tous</option>
-                            @foreach ($repartitionContrats as $type => $nombre)
-                                <option value="{{ $type }}">{{ $type }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-4 col-lg-2">
-                        <label class="form-label fs-7 fw-semibold text-dark">Statut</label>
-                        <select id="filterStatut" class="form-select form-select-sm">
-                            <option value="">Tous</option>
-                            <option value="Actif">Actif</option>
-                            <option value="Inactif">Inactif</option>
-                        </select>
-                    </div>
+        {{-- Ancienneté --}}
+        <div class="col-lg-6">
+            <div class="rh-card h-100">
+                <div class="rh-card-header">
+                    <h6><i class="bx bx-line-chart"></i>Répartition par ancienneté</h6>
                 </div>
-            </div>
-        </div>
-
-        {{-- ============================================================
-             TABLEAU DES AGENTS
-        ============================================================= --}}
-        <div class="card rh-card">
-            <div class="card-header rh-card-header d-flex justify-content-between align-items-center">
-                <div>
-                    <h6 class="mb-0">
-                        <i class="bx bx-list-ul me-2"></i>
-                        Liste des agents
-                        <span class="badge rh-badge-secondary ms-2 px-2 py-1">{{ $totalAgents }}</span>
-                    </h6>
-                    <small class="text-muted fw-normal fs-7">Gestion des collaborateurs YAKO AFRICA</small>
-                </div>
-
-                <a href="{{ route('nouvel_agent') }}" class="btn rh-btn-add btn-sm px-3 radius-8">
-                    <i class="bx bx-plus me-1"></i>Nouvel agent
-                </a>
-            </div>
-
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table id="example2" class="table rh-table align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th class="ps-3">#</th>
-                                <th>Agent</th>
-                                <th>Matricule</th>
-                                <th>Direction</th>
-                                <th hidden>Département</th>
-                                <th hidden>Service</th>
-                                <th>Poste</th>
-                                <th>Téléphone</th>
-                                <th>Email</th>
-                                <th>Contrat</th>
-                                <th>Statut</th>
-                                <th class="text-center pe-3">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @php $photoCache = []; @endphp
-
-                            @foreach ($agentsTransformes as $item)
-                                @php
-                                    $agent       = $item['agent'];
-                                    $affectation = $item['affectation'];
-                                    $contrat     = $item['contrat'];
-                                    $contact     = $item['contact'];
-                                    $matricule   = $agent->matricule;
-
-                                    // ✅ Cache local (pas static)
-                                    if (!array_key_exists($matricule, $photoCache)) {
-                                        $photoPath = public_path("assets/images/agents/IMG_{$matricule}.JPG");
-                                        $photoCache[$matricule] = [
-                                            'existe' => file_exists($photoPath),
-                                            'url'    => asset("assets/images/agents/IMG_{$matricule}.JPG"),
-                                        ];
-                                    }
-                                    $photo = $photoCache[$matricule];
-
-                                    $initiales = strtoupper(
-                                        \Illuminate\Support\Str::substr($agent->nom ?? '', 0, 1) .
-                                        \Illuminate\Support\Str::substr($agent->prenom ?? '', 0, 1)
-                                    );
-                                @endphp
-
-                                <tr>
-                                    <td class="ps-3 fw-semibold text-muted">{{ $loop->iteration }}</td>
-
-                                    <td>
-                                        <a href="{{ route('admins.agents.show', $agent->id) }}" class="text-decoration-none">
-                                            <div class="d-flex align-items-center">
-                                                <div class="me-3">
-                                                    @if ($photo['existe'])
-                                                        <img src="{{ $photo['url'] }}"
-                                                             alt="Photo de {{ $agent->nom }} {{ $agent->prenom }}"
-                                                             class="rh-avatar-frame">
-                                                    @else
-                                                        <div class="rh-avatar-placeholder fw-bold d-flex align-items-center justify-content-center">
-                                                            {{ $initiales ?: '?' }}
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                                <div>
-                                                    <div class="fw-semibold text-dark">
-                                                        {{ $agent->nom }} {{ $agent->prenom }}
-                                                    </div>
-                                                    <small class="text-muted fs-7">
-                                                        {{ $agent->identifiant_agent ?? '-' }}
-                                                    </small>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </td>
-
-                                    <td>
-                                        <span class="fw-bold" style="color: var(--rh-primary);">
-                                            {{ $agent->matricule ?? '-' }}
-                                        </span>
-                                    </td>
-                                    <td>{{ $affectation?->direction?->libelle ?? '-' }}</td>
-                                    <td hidden>{{ $affectation?->departement?->libelle ?? '-' }}</td>
-                                    <td hidden>{{ $affectation?->service?->libelle ?? '-' }}</td>
-                                    <td>{{ $item['poste'] ?? '-' }}</td>
-                                    <td>{{ $contact?->telephone_pro ?? '-' }}</td>
-                                    <td>{{ $contact?->email_pro ?? '-' }}</td>
-
-                                    <td>
-                                        @if ($contrat)
-                                            <span class="badge rh-badge-primary">{{ $item['type_contrat'] }}</span>
-                                        @else
-                                            <span class="text-muted fs-7">Aucun contrat</span>
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        @if ($agent->statut === 'actif')
-                                            <span class="badge bg-success">Actif</span>
-                                        @else
-                                            <span class="badge bg-secondary">
-                                                {{ ucfirst($agent->statut ?? 'Inactif') }}
-                                            </span>
-                                        @endif
-                                    </td>
-
-                                    <td class="text-center pe-3">
-                                        <div class="btn-group">
-                                            <a href="{{ route('admins.agents.show', $agent->id) }}"
-                                               class="btn btn-sm btn-outline-secondary" title="Voir la fiche">
-                                                <i class="bx bx-show" style="color: var(--rh-primary);"></i>
-                                            </a>
-                                            <button type="button" class="btn btn-sm btn-outline-secondary"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#agentModal{{ $agent->id }}"
-                                                    title="Modifier">
-                                                <i class="bx bx-edit" style="color: var(--rh-accent-dark);"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                <div class="card-body py-3">
+                    @php
+                        $tranches = $tranchesAnciennete ?? [];
+                        $max = $maxTranche ?? (count($tranches) ? max($tranches) : 1);
+                    @endphp
+                    @forelse ($tranches as $label => $val)
+                        @php $pct = $max > 0 ? min(100, round($val/$max*100)) : 0; @endphp
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between mb-1" style="font-size:.78rem;">
+                                <span class="fw-semibold text-dark">{{ $label }}</span>
+                                <span class="text-muted">{{ $val }} agent(s)</span>
+                            </div>
+                            <div class="progress rh-progress">
+                                <div class="progress-bar" style="width: {{ $pct }}%"></div>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-muted small mb-0">Aucune donnée d'ancienneté.</p>
+                    @endforelse
                 </div>
             </div>
         </div>
     </div>
 
     {{-- ============================================================
-         MODALES
+         TABLEAU + FILTRES
     ============================================================= --}}
-    @include('modale._modal_creation_agent_admin_form', [
-        'agent' => null,
-        'modalId' => 'agentModalCreate',
-    ])
+    <div class="rh-card">
+        <div class="rh-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h6 class="mb-0">
+                <i class="bx bx-list-ul"></i>
+                Liste des agents
+                <span class="rh-badge rh-badge-accent ms-2">{{ $totalAgents }}</span>
+            </h6>
+        </div>
 
-    @foreach ($mesAGENTS as $agent)
-        @include('modale._modal_modifier_agent_admin_form', [
-            'agent' => $agent,
-            'modalId' => 'agentModal' . $agent->id,
-        ])
-    @endforeach
+        <div class="card-body pt-3 pb-0">
+            {{-- Filtres compacts --}}
+            <div class="row g-2 mb-3">
+                <div class="col-md-6 col-lg-2">
+                    <label class="rh-filter-label">Direction</label>
+                    <select id="filterDirection" class="form-select form-select-sm rh-filter-select">
+                        <option value="">Toutes</option>
+                        @foreach (($directions ?? collect()) as $d)
+                            <option value="{{ strtoupper($d->libelle) }}">{{ strtoupper($d->libelle) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label class="rh-filter-label">Département</label>
+                    <select id="filterDepartement" class="form-select form-select-sm rh-filter-select">
+                        <option value="">Tous</option>
+                        @foreach (($departements ?? collect()) as $d)
+                            <option value="{{ strtoupper($d->libelle) }}">{{ strtoupper($d->libelle) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label class="rh-filter-label">Service</label>
+                    <select id="filterService" class="form-select form-select-sm rh-filter-select">
+                        <option value="">Tous</option>
+                        @foreach (($services ?? collect()) as $s)
+                            <option value="{{ strtoupper($s->libelle) }}">{{ strtoupper($s->libelle) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label class="rh-filter-label">Contrat</label>
+                    <select id="filterContrat" class="form-select form-select-sm rh-filter-select">
+                        <option value="">Tous</option>
+                        @foreach (($repartitionContrats ?? collect()) as $type => $nb)
+                            <option value="{{ $type }}">{{ $type }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label class="rh-filter-label">Statut</label>
+                    <select id="filterStatut" class="form-select form-select-sm rh-filter-select">
+                        <option value="">Tous</option>
+                        <option value="Actif">Actif</option>
+                        <option value="Inactif">Inactif</option>
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-2 d-flex align-items-end">
+                    <button type="button" id="resetFilters" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bx bx-reset me-1"></i>Réinitialiser
+                    </button>
+                </div>
+            </div>
+
+            {{-- Tableau --}}
+            <div class="table-responsive">
+                <table id="agentsTable" class="table rh-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3" style="width:40px;">#</th>
+                            <th>Agent</th>
+                            <th>Matricule</th>
+                            <th>Direction</th>
+                            <th>Département</th>
+                            <th>Service</th>
+                            <th>Poste</th>
+                            <th>Contrat</th>
+                            <th>Statut</th>
+                            <th class="text-center pe-3" style="width:90px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @php $photoCache = []; @endphp
+
+                        @foreach ($mesAGENTS as $agent)
+                            @php
+                                $affectation = $agent->affectations->first();
+                                $contrat     = $agent->contrats->first();
+                                $contact     = $agent->contacts;
+
+                                // Photo
+                                $matricule = $agent->matricule;
+                                $photoOk   = false;
+                                $photoUrl  = '';
+                                if ($matricule) {
+                                    if (!isset($photoCache[$matricule])) {
+                                        $path = public_path("assets/images/agents/IMG_{$matricule}.JPG");
+                                        $photoCache[$matricule] = [
+                                            'ok'  => file_exists($path),
+                                            'url' => asset("assets/images/agents/IMG_{$matricule}.JPG"),
+                                        ];
+                                    }
+                                    $photoOk  = $photoCache[$matricule]['ok'];
+                                    $photoUrl = $photoCache[$matricule]['url'];
+                                }
+
+                                $initiales = strtoupper(
+                                    \Illuminate\Support\Str::substr($agent->nom ?? '', 0, 1) .
+                                    \Illuminate\Support\Str::substr($agent->prenom ?? '', 0, 1)
+                                );
+
+                                $typeContrat = $contrat
+                                    ? ucfirst(str_replace('_', ' ', $contrat->type_contrat))
+                                    : '—';
+                            @endphp
+
+                            <tr>
+                                <td class="ps-3 text-muted fw-semibold" style="font-size:.78rem;">{{ $loop->iteration }}</td>
+
+                                <td>
+                                    <a href="{{ route('admins.agents.show', $agent->id) }}" class="text-decoration-none">
+                                        <div class="d-flex align-items-center gap-2">
+                                            @if ($photoOk)
+                                                <img src="{{ $photoUrl }}" alt="{{ $agent->nom }} {{ $agent->prenom }}" class="rh-avatar">
+                                            @else
+                                                <div class="rh-avatar-ph">{{ $initiales ?: '?' }}</div>
+                                            @endif
+                                            <div>
+                                                <div class="fw-semibold text-dark" style="font-size:.85rem;">
+                                                    {{ $agent->nom }} {{ $agent->prenom }}
+                                                </div>
+                                                <div class="text-muted" style="font-size:.72rem;">
+                                                    {{ $contact?->email_pro ?? '—' }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </td>
+
+                                <td class="fw-semibold" style="color: var(--rh-primary); font-size:.82rem;">
+                                    {{ $agent->matricule ?? '—' }}
+                                </td>
+
+                                <td style="font-size:.82rem;">{{ $affectation?->direction?->libelle ?? '—' }}</td>
+                                <td style="font-size:.82rem;">{{ $affectation?->departement?->libelle ?? '—' }}</td>
+                                <td style="font-size:.82rem;">{{ $affectation?->service?->libelle ?? '—' }}</td>
+                                <td style="font-size:.82rem;">{{ $affectation?->poste?->libelle ?? '—' }}</td>
+
+                                <td>
+                                    @if ($contrat)
+                                        <span class="rh-badge rh-badge-primary">{{ $typeContrat }}</span>
+                                    @else
+                                        <span class="text-muted" style="font-size:.75rem;">Aucun</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    @if ($agent->statut === 'actif')
+                                        <span class="rh-badge rh-badge-success">Actif</span>
+                                    @else
+                                        <span class="rh-badge rh-badge-muted">{{ ucfirst($agent->statut ?? 'Inactif') }}</span>
+                                    @endif
+                                </td>
+
+                                <td class="text-center pe-3">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ route('admins.agents.show', $agent->id) }}"
+                                           class="btn btn-outline-secondary" title="Voir la fiche">
+                                            <i class="bx bx-show" style="color: var(--rh-primary);"></i>
+                                        </a>
+                                        <button type="button"
+                                                class="btn btn-outline-secondary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#agentModal{{ $agent->id }}"
+                                                title="Modifier">
+                                            <i class="bx bx-edit" style="color: var(--rh-accent-dark);"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- ============================================================
+     MODALES (inchangées)
+============================================================= --}}
+@include('modale._modal_creation_agent_admin_form', ['agent' => null, 'modalId' => 'agentModalCreate'])
+
+@foreach ($mesAGENTS as $agent)
+    @include('modale._modal_modifier_agent_admin_form', [
+        'agent'   => $agent,
+        'modalId' => 'agentModal' . $agent->id,
+    ])
+@endforeach
 
 @endsection
 
 {{-- ============================================================
-     JAVASCRIPT
+     SCRIPTS
 ============================================================= --}}
-@push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const table = $('#example2').DataTable({
-                lengthChange: true,
-                pageLength: 25,
-                order: [[1, 'asc']],
-                language: {
-                    search: "Recherche :",
-                    lengthMenu: "Afficher _MENU_ lignes",
-                    zeroRecords: "Aucun agent trouvé",
-                    info: "Affichage de _START_ à _END_ sur _TOTAL_ agents",
-                    infoEmpty: "Aucun agent disponible",
-                    infoFiltered: "(filtré à partir de _MAX_ agents)",
-                    paginate: {
-                        first: "Premier",
-                        last: "Dernier",
-                        next: "Suivant",
-                        previous: "Précédent"
-                    }
-                }
-            });
+{{-- @push('scripts') --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const table = $('#agentsTable').DataTable({
+        responsive: false,
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100],
+        order: [[1, 'asc']],
+        columnDefs: [
+            { targets: [0, 9], orderable: false, searchable: false }, // # et Actions
+        ],
+        language: {
+            search: '',
+            searchPlaceholder: 'Rechercher un agent…',
+            lengthMenu: 'Afficher _MENU_ lignes',
+            zeroRecords: 'Aucun agent trouvé',
+            info: '_START_–_END_ sur _TOTAL_ agents',
+            infoEmpty: 'Aucun agent',
+            infoFiltered: '(filtré sur _MAX_)',
+            paginate: { first: '«', last: '»', next: '›', previous: '‹' }
+        }
+    });
 
-            const filterMap = {
-                '#filterDirection':   3,
-                '#filterDepartement': 4,
-                '#filterService':     5,
-                '#filterContrat':     9,
-                '#filterStatut':      10,
-            };
+    // Filtres colonnes
+    const filterMap = {
+        '#filterDirection':   3,
+        '#filterDepartement': 4,
+        '#filterService':     5,
+        '#filterContrat':     7,
+        '#filterStatut':      8,
+    };
 
-            Object.entries(filterMap).forEach(([selector, colIndex]) => {
-                $(selector).on('change', function () {
-                    table.column(colIndex).search(this.value).draw();
-                });
-            });
+    Object.entries(filterMap).forEach(([sel, col]) => {
+        $(sel).on('change', function () {
+            table.column(col).search(this.value).draw();
         });
-    </script>
-@endpush
+    });
+
+    // Reset
+    $('#resetFilters').on('click', function () {
+        Object.keys(filterMap).forEach(sel => $(sel).val(''));
+        table.search('').columns().search('').draw();
+    });
+});
+</script>
+{{-- @endpush --}}

@@ -4,6 +4,7 @@ use App\Http\Controllers\ActualiteController;
 use App\Http\Controllers\Admin\BarometreAdminController;
 use App\Http\Controllers\Admin\CongeAdminController;
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisteredAgentController;
 use App\Http\Controllers\BarometreController;
 use App\Http\Controllers\ConflitInteretAdminController2;
@@ -55,7 +56,9 @@ require __DIR__ . '/auth.php';
 |==========================================================================
 */
 
-Route::get('/', fn() => view('welcome'))->name('accueil');
+// Route::get('/', fn() => view('welcome'))->name('accueil');
+Route::get('/', fn() => view('404'))->name('accueil');
+Route::get('/404', fn() => view('404'))->name('404');
 
 Route::get('/qui-sommes-nous',         [OnboardingController::class, 'quiSommesNous'])->name('qui-sommes-nous');
 Route::get('/presentation-directions', [ParametrageController::class, 'presentationDirections'])->name('presentation-directions');
@@ -125,7 +128,7 @@ Route::middleware('guest')->prefix('register')->name('register.')->group(functio
 // Alias de compatibilité (ancienne URL "/register" utilisée en Breeze)
 Route::middleware('guest')->get('register', [RegisteredAgentController::class, 'create'])->name('register.legacy');
 
-
+Route::get('/mot-de-passe-oublie', [PasswordController::class, 'showForgotForm'])->name('password.request');
 /*
 |==========================================================================
 | C. ONBOARDING (AUTH)
@@ -159,8 +162,12 @@ Route::middleware('auth')
 */
 
 Route::middleware(['auth', 'verified', 'agent.onboarded'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/home',      [HomeController::class, 'index'])->name('home');
+    // Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+  Route::get('/dashboard', fn() => view('404'))->name('dashboard');
+
+    // Route::get('/home',      [HomeController::class, 'index'])->name('home');
+    Route::get('/home', fn() => view('404'))->name('home');
     Route::get('/documents/code-deontologie', [OnboardingController::class, 'consulterDeontologie'])->name('codeDeontologie');
 });
 
@@ -195,6 +202,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/envoi-mail-test', [AgentController::class, 'testEnvoiMail'])->name('testEnvoiMail');
     Route::put('/agents/{agent}/update-photo', [AgentController::class, 'updatePhoto'])->name('agents.update_photo');
     Route::put('/agents/{agent}',              [AgentController::class, 'update'])->name('agents.update');
+
+    // routes/web.php
+    // Route::get('/agents', [AgentController::class, 'listeAgents'])->name('list_agents');
+    // Route::get('/agents/nouveau', [AgentController::class, 'create'])->name('nouvel_agent');
+    Route::get('/agents/{agent}', [AgentController::class, 'show'])->name('admins.agents.show');
 
     /*
     |----------------------------------------------------------------------

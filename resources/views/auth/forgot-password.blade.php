@@ -160,7 +160,7 @@
 
         .info-box {
             background: #f0f9f4;
-            border-left: 4px solid #033f1f;
+            border-left: 4px solid #f0f9f4;
             border-radius: 10px;
             padding: 15px 20px;
             font-size: 14px;
@@ -169,7 +169,7 @@
 
         .alert-success-custom {
             background: #e8f5ee;
-            border-left: 4px solid #0b7a42;
+            border-left: 4px solid #f0f9f4;
             color: #033f1f;
             border-radius: 10px;
             padding: 12px 18px;
@@ -267,7 +267,7 @@
                                    name="email"
                                    class="form-control input-custom"
                                    value="{{ old('email') }}"
-                                   placeholder="votre.email@yako-africa.com"
+                                   placeholder="votre.email@yakoafricassur.com"
                                    required
                                    autofocus
                                    autocomplete="username">

@@ -54,6 +54,7 @@ class RoleSeeder extends Seeder
         'manager', // Directeur
         'n1',          // N+1 / Manager direct
         'agent',
+        'conformite',
     ];
 
     protected array $permissions = [
