@@ -26,7 +26,7 @@
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/bootstrap-extended.css') }}" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link href="{{ asset('assets/css/app.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/app.css') }}?v={{ @filemtime(public_path('assets/css/app.css')) }}" rel="stylesheet">
     <link href="{{ asset('assets/css/icons.css') }}" rel="stylesheet">
 
     <!-- Theme Style CSS -->
@@ -92,7 +92,7 @@
 
     {{-- index.js / index2.js (graphiques de démonstration du thème) retirés :
          ils provoquaient une erreur JavaScript sur toutes les pages. --}}
-    <script src="{{ asset('assets/js/app.js') }}"></script>
+    <script src="{{ asset('assets/js/app.js') }}?v={{ @filemtime(public_path('assets/js/app.js')) }}"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -159,6 +159,41 @@
                 document.addEventListener('DOMContentLoaded', initMetisMenu);
             } else {
                 initMetisMenu();
+            }
+        })();
+    </script>
+
+    {{-- Menu latéral : ouverture / fermeture, indépendant de app.js --}}
+    <script>
+        (function() {
+            var wrapper = document.querySelector('.wrapper');
+            var sidebar = document.querySelector('.sidebar-wrapper');
+            if (!wrapper) return;
+
+            // Capture au niveau du document : ces clics ne passent plus par app.js
+            document.addEventListener('click', function(e) {
+                var cible = e.target.closest('.mobile-toggle-menu, .overlay, .sidebar-wrapper .toggle-icon');
+                if (!cible) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (cible.classList.contains('mobile-toggle-menu')) {
+                    wrapper.classList.add('toggled');            // mobile : ouvre le menu
+                } else if (cible.classList.contains('overlay')) {
+                    wrapper.classList.remove('toggled');         // mobile : ferme le menu
+                } else {
+                    wrapper.classList.toggle('toggled');         // ordinateur : réduit / déplie
+                    wrapper.classList.remove('sidebar-hovered');
+                }
+            }, true);
+
+            // Ordinateur, menu réduit : il se déplie au survol
+            if (sidebar) {
+                sidebar.addEventListener('mouseenter', function() {
+                    if (wrapper.classList.contains('toggled')) wrapper.classList.add('sidebar-hovered');
+                });
+                sidebar.addEventListener('mouseleave', function() {
+                    wrapper.classList.remove('sidebar-hovered');
+                });
             }
         })();
     </script>
