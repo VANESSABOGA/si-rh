@@ -1,6 +1,6 @@
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/laloyale/si-rhtest.yakoafricassur.com/
+    - export DEPLOYPATH=/home/laloyale/gestionrhtest.yakoafricassur.com/
     - /bin/cp -R app $DEPLOYPATH
     - /bin/cp -R bootstrap $DEPLOYPATH
     - /bin/cp -R config $DEPLOYPATH
