@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\BarometreAdminController;
 use App\Http\Controllers\Admin\CongeAdminController;
 use App\Http\Controllers\Admin\CongeCalendrierController;
 use App\Http\Controllers\Admin\Evaluation\CampagneController as EvalCampagneController;
+use App\Http\Controllers\Admin\Evaluation\FicheAdminController as EvalFicheAdminController;
+use App\Http\Controllers\Evaluation\FicheController as EvalFicheController;
 use App\Http\Controllers\Admin\Evaluation\ParametreController as EvalParametreController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -261,6 +263,27 @@ Route::middleware('auth')->group(function () {
 
     /*
     |----------------------------------------------------------------------
+    | E.6 bis — Objectifs & évaluation (collaborateur, N+1, lecture RH)
+    | Les droits fins sont contrôlés par App\Services\Evaluation\FicheAcces.
+    |----------------------------------------------------------------------
+    */
+    Route::prefix('evaluations')->name('evaluations.')->controller(EvalFicheController::class)->group(function () {
+        Route::get('/mes-objectifs',                               'mesObjectifs')->name('mes-objectifs');
+        Route::get('/equipe',                                      'equipe')->name('equipe');
+        Route::get('/fiches/{fiche}',                              'show')->name('fiches.show')->whereNumber('fiche');
+        Route::post('/fiches/{fiche}/objectifs',                   'storeObjectif')->name('fiches.objectifs.store')->whereNumber('fiche');
+        Route::put('/fiches/{fiche}/objectifs/{objectif}',         'updateObjectif')->name('fiches.objectifs.update')->whereNumber(['fiche', 'objectif']);
+        Route::delete('/fiches/{fiche}/objectifs/{objectif}',      'destroyObjectif')->name('fiches.objectifs.destroy')->whereNumber(['fiche', 'objectif']);
+        Route::post('/fiches/{fiche}/soumettre',                   'soumettre')->name('fiches.soumettre')->whereNumber('fiche');
+        Route::post('/fiches/{fiche}/valider',                     'valider')->name('fiches.valider')->whereNumber('fiche');
+        Route::post('/fiches/{fiche}/renvoyer',                    'renvoyer')->name('fiches.renvoyer')->whereNumber('fiche');
+        Route::put('/fiches/{fiche}/autoevaluation',               'autoevaluation')->name('fiches.autoevaluation')->whereNumber('fiche');
+        Route::put('/fiches/{fiche}/evaluation-n1',                'evaluationN1')->name('fiches.evaluation-n1')->whereNumber('fiche');
+        Route::get('/fiches/{fiche}/objectifs/{objectif}/piece',   'piece')->name('fiches.piece')->whereNumber(['fiche', 'objectif']);
+    });
+
+    /*
+    |----------------------------------------------------------------------
     | E.7 — Mon équipe
     |----------------------------------------------------------------------
     */
@@ -432,6 +455,13 @@ Route::middleware(['auth', 'role:rh|admin'])
             Route::post('/campagnes/{campagne}/ouvrir',   [EvalCampagneController::class, 'ouvrir'])->name('campagnes.ouvrir');
             Route::post('/campagnes/{campagne}/cloturer', [EvalCampagneController::class, 'cloturer'])->name('campagnes.cloturer');
             Route::resource('campagnes', EvalCampagneController::class)->except([]);
+
+            // Suivi des fiches d'objectifs (lot 2)
+            Route::get('/campagnes/{campagne}/fiches',          [EvalFicheAdminController::class, 'index'])->name('fiches.index');
+            Route::post('/campagnes/{campagne}/fiches/generer', [EvalFicheAdminController::class, 'generer'])->name('fiches.generer');
+            Route::post('/campagnes/{campagne}/ouvrir-evaluation', [EvalFicheAdminController::class, 'ouvrirEvaluation'])->name('campagnes.ouvrir-evaluation');
+            Route::put('/fiches/{fiche}/evaluateur',            [EvalFicheAdminController::class, 'evaluateur'])->name('fiches.evaluateur');
+            Route::post('/fiches/{fiche}/rouvrir',              [EvalFicheAdminController::class, 'rouvrir'])->name('fiches.rouvrir');
         });
 
     });

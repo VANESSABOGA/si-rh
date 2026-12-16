@@ -15,6 +15,9 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         $schedule->command('conges:reporter-soldes')->yearlyOn(1, 1, '00:05');
 
+        // Objectifs & évaluation : ouverture de l'autoévaluation à la date prévue par la campagne.
+        $schedule->command('evaluations:ouvrir-evaluation')->dailyAt('06:10')->withoutOverlapping();
+
         // Traitement de la file d'attente des emails (QUEUE_CONNECTION=database)
         // sur un hébergement sans superviseur : nécessite le cron "schedule:run".
         if (config('queue.default') === 'database') {

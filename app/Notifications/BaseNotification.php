@@ -146,12 +146,25 @@ abstract class BaseNotification extends Notification implements ShouldQueue
             $notifiable instanceof \App\Models\User
             && $this->envoyerParPush($notifiable)
             && app(\App\Services\WebPush\WebPushService::class)->estConfigure()
-            && \App\Models\PushSubscription::where('user_id', $notifiable->id)->exists()
+            && $this->aDesAppareilsPush($notifiable)
         ) {
             $canaux[] = \App\Notifications\Channels\WebPushChannel::class;
         }
 
         return $canaux;
+    }
+
+    /**
+     * Le push ne doit jamais empêcher la cloche et l'e-mail : si la table des abonnements
+     * n'existe pas encore (migration non lancée), on l'ignore simplement.
+     */
+    private function aDesAppareilsPush(\App\Models\User $user): bool
+    {
+        try {
+            return \App\Models\PushSubscription::where('user_id', $user->id)->exists();
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**

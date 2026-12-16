@@ -5,6 +5,7 @@ namespace App\Models\Evaluation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Campagne annuelle d'objectifs et d'évaluation.
@@ -50,6 +51,11 @@ class Campagne extends Model
     public function clotureePar(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cloturee_par');
+    }
+
+    public function fiches(): HasMany
+    {
+        return $this->hasMany(Fiche::class);
     }
 
     public function estModifiable(): bool

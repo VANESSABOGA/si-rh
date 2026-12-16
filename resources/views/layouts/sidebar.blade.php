@@ -298,15 +298,32 @@
         @endif
 
         {{-- ============================================================
-             PERFORMANCE — OBJECTIFS & ÉVALUATION (RH / Admin)
+             PERFORMANCE — OBJECTIFS & ÉVALUATION
+             Tous : mes objectifs · N+1 : objectifs de l'équipe · RH / Admin : campagnes et paramètres
         ============================================================ --}}
-        @if ($isRH || $isAdmin)
-            <li>
-                <a href="javascript:;" class="has-arrow" aria-expanded="false">
-                    <div class="parent-icon"><i class="bx bx-target-lock text-white"></i></div>
-                    <div class="menu-title" style="color:#fff">Performance</div>
-                </a>
-                <ul class="mm-collapse">
+        @php
+            $estEvaluateur = $agent && \Illuminate\Support\Facades\Schema::hasTable('eval_fiches')
+                && \App\Models\Evaluation\Fiche::where('evaluateur_id', $agent->id)->deLaCampagneOuverte()->exists();
+        @endphp
+        <li>
+            <a href="javascript:;" class="has-arrow" aria-expanded="false">
+                <div class="parent-icon"><i class="bx bx-target-lock text-white"></i></div>
+                <div class="menu-title" style="color:#fff">Performance</div>
+            </a>
+            <ul class="mm-collapse">
+                <li>
+                    <a href="{{ route('evaluations.mes-objectifs') }}">
+                        <i class="bx bx-bullseye"></i> Mes objectifs
+                    </a>
+                </li>
+                @if ($isManager || $estEvaluateur)
+                    <li>
+                        <a href="{{ route('evaluations.equipe') }}">
+                            <i class="bx bx-group"></i> Objectifs de l'équipe
+                        </a>
+                    </li>
+                @endif
+                @if ($isRH || $isAdmin)
                     <li>
                         <a href="{{ route('admin.evaluations.campagnes.index') }}">
                             <i class="bx bx-flag"></i> Campagnes d'évaluation
@@ -317,9 +334,9 @@
                             <i class="bx bx-slider-alt"></i> Paramètres de l'évaluation
                         </a>
                     </li>
-                </ul>
-            </li>
-        @endif
+                @endif
+            </ul>
+        </li>
 
         {{-- ============================================================
              PARAMÉTRAGE — REPLIABLE (RH / Admin)

@@ -10,11 +10,11 @@ use Illuminate\Validation\ValidationException;
 /**
  * Cycle de vie d'une campagne : préparation → ouverte → clôturée.
  * L'ouverture exige des référentiels valides (RG-01, RG-02…) et fige leur copie (RG-03).
- * La génération des fiches et des objectifs imposés (RG-20) relève du lot 2.
+ * À l'ouverture, une fiche est créée pour chaque collaborateur, avec les objectifs imposés (RG-20).
  */
 class CampagneService
 {
-    public function __construct(private ReferentielService $referentiels)
+    public function __construct(private ReferentielService $referentiels, private FicheService $fiches)
     {
     }
 
@@ -47,7 +47,9 @@ class CampagneService
                 'ouverte_par' => $par->id,
             ]);
 
-            return $campagne->refresh();
+            $this->fiches->genererFiches($campagne->refresh(), $par);
+
+            return $campagne;
         });
     }
 

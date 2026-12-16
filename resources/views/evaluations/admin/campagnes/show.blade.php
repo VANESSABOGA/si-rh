@@ -21,6 +21,26 @@
 
     @include('evaluations.partials.messages')
 
+    @if ($campagne->statut !== 'PREPARATION')
+        @php
+            $stats = $campagne->fiches()->selectRaw('statut, count(*) as n')->groupBy('statut')->pluck('n', 'statut');
+            $nbFiches = $stats->sum();
+            $sansEvaluateur = $campagne->fiches()->whereNull('evaluateur_id')->count();
+        @endphp
+        <div class="ev-carte">
+            <div class="ev-corps d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex flex-wrap gap-4">
+                    <div><div class="ev-note">Fiches</div><div class="fs-5 fw-bold" style="color: var(--ev-green);">{{ $nbFiches }}</div></div>
+                    <div><div class="ev-note">En saisie</div><div class="fs-5 fw-bold" style="color: #8a5a00;">{{ $stats['OBJ_BROUILLON'] ?? 0 }}</div></div>
+                    <div><div class="ev-note">Soumises</div><div class="fs-5 fw-bold">{{ $stats['OBJ_SOUMIS'] ?? 0 }}</div></div>
+                    <div><div class="ev-note">Validées</div><div class="fs-5 fw-bold text-success">{{ $stats['OBJ_VALIDES'] ?? 0 }}</div></div>
+                    <div><div class="ev-note">Sans évaluateur</div><div class="fs-5 fw-bold {{ $sansEvaluateur ? 'text-danger' : 'text-success' }}">{{ $sansEvaluateur }}</div></div>
+                </div>
+                <a href="{{ route('admin.evaluations.fiches.index', $campagne) }}" class="btn btn-ev"><i class="bx bx-list-check"></i> Suivre les fiches</a>
+            </div>
+        </div>
+    @endif
+
     <div class="row g-3">
         <div class="col-xl-5">
             <div class="ev-carte h-100 mb-0">
@@ -67,7 +87,7 @@
                                 <button class="btn btn-sm btn-outline-danger"><i class="bx bx-trash"></i> Supprimer</button>
                             </form>
                             <form method="POST" action="{{ route('admin.evaluations.campagnes.ouvrir', $campagne) }}"
-                                  onsubmit="return confirm('Ouvrir la campagne ? Les paramètres actuels seront figés pour toute la campagne.');">
+                                  onsubmit="return confirm('Ouvrir la campagne ? Les paramètres actuels seront figés et une fiche d\'objectifs sera créée pour chaque collaborateur en CDI ou CDD.');">
                                 @csrf
                                 <button class="btn btn-ev" @disabled(! $toutOk)><i class="bx bx-lock-alt"></i> Ouvrir la campagne et figer les paramètres</button>
                             </form>

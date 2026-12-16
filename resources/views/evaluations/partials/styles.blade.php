@@ -20,6 +20,7 @@
     .ev-ko { background: rgba(220,53,69,.1); color: #b02a37; }
     .ev-neutre { background: #eef1f4; color: #475569; }
     .ev-or { background: rgba(249,178,51,.18); color: #8a5a00; }
+    .ev-entete .ev-badge { background: #fff; color: var(--ev-green-dark); }
     .ev-total { font-weight: 700; color: var(--ev-green); }
     .btn-ev { background: var(--ev-green); color: #fff; border-radius: 8px; font-size: 13px; padding: 6px 14px; }
     .btn-ev:hover { background: var(--ev-green-dark); color: #fff; }
