@@ -16,7 +16,7 @@
            HERO
         ============================================================ */
         .about-hero {
-            background: linear-gradient(135deg, var(--yako-primary) 0%, var(--yako-primary-dark) 100%);
+            background: var(--yako-primary);
             border-radius: 20px;
             padding: 3.5rem 2rem;
             text-align: center;
@@ -33,7 +33,7 @@
             left: -10%;
             width: 400px;
             height: 400px;
-            background: radial-gradient(circle, rgba(249, 178, 51, .12) 0, transparent 70%);
+            background: transparent;
             pointer-events: none;
         }
 
@@ -136,7 +136,7 @@
         }
 
         .story-card {
-            background: linear-gradient(135deg, #fafbf9 0%, #f4f7f5 100%);
+            background: #fafbf9;
             border: 1px solid var(--yako-border);
             border-radius: 16px;
             padding: 2rem 2rem 1.75rem;
@@ -214,7 +214,7 @@
             top: 8px;
             bottom: 8px;
             width: 2px;
-            background: linear-gradient(180deg, var(--yako-gold) 0%, var(--yako-primary) 100%);
+            background: var(--yako-gold);
         }
 
         .timeline-item {
@@ -316,8 +316,7 @@
 
         .value-item:hover {
             border-color: var(--yako-gold);
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(3, 63, 31, .08);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .value-icon {
@@ -444,7 +443,6 @@
         .about-cta-btn:hover {
             background: var(--yako-primary-dark);
             color: #fff;
-            transform: translateY(-2px);
         }
 
         /* ============================================================

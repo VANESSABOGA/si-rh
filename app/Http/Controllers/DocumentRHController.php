@@ -156,7 +156,7 @@ class DocumentRHController extends Controller
                     'extension'     => $d->fichier
                         ? strtolower(pathinfo($d->fichier, PATHINFO_EXTENSION))
                         : null,
-                    'url'           => $d->fichier ? Storage::url($d->fichier) : null,
+                    'url'           => $d->fichier ? route('coffre.agent.coffre.show', $d->id) : null,
                     'url_download'  => $d->fichier
                         ? route('coffre.agent.coffre.download', $d->id)
                         : null,
@@ -234,21 +234,34 @@ class DocumentRHController extends Controller
     }
 
 
+    /**
+     * Affiche un document du coffre dans le navigateur (PDF, image).
+     */
+    public function showDocument(Document $document)
+    {
+        $this->verifierProprietaire($document);
+
+        return Storage::response($document->fichier, basename($document->fichier));
+    }
+
+    /**
+     * Télécharge un document du coffre.
+     */
     public function downloadDocument(Document $document)
+    {
+        $this->verifierProprietaire($document);
+
+        return Storage::download($document->fichier, basename($document->fichier));
+    }
+
+    /**
+     * Seul le propriétaire du document y a accès, et le fichier doit exister.
+     */
+    private function verifierProprietaire(Document $document): void
     {
         $agent = auth()->user()?->agent;
 
-        // Sécurité : seul le propriétaire peut télécharger
-        if (! $agent || $document->agent_id !== $agent->id) {
-            abort(403);
-        }
-
-        if (! $document->fichier || ! Storage::exists($document->fichier)) {
-            abort(404, "Fichier introuvable.");
-        }
-
-        $nomFichier = basename($document->fichier);
-
-        return Storage::download($document->fichier, $nomFichier);
+        abort_if(! $agent || (int) $document->agent_id !== (int) $agent->id, 403);
+        abort_if(! $document->fichier || ! Storage::exists($document->fichier), 404, 'Fichier introuvable.');
     }
 }

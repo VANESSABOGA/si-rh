@@ -30,13 +30,12 @@
             border: 1px solid var(--rh-border);
             border-radius: var(--rh-radius);
             overflow: hidden;
-            box-shadow: 0 10px 40px rgba(15, 23, 42, .08);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .fp-banner {
             height: 140px;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .35) 0, transparent 38%),
-                linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             position: relative;
         }
 
@@ -45,9 +44,7 @@
             inset: 0;
             opacity: .08;
             background-image:
-                radial-gradient(circle at 20% 30%, #fff 1.5px, transparent 1.5px),
-                radial-gradient(circle at 70% 60%, #fff 1.5px, transparent 1.5px),
-                radial-gradient(circle at 40% 80%, #fff 1.5px, transparent 1.5px);
+                none;
             background-size: 60px 60px;
         }
 
@@ -81,7 +78,7 @@
             border-radius: 50%;
             object-fit: cover;
             border: 5px solid #fff;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, .15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             background: #f1f5f9;
         }
 
@@ -89,7 +86,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             color: var(--rh-gold);
             font-weight: 800;
             font-size: 2.6rem;
@@ -253,7 +250,6 @@
             background: var(--rh-primary-light);
             border-color: var(--rh-primary);
             color: var(--rh-primary);
-            transform: translateY(-1px);
         }
 
         .fp-action.primary {
@@ -359,12 +355,11 @@
             border: 1px solid var(--rh-border);
             border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 20px 50px rgba(15, 23, 42, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .fp-vcard-top {
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .4) 0, transparent 45%),
-                linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             color: #fff;
             padding: 1.5rem 1.75rem;
             position: relative;
@@ -439,7 +434,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             color: var(--rh-gold);
             font-weight: 800;
             font-size: 2rem;
@@ -697,7 +692,7 @@
                                 @if ($annivAujourdhui)
                                     <span class="fp-banner-badge"
                                         style="background: rgba(220,53,69,.25); color:#ffb3b3; border-color: rgba(220,53,69,.6);">
-                                        🎂 Anniversaire aujourd'hui !
+                                        Anniversaire aujourd'hui !
                                     </span>
                                 @elseif ($agent->statut === 'actif')
                                     <span class="fp-banner-badge">
@@ -1116,7 +1111,7 @@
         @endif
     </div>
 
-    {{-- @push('scripts') --}}
+    @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const btn = document.getElementById('toggleVcard');
@@ -1134,6 +1129,6 @@
             });
         });
     </script>
-    {{-- @endpush --}}
+    @endpush
 
 @endsection

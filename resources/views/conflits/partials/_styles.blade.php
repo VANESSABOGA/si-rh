@@ -41,16 +41,14 @@
         border-radius: var(--rh-radius);
         padding: 1.75rem 2rem;
         color: #fff;
-        background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-            linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+        background: var(--rh-primary);
         border-bottom: 4px solid var(--rh-gold);
-        box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         margin-bottom: 1.5rem;
     }
 
     .ci-hero.danger {
-        background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-            linear-gradient(135deg, #7a1a24 0%, #4a0f16 100%);
+        background: #7a1a24;
         border-bottom-color: #ff9e9e;
     }
 
@@ -130,8 +128,7 @@
 
     .ci-choice-card:hover {
         border-color: var(--rh-primary);
-        transform: translateY(-4px);
-        box-shadow: 0 12px 30px rgba(3, 63, 31, .15);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .ci-choice-card:hover::before {
@@ -140,7 +137,7 @@
 
     .ci-choice-card.den:hover {
         border-color: var(--rh-danger);
-        box-shadow: 0 12px 30px rgba(220, 53, 69, .15);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .ci-choice-card.den:hover::before {
@@ -348,7 +345,7 @@
     .ci-progress-line-fill {
         height: 100%;
         width: 20%;
-        background: linear-gradient(90deg, var(--rh-primary), var(--rh-gold));
+        background: var(--rh-primary);
         border-radius: 4px;
         transition: width .4s ease;
     }
@@ -366,7 +363,7 @@
     }
 
     .ci-card-header {
-        background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+        background: #f8fafc;
         border-bottom: 1px solid var(--rh-border);
         padding: .95rem 1.35rem;
         display: flex;
@@ -583,7 +580,6 @@
     .ci-checkbox:hover {
         border-color: var(--rh-gold);
         background: var(--rh-gold-light);
-        transform: translateY(-1px);
     }
 
     .ci-checkbox input[type="checkbox"] {
@@ -609,7 +605,7 @@
     }
 
     .ci-dynamic-block {
-        background: linear-gradient(135deg, #f8fafc 0%, #fff 100%);
+        background: #f8fafc;
         border: 1px solid var(--rh-border);
         border-left: 4px solid #f8fafc;
         border-radius: 12px;
@@ -621,7 +617,6 @@
     @keyframes slideDown {
         from {
             opacity: 0;
-            transform: translateY(-8px);
         }
 
         to {
@@ -651,7 +646,7 @@
    HONNEUR
 ============================================================================ */
     .ci-honneur {
-        background: linear-gradient(135deg, var(--rh-primary-light) 0%, #fff 100%);
+        background: var(--rh-primary-light);
         border-left: 4px solid var(--rh-primary-light);
         border-radius: 12px;
         padding: 1.15rem 1.35rem;
@@ -670,7 +665,7 @@
     }
 
     .ci-honneur.danger {
-        background: linear-gradient(135deg, var(--rh-danger-light) 0%, #fff 100%);
+        background: var(--rh-danger-light);
         /* border-left-color: var(--rh-danger); */
         border-left-color: var(--rh-danger-light);
     }
@@ -804,8 +799,7 @@
     .ci-btn-primary:hover {
         background: var(--rh-primary-dark);
         color: #fff;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 15px rgba(3, 63, 31, .2);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .ci-btn-danger {
@@ -816,8 +810,7 @@
 
     .ci-btn-danger:hover {
         background: #b02a37;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 15px rgba(220, 53, 69, .25);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .ci-btn-gold {
@@ -829,8 +822,7 @@
     .ci-btn-gold:hover {
         background: var(--rh-gold-hover);
         color: var(--rh-primary);
-        transform: translateY(-1px);
-        box-shadow: 0 6px 15px rgba(249, 178, 51, .25);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .ci-btn-outline {
@@ -1047,8 +1039,7 @@
     }
 
     .ci-kpi:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(15, 23, 42, .08);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .ci-kpi-icon {
@@ -1143,8 +1134,7 @@
     }
 
     .ci-kpi-type:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(15, 23, 42, .08);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .ci-kpi-type-header {
@@ -1153,7 +1143,7 @@
         gap: .85rem;
         padding: 1.1rem 1.25rem;
         border-bottom: 1px solid var(--rh-border);
-        background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+        background: #f8fafc;
     }
 
     .ci-kpi-type-icon {
@@ -1308,7 +1298,7 @@
     }
 
     .ci-table thead {
-        background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+        background: #f8fafc;
         border-bottom: 2px solid var(--rh-gold);
     }
 

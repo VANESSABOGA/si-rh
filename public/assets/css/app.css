@@ -1598,112 +1598,80 @@ form select.error:focus {
 
 .bg-gradient-deepblue {
     background: #6a11cb;
-    background: -webkit-linear-gradient(
-	45deg
-	, #6a11cb, #2575fc)!important;
-		background: linear-gradient(
-	45deg
-	, #6a11cb , #2575fc)!important;
+    background: #6a11cb;
+		background: #6a11cb;
 }
 
 
 .bg-gradient-orange {
     background: #fc4a1a;
-    background: -webkit-linear-gradient(
-	45deg
-	, #fc4a1a, #f7b733)!important;
-		background: linear-gradient(
-	45deg
-	, #fc4a1a, #f7b733)!important;
+    background: #fc4a1a;
+		background: #fc4a1a;
 }
 
 .bg-gradient-ohhappiness {
     background: #00b09b;
-    background: -webkit-linear-gradient(
-	45deg
-	, #00b09b, #96c93d)!important;
-		background: linear-gradient(
-	45deg
-	, #00b09b, #96c93d)!important;
+    background: #00b09b;
+		background: #00b09b;
 }
 
 
 .bg-gradient-ibiza {
     background: #ee0979;
-    background: -webkit-linear-gradient(
-	45deg
-	, #ee0979, #ff6a00)!important;
-		background: linear-gradient(
-	45deg
-	, #ee0979, #ff6a00)!important;
+    background: #ee0979;
+		background: #ee0979;
 }
 
 .bg-gradient-scooter {
     background: #17ead9;
-    background: -webkit-linear-gradient(
-45deg
-, #17ead9, #6078ea)!important;
-    background: linear-gradient(
-45deg
-, #17ead9, #6078ea)!important;
+    background: #17ead9;
+    background: #17ead9;
 }
 
 
 .bg-gradient-bloody {
     background: #f54ea2;
-    background: -webkit-linear-gradient(
-45deg
-, #f54ea2, #ff7676)!important;
-    background: linear-gradient(
-45deg
-, #f54ea2, #ff7676)!important;
+    background: #f54ea2;
+    background: #f54ea2;
 }
 
 
 .bg-gradient-quepal {
     background: #42e695;
-    background: -webkit-linear-gradient(
-45deg
-, #42e695, #3bb2b8)!important;
-    background: linear-gradient(
-45deg
-, #42e695, #3bb2b8)!important;
+    background: #42e695;
+    background: #42e695;
 }
 
 
 .bg-gradient-blooker {
     background: #ffdf40;
-    background: -webkit-linear-gradient(
-45deg
-, #ffdf40, #ff8359)!important;
-    background: linear-gradient(
-45deg
-, #ffdf40, #ff8359)!important;
+    background: #ffdf40;
+    background: #ffdf40;
 }
 
 
 .bg-gradient-cosmic {
-	background: linear-gradient(to right, #8e2de2, #4a00e0)!important
+	background: #8e2de2
 }
 
 .bg-gradient-burning {
-	background: linear-gradient(to right, #ff416c, #ff4b2b)!important
+	background: #ff416c
 }
 
 .bg-gradient-lush {
-	background: linear-gradient(to right, #56ab2f, #a8e063)!important
+	background: #56ab2f
 }
 
 .bg-gradient-kyoto {
-	background: linear-gradient(to right, #f7971e, #ffd200)!important
+	background: #f7971e
 }
 
 .bg-gradient-blues {
-	background: linear-gradient(to right, #56ccf2, #2f80ed)!important
+	background: #56ccf2
 }
 
 .bg-gradient-moonlit {
-	background: linear-gradient(to right, #0f2027, #203a43, #2c5364)!important
+	background: #0f2027
 }
 
 .split-bg-primary {

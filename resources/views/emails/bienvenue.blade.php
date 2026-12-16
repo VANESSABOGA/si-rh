@@ -65,7 +65,7 @@
                                 <tr>
                                     <td>
                                         <p style="margin: 0; color: #033f1f; font-weight: 600; font-size: 14px;">
-                                            📎 Documents joints à ce message :
+                                            Documents joints à ce message :
                                         </p>
                                         <ul
                                             style="margin: 5px 0 0 0; padding-left: 20px; color: #4a5568; font-size: 13px;">

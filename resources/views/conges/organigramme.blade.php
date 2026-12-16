@@ -22,10 +22,9 @@
         border-radius: var(--rh-radius);
         padding: 1.5rem 2rem;
         color: #fff;
-        background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-            linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+        background: var(--rh-primary);
         border-bottom: 4px solid var(--rh-gold);
-        box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
     .og-hero h1 { color: #fff; font-size: 1.25rem; font-weight: 700; margin: 0 0 .35rem; }
     .og-hero p  { margin: 0; color: rgba(255, 255, 255, .82); font-size: .85rem; }
@@ -70,10 +69,10 @@
 
     /* RACINE */
     .og-root-card {
-        background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+        background: var(--rh-primary);
         color: #fff; border-radius: 12px; padding: 1rem 1.15rem;
         display: flex; align-items: center; gap: .85rem; margin-bottom: 1.5rem;
-        box-shadow: 0 6px 20px rgba(3, 63, 31, .2); border-left: 4px solid var(--rh-gold);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08); border-left: 4px solid var(--rh-gold);
     }
     .og-root-card .og-info { flex: 1; min-width: 0; }
     .og-root-card .og-name {
@@ -98,12 +97,12 @@
 
     .og-node-card {
         position: relative;
-        background: linear-gradient(180deg, rgba(249, 178, 51, .05) 0%, #fff 60%);
+        background: #fff;
         border: 1px solid var(--rh-border); border-left: 4px solid var(--rh-gold);
         border-radius: 12px; padding: .9rem 1.1rem;
         display: flex; align-items: center; gap: .85rem; transition: all .2s ease;
     }
-    .og-node-card:hover { transform: translateX(3px); box-shadow: 0 6px 18px rgba(15, 23, 42, .08); }
+    .og-node-card:hover { transform: translateX(3px); box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
 
     /* Couleurs par niveau */
     .og-tree-node.og-level-1  > .og-node-card { border-left-color: #F9B233; }
@@ -146,7 +145,7 @@
     }
     .og-avatar-init {
         display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+        background: var(--rh-primary);
         color: var(--rh-gold); font-weight: 800; font-size: .85rem;
         letter-spacing: .5px; text-transform: uppercase; user-select: none;
     }
@@ -200,24 +199,24 @@
 
     /* Directeur — or vif */
     .og-role-dir {
-        background: linear-gradient(135deg, #F9B233 0%, #b97d0c 100%);
+        background: #F9B233;
         color: #033f1f; border: 1px solid #8a5e05;
         box-shadow: 0 2px 6px rgba(185, 125, 12, .35);
     }
     /* Directeur Adjoint — or clair */
     .og-role-dir-adj {
-        background: linear-gradient(135deg, #fbc55e 0%, #F9B233 100%);
+        background: #fbc55e;
         color: #033f1f; border: 1px solid #d99317;
         box-shadow: 0 1px 4px rgba(217, 147, 23, .3);
     }
     /* Chef de Département — brun */
     .og-role-dept {
-        background: linear-gradient(135deg, #8a5e05 0%, #6b4a00 100%);
+        background: #8a5e05;
         color: #fff; border: 1px solid #4a3200;
     }
     /* Responsable / Chef de service — vert primaire */
     .og-role-service {
-        background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+        background: var(--rh-primary);
         color: var(--rh-gold); border: 1px solid var(--rh-primary-dark);
     }
     /* Agent — gris neutre */

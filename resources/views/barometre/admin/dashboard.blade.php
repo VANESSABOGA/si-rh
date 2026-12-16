@@ -16,13 +16,13 @@
             --gold: #C6971E; --cream: #FBF8F1; --ink: #1D2420; --ink-soft: #5B665F; --line: #D8DED6;
         }
         body { background: var(--cream); color: var(--ink); font-family: 'Inter', sans-serif; padding: 40px 0; }
-        .survey-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px -18px rgba(14,59,46,.35); padding: 32px; }
+        .survey-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 3px rgba(16, 24, 40, .08); padding: 32px; }
         .section-title { font-family: 'Fraunces', serif; font-weight: 600; color: var(--green-deep); }
         .kpi-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
         .kpi-card .kpi-num { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; color: var(--green-deep); }
         .kpi-card .kpi-title { font-size: 12.5px; font-weight: 600; margin-top: 8px; }
         .stat-bar-track { height: 8px; background: var(--green-soft); border-radius: 6px; overflow: hidden; }
-        .stat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green-mid), var(--gold)); }
+        .stat-bar-fill { height: 100%; background: var(--green-mid); }
         .text-answer { background: var(--cream); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 13.5px; margin-bottom: 8px; }
     </style>
 </head>

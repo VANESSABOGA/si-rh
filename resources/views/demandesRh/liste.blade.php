@@ -54,7 +54,7 @@
     .btn-yako-create:hover {
         background: var(--yako-gold-dark);
         color: #fff;
-        transform: translateY(-1px);
+
     }
 
     /* ============================================================
@@ -64,14 +64,14 @@
         border: 0;
         border-radius: 16px;
         background: #fff;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, .06);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         transition: all .25s ease;
         height: 100%;
     }
 
     .kpi-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, .09);
+
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .kpi-card .card-body { padding: 1.25rem; }
@@ -109,7 +109,7 @@
         border: 0;
         border-radius: 16px;
         background: #fff;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, .05);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         overflow: hidden;
     }
 
@@ -305,7 +305,7 @@
         background: rgba(255, 255, 255, .9);
         border: 1px solid var(--yako-border);
         border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, .05);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         color: var(--yako-green);
         font-weight: 600;
     }
@@ -479,8 +479,7 @@
 </div>
 @endsection
 
-{{-- @push('scripts') --}}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+@push('scripts')
 <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
 <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
@@ -576,4 +575,4 @@ $(document).ready(function() {
 
 });
 </script>
-{{-- @endpush --}}
+@endpush

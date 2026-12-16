@@ -14,7 +14,7 @@
                         style="background-image: url('{{ asset('assets/images/experience.jpg') }}');
                                 background-size: cover; background-position: center; min-height: 280px;">
                         <div class="h-100 w-100"
-                            style="background: linear-gradient(135deg, rgba(3,63,31,0.75) 0%, rgba(4,109,56,0.55) 100%);">
+                            style="background: rgba(3,63,31,0.75);">
                         </div>
                         <div class="position-absolute top-50 start-50 translate-middle text-center text-white w-100 px-3">
                             <i class="bx bx-buildings" style="font-size:3.5rem; color:#b5e48c;"></i>
@@ -74,7 +74,7 @@
 
                             {{-- Photo + fête --}}
                             <div class="col-md-3 d-flex align-items-center justify-content-center p-4 position-relative"
-                                style="background: linear-gradient(135deg, #F9B233 0%, #e09d20 100%);">
+                                style="background: #F9B233;">
                                 <div class="text-center">
                                     <div class="position-relative d-inline-block">
                                         <img src="{{ asset('assets/images/agents/IMG_' . $personneDuJour->matricule . '.JPG') }}"
@@ -83,7 +83,7 @@
                                             style="width:110px; height:110px; object-fit:cover;">
                                         <span class="position-absolute bottom-0 end-0 badge rounded-circle p-2"
                                             style="background:#dc3545; font-size:1.1rem; border:2px solid #fff;">
-                                            🎂
+                                           
                                         </span>
                                     </div>
                                 </div>
@@ -91,7 +91,7 @@
 
                             {{-- Contenu --}}
                             <div class="col-md-6 p-4 d-flex flex-column justify-content-center"
-                                style="background: linear-gradient(135deg, #fef9c3 0%, #fef3c7 100%);">
+                                style="background: #fef9c3;">
                                 <div class="text-uppercase small fw-bold mb-2" style="color:#b45309; letter-spacing:.12em;">
                                     <i class="bx bx-party"></i> Personne du jour — À la une
                                 </div>
@@ -107,8 +107,8 @@
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="badge rounded-pill px-3 py-2"
                                         style="background:#046d38; color:#fff; font-size:.85rem;">
-                                        {{-- 🎉 {{ $personneDuJour->age }} ans aujourd'hui ! --}}
-                                        🎉 +1 an aujourd'hui !
+                                        {{-- {{ $personneDuJour->age }} ans aujourd'hui ! --}}
+                                        +1 an aujourd'hui !
                                     </span>
                                     <span class="text-muted small">
                                         <i class="bx bx-cake"></i>
@@ -119,9 +119,9 @@
 
                             {{-- Décoration --}}
                             <div class="col-md-3 d-none d-md-flex align-items-center justify-content-center"
-                                style="background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);">
+                                style="background: #fde68a;">
                                 <div class="text-center">
-                                    <div style="font-size:4rem; line-height:1;">🎉</div>
+                                    <div style="font-size:4rem; line-height:1;"></div>
                                     <div class="fw-bold mt-2" style="color:#78350f; font-size:1.05rem;">
                                         Joyeux anniversaire !
                                     </div>
@@ -252,7 +252,7 @@
                                                     style="height:160px; object-fit:cover;">
                                             @else
                                                 <div class="d-flex align-items-center justify-content-center"
-                                                    style="height:120px; background:linear-gradient(135deg, #033f1f 0%, #046d38 100%);">
+                                                    style="height:120px; background:#033f1f;">
                                                     <i class="bx bx-news" style="font-size:2.5rem; color:#b5e48c;"></i>
                                                 </div>
                                             @endif
@@ -372,7 +372,7 @@
                                                 </div>
                                                 <div class="small text-muted" style="font-size:.7rem;">
                                                     <i class="bx bx-medal" style="color:#F9B233;"></i>
-                                                    {{ $a->anciennete }} an{{ $a->anciennete > 1 ? 's' : '' }} 🎉
+                                                    {{ $a->anciennete }} an{{ $a->anciennete > 1 ? 's' : '' }}
                                                 </div>
                                                 <div class="small text-muted" style="font-size:.68rem;">
                                                     Depuis le
@@ -467,7 +467,7 @@
 
         .btn-hover-scale:hover {
             transform: scale(1.02);
-            box-shadow: 0 8px 20px rgba(3, 63, 31, .15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .btn-success {

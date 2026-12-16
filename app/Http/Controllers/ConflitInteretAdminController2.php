@@ -268,7 +268,7 @@ class ConflitInteretAdminController2 extends Controller
             $query->whereDate('date_soumission', '<=', $request->input('au'));
         }
 
-        // ⚠️ Pas de paginate() → DataTables gère côté client
+        // Pas de paginate() → DataTables gère côté client
         $declarations = $query->get();
 
         /* ============================================================
@@ -401,7 +401,7 @@ class ConflitInteretAdminController2 extends Controller
      */
     public function show(Request $request, Declaration $declaration)
     {
-        // ⚠️ SUPPRIMER cette ligne (ou la commenter) :
+        // SUPPRIMER cette ligne (ou la commenter) :
         // abort_unless($declaration->est_positive, 404);
 
         $declaration->load([
@@ -426,7 +426,7 @@ class ConflitInteretAdminController2 extends Controller
 
     public function show222(Declaration $declaration)
     {
-        // ⚠️ Cette ligne est-elle présente ?
+        // Cette ligne est-elle présente ?
         $declaration->load([
             'conflit.relationAgent',
             'conflit.cadeauAgent',

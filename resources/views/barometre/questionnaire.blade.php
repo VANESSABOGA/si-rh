@@ -28,7 +28,7 @@
         .navbar-brand img { max-height: 40px; }
         .step-counter { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--ink-soft); background: var(--white); border: 1px solid var(--line); padding: 6px 14px; border-radius: 20px; }
         .progress-track { height: 5px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 35px; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--green-mid), var(--gold)); border-radius: 4px; transition: width .45s cubic-bezier(.65, 0, .35, 1); width: 0%; }
+        .progress-fill { height: 100%; background: var(--green-mid); border-radius: 4px; transition: width .45s cubic-bezier(.65, 0, .35, 1); width: 0%; }
         .survey-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 40px 35px; animation: rise .4s cubic-bezier(.2, .7, .3, 1); }
         @keyframes rise { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
         .eyebrow { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 10px; }

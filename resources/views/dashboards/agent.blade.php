@@ -14,7 +14,7 @@
         }
 
         .welcome-card {
-            background: linear-gradient(135deg, #033f1f 0%, #012411 100%);
+            background: #033f1f;
             border: none;
             overflow: hidden;
             position: relative;
@@ -81,8 +81,7 @@
         }
 
         .kpi-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, .08);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .kpi-icon {
@@ -133,8 +132,7 @@
 
         .quick-action:hover {
             border-color: var(--yako-gold);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 18px rgba(0, 0, 0, .06);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .quick-action-icon {
@@ -200,7 +198,7 @@
         }
 
         .leave-progress .progress-bar {
-            background: linear-gradient(90deg, #033f1f, #F9B233);
+            background: #033f1f;
             border-radius: 20px;
         }
 
@@ -365,7 +363,7 @@
                                 </div>
                                 <div>
                                     <h3 class="welcome-title mb-1">
-                                        Bonjour {{ $agent['prenom'] ?? 'Agent' }} 👋
+                                        Bonjour {{ $agent['prenom'] ?? 'Agent' }}
                                     </h3>
                                     <p class="welcome-subtitle mb-2">
                                         Bienvenue dans votre espace personnel RH.
@@ -385,11 +383,8 @@
                         </div>
 
                         <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                            <div class="text-white opacity-75 small">
-                                Nous vous souhaitons une excellente journée.
-                            </div>
                             @if ($anciennete)
-                                <div class="text-white opacity-75 small mt-1">
+                                <div class="text-white opacity-75 small">
                                     <i class='bx bx-time-five me-1'></i>
                                     Ancienneté : {{ is_array($anciennete) ? $anciennete['libelle'] ?? '' : $anciennete }}
                                 </div>

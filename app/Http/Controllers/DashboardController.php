@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatutDemandeConge;
+
 use App\Http\Controllers\AgentController;
 use App\Models\Absence;
 use App\Models\Actualite;
@@ -11,7 +13,7 @@ use App\Models\AgentAffectation;
 use App\Models\Contrat;
 use App\Models\DemandeConge;
 use App\Models\User;
-use Illuminate\Http\Request;              // ✅ CLASSE HTTP
+use Illuminate\Http\Request;              // CLASSE HTTP
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -26,17 +28,9 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
-        // Redirections par rôle
-        // if ($user->hasRole('admin'))       return redirect()->route('dashboard.admin');
-        // if ($user->hasRole('rh'))          return redirect()->route('dashboard.rh');
-        // if ($user->hasRole('superviseur')) return redirect()->route('dashboard.superviseur');
-        // if ($user->hasRole('n1'))          return redirect()->route('dashboard.n1');
-
-        if ($user->hasRole('admin')) {
-            return $this->admin();
-        }
-
-        if ($user->hasRole('rh')) {
+        // RH et administrateurs : tableau de bord RH (l'ancien tableau "admin"
+        // reposait sur un composant Breeze qui cassait la mise en page).
+        if ($user->hasAnyRole(['admin', 'rh'])) {
             return $this->rh();
         }
 
@@ -188,7 +182,7 @@ class DashboardController extends Controller
         if (empty($agentIds)) return 0;
 
         return DemandeConge::whereIn('agent_id', $agentIds)
-            ->where('statut', 'en_attente')
+            ->where('statut', StatutDemandeConge::EN_ATTENTE_N1->value)
             ->count();
     }
 
@@ -197,7 +191,7 @@ class DashboardController extends Controller
         if (empty($agentIds)) return 0;
 
         return DemandeConge::whereIn('agent_id', $agentIds)
-            ->where('statut', 'valide')
+            ->where('statut', StatutDemandeConge::VALIDEE_RH->value)
             ->whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
             ->count();
@@ -208,7 +202,7 @@ class DashboardController extends Controller
         if (empty($agentIds)) return 0;
 
         return DemandeConge::whereIn('agent_id', $agentIds)
-            ->where('statut', 'refuse')
+            ->whereIn('statut', [StatutDemandeConge::REJETEE_N1->value, StatutDemandeConge::REJETEE_RH->value])
             ->whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
             ->count();
@@ -222,7 +216,7 @@ class DashboardController extends Controller
 
         return DemandeConge::with(['agent.affectationActuelle.poste'])
             ->whereIn('agent_id', $agentIds)
-            ->where('statut', 'en_attente')
+            ->where('statut', StatutDemandeConge::EN_ATTENTE_N1->value)
             ->orderByDesc('created_at')
             ->limit(20)
             ->get();
@@ -239,7 +233,7 @@ class DashboardController extends Controller
         $today = now()->toDateString();
 
         return DemandeConge::whereIn('agent_id', $agentIds)
-            ->where('statut', 'valide')
+            ->where('statut', StatutDemandeConge::VALIDEE_RH->value)
             ->whereDate('date_debut', '<=', $today)
             ->whereDate('date_fin', '>=', $today)
             ->distinct('agent_id')
@@ -283,7 +277,7 @@ class DashboardController extends Controller
         }
 
         return DemandeConge::whereIn('agent_id', $agentIds)
-            ->where('statut', 'en_attente')
+            ->where('statut', StatutDemandeConge::EN_ATTENTE_N1->value)
             ->select('type_conge_id', DB::raw('COUNT(*) as total'))
             ->groupBy('type_conge_id')
             ->with('typeConge') // si ta relation existe
@@ -313,7 +307,7 @@ class DashboardController extends Controller
         }
 
         return DemandeConge::whereIn('agent_id', $agentIds)
-            ->where('statut', 'en_attente')
+            ->where('statut', StatutDemandeConge::EN_ATTENTE_N1->value)
             ->select('agent_id', DB::raw('COUNT(*) as total'))
             ->groupBy('agent_id')
             ->with('agent')
@@ -338,34 +332,17 @@ class DashboardController extends Controller
 
         // Cas A : superviseur_id directement sur agents
         return AgentAffectation::where('superieur_id', $n1Id)
-            ->pluck('id')
+            ->where('agent_id', '!=', $n1Id)
+            ->where('statut', 'actif')
+            ->pluck('agent_id')
+            ->unique()
+            ->values()
             ->toArray();
     }
 
     public function rh(): View
     {
-        return view('dashboards.rh', [
-            // === KPI PRINCIPAUX ===
-            'nbAgentsActifs'       => $this->nbAgentsActifs(),
-            'nbAbsencesEnAttente'  => $this->nbAbsencesEnAttente(),
-            'nbContratsExpirant'   => $this->nbContratsExpirantSous30Jours(),
-            'nbActualitesAValider' => $this->nbActualitesAValider(),
-
-            // === KPI SECONDAIRES (CDC Module J) ===
-            'turnover'             => $this->turnover12Mois(),
-            'absenteisme'          => $this->absenteisme30Jours(),
-            'masseSalariale'       => $this->masseSalariale(),
-            'congesConsommesMois'  => $this->congesConsommesMois(),
-
-            // === TABLEAUX ===
-            'absencesEnAttente'    => $this->listeAbsencesEnAttente(),
-
-            // === GRAPHIQUES ===
-            'absencesParType'      => $this->absencesParType(),
-            'absencesParMois'      => $this->absencesParMois(),
-            'effectifParDirection' => $this->effectifParDirection(),
-            'evolutionConges6Mois' => $this->evolutionConges6Mois(),
-        ]);
+        return view('dashboards.rh', app(\App\Services\TableauBordRhService::class)->donnees());
     }
 
     public function superviseur(): View
@@ -420,7 +397,8 @@ class DashboardController extends Controller
 
     private function nbAbsencesEnAttente(): int
     {
-        return DemandeConge::where('statut', 'en_attente')->count();
+        // Demandes validées par le N+1, en attente de la validation finale RH
+        return DemandeConge::where('statut', StatutDemandeConge::VALIDEE_N1->value)->count();
     }
 
     private function nbContratsActifs(): int
@@ -531,7 +509,7 @@ class DashboardController extends Controller
             });
         }
 
-        // ✅ Nouveau : filtre par direction, mais sans regroupement
+        // Nouveau : filtre par direction, mais sans regroupement
         if ($request->filled('direction')) {
             $dir = $request->input('direction');
             $query->whereHas('affectationActuelle.direction', function ($d) use ($dir) {
@@ -539,7 +517,7 @@ class DashboardController extends Controller
             });
         }
 
-        // ✅ Tri alphabétique global
+        // Tri alphabétique global
         $agents = $query
             ->orderBy('nom', 'asc')
             ->orderBy('prenom', 'asc')
@@ -549,107 +527,5 @@ class DashboardController extends Controller
         $directions = \App\Models\Direction::orderBy('libelle')->pluck('libelle');
 
         return view('annuaire', compact('agents', 'directions'));
-    }
-
-
-    private function listeAbsencesEnAttente()
-    {
-        return DemandeConge::with('agent')
-            ->where('statut', 'en_attente')
-            ->orderByDesc('created_at')
-            ->limit(20)
-            ->get();
-    }
-
-    private function absencesParType()
-    {
-        return DemandeConge::query()
-            ->where('statut', 'en_attente')
-            ->select('type_conge_id', DB::raw('COUNT(*) as total'))
-            ->groupBy('type_conge_id')
-            ->with('typeConge')          // ← charge la relation
-            ->get()
-            ->mapWithKeys(function ($row) {
-                $label = $row->typeConge->libelle ?? 'Non défini';
-                return [$label => $row->total];
-            });
-    }
-
-    private function turnover12Mois(): array
-    {
-        $entrees = Agent::where('created_at', '>=', now()->subMonths(12))->count();
-        $sorties = Agent::where('statut', 'inactif')
-            ->where('updated_at', '>=', now()->subMonths(12))
-            ->count();
-        $effectifMoyen = max(1, Agent::where('statut', 'actif')->count());
-
-        return [
-            'entrees' => $entrees,
-            'sorties' => $sorties,
-            'taux'    => round((($sorties) / $effectifMoyen) * 100, 1),
-        ];
-    }
-
-    private function absenteisme30Jours(): array
-    {
-        $joursAbsence = DemandeConge::where('statut', 'valide')
-            ->whereBetween('date_debut', [now()->subDays(30), now()])
-            ->sum(DB::raw('DATEDIFF(date_fin, date_debut) + 1'));
-
-        $effectif = max(1, Agent::where('statut', 'actif')->count());
-        $joursTravailles = $effectif * 22; // approximation
-
-        return [
-            'jours' => (int) $joursAbsence,
-            'taux'  => round(($joursAbsence / $joursTravailles) * 100, 1),
-        ];
-    }
-
-    private function masseSalariale(): float
-    {
-        return (float) Contrat::where('statut', 'actif')
-            ->sum('salaire_base'); // ← adapter au nom réel du champ
-    }
-
-    private function congesConsommesMois(): int
-    {
-        return (int) DemandeConge::where('statut', 'valide')
-            ->whereMonth('date_debut', now()->month)
-            ->whereYear('date_debut', now()->year)
-            ->sum(DB::raw('DATEDIFF(date_fin, date_debut) + 1'));
-    }
-
-    private function effectifParDirection(): array
-    {
-        return Agent::query()
-            ->where('statut', 'actif')
-            ->whereHas('affectationActuelle.direction')
-            ->with('affectationActuelle.direction')
-            ->get()
-            ->groupBy(fn($a) => $a->affectationActuelle->direction->libelle ?? 'Sans direction')
-            ->map(fn($items) => $items->count())
-            ->toArray();
-    }
-
-    private function evolutionConges6Mois(): array
-    {
-        return DemandeConge::where('created_at', '>=', now()->subMonths(6))
-            ->get()
-            ->groupBy(fn($c) => \Carbon\Carbon::parse($c->created_at)
-                ->locale('fr')->translatedFormat('M Y'))
-            ->map(fn($items) => $items->count())
-            ->toArray();
-    }
-
-    private function absencesParMois()
-    {
-        return DemandeConge::where('created_at', '>=', now()->subMonths(12))
-            ->get()
-            ->groupBy(function ($absence) {
-                return \Carbon\Carbon::parse($absence->created_at)
-                    ->locale('fr')
-                    ->translatedFormat('M Y');
-            })
-            ->map(fn($items) => $items->count());
     }
 }

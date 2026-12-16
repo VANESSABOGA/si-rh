@@ -3,7 +3,7 @@
 @section('content')
 
     <style>
-        {{-- ⚠️ Copie EXACTEMENT le même <style> que create.blade.php --}}
+        {{-- Copie EXACTEMENT le même <style> que create.blade.php --}}
     </style>
 
     @php
@@ -245,7 +245,7 @@
     </div>
 
     <script>
-        {{-- ⚠️ Copie EXACTEMENT le même <script> que create.blade.php --}}
+        {{-- Copie EXACTEMENT le même <script> que create.blade.php --}}
     </script>
 
 @endsection

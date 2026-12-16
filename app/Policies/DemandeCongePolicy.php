@@ -25,7 +25,7 @@ class DemandeCongePolicy
         $agent = $user->agent;
         if (! $agent) return false;
 
-        if ($demande->agent_id === $agent->id) return true;
+        if ((int) $demande->agent_id === (int) $agent->id) return true;
         if ($this->estN1De($agent, $demande))   return true;
         if ($user->hasAnyRole(['rh', 'admin'])) return true;
 
@@ -48,7 +48,7 @@ class DemandeCongePolicy
         $agent = $user->agent;
         if (! $agent) return false;
 
-        return $demande->agent_id === $agent->id
+        return (int) $demande->agent_id === (int) $agent->id
             && $demande->statut === StatutDemandeConge::EN_ATTENTE_N1;
     }
 
@@ -60,7 +60,7 @@ class DemandeCongePolicy
         $agent = $user->agent;
         if (! $agent) return false;
 
-        return $demande->agent_id === $agent->id
+        return (int) $demande->agent_id === (int) $agent->id
             && $demande->est_annulable;
     }
 
@@ -74,6 +74,24 @@ class DemandeCongePolicy
 
         return $this->estN1De($agent, $demande)
             && $demande->statut === StatutDemandeConge::EN_ATTENTE_N1;
+    }
+
+    /**
+     * Peut consulter la demande dans l'écran de validation N+1.
+     */
+    public function voirCommeN1(User $user, DemandeConge $demande): bool
+    {
+        $agent = $user->agent;
+
+        return $agent !== null && $this->estN1De($agent, $demande);
+    }
+
+    /**
+     * Peut rejeter en tant que N+1.
+     */
+    public function rejeterN1(User $user, DemandeConge $demande): bool
+    {
+        return $this->validerN1($user, $demande);
     }
 
     /**
@@ -109,6 +127,26 @@ class DemandeCongePolicy
     }
 
     /**
+     * Peut consulter / télécharger la fiche PDF : uniquement une fois la demande
+     * validée par le N+1 et les RH. Demandeur, N+1 (celui qui a validé ou l'actuel),
+     * RH ayant validé, et rôles rh/admin.
+     */
+    public function telechargerPdf(User $user, DemandeConge $demande): bool
+    {
+        if ($demande->statut !== StatutDemandeConge::VALIDEE_RH) return false;
+
+        if ($user->hasAnyRole(['rh', 'admin'])) return true;
+
+        $agent = $user->agent;
+        if (! $agent) return false;
+
+        return in_array((int) $agent->id, array_map('intval', array_filter([
+                $demande->agent_id, $demande->manager_id, $demande->rh_id,
+            ])), true)
+            || $this->estN1De($agent, $demande);
+    }
+
+    /**
      * Helper : l'agent $candidat est-il le N+1 du demandeur de $demande ?
      */
     private function estN1De(Agent $candidat, DemandeConge $demande): bool
@@ -119,6 +157,8 @@ class DemandeCongePolicy
         $n1 = $agentDemandeur->affectationActuelle?->superieur;
         if (! $n1) return false;
 
-        return $n1->id === $candidat->id;
+        // Un dirigeant enregistré comme son propre supérieur ne valide pas ses propres congés
+        return (int) $n1->id === (int) $candidat->id
+            && (int) $agentDemandeur->id !== (int) $candidat->id;
     }
 }

@@ -658,80 +658,48 @@ class DemandeRhController extends Controller
     public function detailDemande(string $uuid): View
     {
         $demande = $this->trouverDemandeAutorisee($uuid, withSla: true);
-        // return view('demandesRh.showAdmin', compact('demande'));
-        return view('demandesRh.show2', compact('demande'));
+
+        // Gestionnaires proposés dans la fenêtre « Réaffecter » (comptes RH / admin)
+        $gestionnaires = User::role(['rh', 'admin'])->with('agent')->orderBy('name')->get();
+
+        return view('demandesRh.show2', compact('demande', 'gestionnaires'));
     }
 
 
+    /**
+     * Ouvre une pièce jointe : le collaborateur auteur de la demande ou les RH.
+     */
     public function downloadPieceJointe(string $uuid)
     {
+        $piece = DemandeRhPieceJointe::query()->where('uuid', $uuid)->with('demande')->firstOrFail();
+
         $user = Auth::user();
-        $agent_id = $user->agent->id;
-        $userRole = $user->roles->pluck('name')->toArray()[0];
+        $estAuteur = (int) ($user->agent?->id) === (int) $piece->demande?->agent_id;
 
-        $piece = DemandeRhPieceJointe::query()
-            ->where('uuid', $uuid)->with("demande")->first();
+        abort_unless($estAuteur || $user->hasAnyRole(['rh', 'admin']), 403, "Vous n'êtes pas autorisé à consulter ce document.");
 
-
-        $userCreate = $piece->demande->agent_id;
-
-        if ($userRole !== 'admin' && $userCreate != $agent_id) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Vous n\'êtes pas autorisé à accéder à cette demande'
-            ]);
-        }
-
-
-
-        // return Storage::disk('demandes_rh')->download(
-        //     $piece->chemin,
-        //     $piece->nom_original
-        // );
-
-        return response()->file(
-            Storage::disk('demandes_rh')->path($piece->chemin),
-            [
-                'Content-Type' => Storage::disk('demandes_rh')->mimeType($piece->chemin),
-                'Content-Disposition' => 'inline; filename="' . $piece->nom_original . '"',
-            ]
-        );
+        return $this->reponsePieceJointe($piece);
     }
 
-
+    /**
+     * Ouverture d'une pièce jointe depuis le back-office (route protégée rh|admin).
+     */
     public function downloadPieceJointeAdmin(string $uuid)
     {
-        $user = Auth::user();
-        // $agent_id = $user->agent->id;
-        // $userRole = $user->roles->pluck('name')->toArray()[0];
+        $piece = DemandeRhPieceJointe::query()->where('uuid', $uuid)->firstOrFail();
 
-        $piece = DemandeRhPieceJointe::query()
-            ->where('uuid', $uuid)->with("demande")->first();
+        return $this->reponsePieceJointe($piece);
+    }
 
+    private function reponsePieceJointe(DemandeRhPieceJointe $piece)
+    {
+        $disque = Storage::disk('demandes_rh');
+        abort_unless($piece->chemin && $disque->exists($piece->chemin), 404, 'Fichier introuvable.');
 
-        // $userCreate = $piece->demande->agent_id;
-
-        // if ($userRole !== 'admin' && $userCreate != $agent_id) {
-        //     return response()->json([
-        //         'success' => true,
-        //         'message' => 'Vous n\'êtes pas autorisé à accéder à cette demande'
-        //     ]);
-        // }
-
-
-
-        // return Storage::disk('demandes_rh')->download(
-        //     $piece->chemin,
-        //     $piece->nom_original
-        // );
-
-        return response()->file(
-            Storage::disk('demandes_rh')->path($piece->chemin),
-            [
-                'Content-Type' => Storage::disk('demandes_rh')->mimeType($piece->chemin),
-                'Content-Disposition' => 'inline; filename="' . $piece->nom_original . '"',
-            ]
-        );
+        return response()->file($disque->path($piece->chemin), [
+            'Content-Type'        => $disque->mimeType($piece->chemin),
+            'Content-Disposition' => 'inline; filename="' . addslashes($piece->nom_original) . '"',
+        ]);
     }
 
 
@@ -790,6 +758,18 @@ class DemandeRhController extends Controller
     /**
      * Statistiques globales optimisées.
      */
+    /**
+     * Condition SQL "délai de traitement dépassé", compatible MySQL et SQLite (tests).
+     */
+    private function sqlEcheanceDepassee(): string
+    {
+        $debut = 'COALESCE(demandes_rh.date_demande, demandes_rh.created_at)';
+
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? "datetime({$debut}, '+' || types_demandes_rh.delai_traitement || ' days') < datetime('now')"
+            : "DATE_ADD({$debut}, INTERVAL types_demandes_rh.delai_traitement DAY) < NOW()";
+    }
+
     private function calculerStatistiquesV2(): array
     {
         // Compteurs directs en 1 requête
@@ -807,7 +787,7 @@ class DemandeRhController extends Controller
         $nonTraiteesHorsDelai = DemandeRh::query()
             ->join('types_demandes_rh', 'demandes_rh.type_demande_id', '=', 'types_demandes_rh.id')
             ->whereIn('demandes_rh.statut', self::STATUTS_ACTIFS)
-            ->whereRaw('DATE_ADD(COALESCE(demandes_rh.date_demande, demandes_rh.created_at), INTERVAL types_demandes_rh.delai_traitement DAY) < NOW()')
+            ->whereRaw($this->sqlEcheanceDepassee())
             ->count();
 
         return [
@@ -918,7 +898,7 @@ class DemandeRhController extends Controller
         //         };
         //     })
 
-        //     // ⭐ UN SEUL calcul SLA par ligne, mémoïsé
+        //     // UN SEUL calcul SLA par ligne, mémoïsé
         //     ->addColumn('sla_data', function ($d) {
         //         return $this->calculerSlaData($d);
         //     })
@@ -981,7 +961,7 @@ class DemandeRhController extends Controller
                 };
             })
 
-            // ⭐ Calcul UNIQUE du SLA — stocké sur le modèle pour être réutilisé
+            // Calcul UNIQUE du SLA — stocké sur le modèle pour être réutilisé
             ->addColumn('sla_data', function ($d) {
                 $sla = $this->calculerSlaData($d);
                 // On mémorise sur le modèle pour les colonnes suivantes
@@ -1248,6 +1228,9 @@ class DemandeRhController extends Controller
 
     public function commentaire(DemandeRh $demande, Request $request): RedirectResponse
     {
+        $auteurEstCollaborateur = (int) ($demande->agent?->uuid ?? 0) === (int) Auth::id();
+        abort_unless($auteurEstCollaborateur || Auth::user()->hasAnyRole(['rh', 'admin']), 403);
+
         $validated = $request->validate([
             'commentaire' => ['required', 'string', 'max:2000'],
         ]);
@@ -1260,8 +1243,6 @@ class DemandeRhController extends Controller
             'commentaire'    => $validated['commentaire'],
             'user_id'        => Auth::id(),
         ]);
-
-        $auteurEstCollaborateur = (int) ($demande->agent?->uuid ?? 0) === (int) Auth::id();
 
         if ($auteurEstCollaborateur) {
             $this->notifierGestionnaire($demande, 'commentaire_agent', $validated['commentaire']);
@@ -1539,12 +1520,7 @@ class DemandeRhController extends Controller
             ->join('types_demandes_rh', 'demandes_rh.type_demande_id', '=', 'types_demandes_rh.id')
             ->where('demandes_rh.agent_id', $agent->id)
             ->whereIn('demandes_rh.statut', self::STATUTS_ACTIFS)
-            ->whereRaw('
-            DATE_ADD(
-                COALESCE(demandes_rh.date_demande, demandes_rh.created_at),
-                INTERVAL types_demandes_rh.delai_traitement DAY
-            ) < NOW()
-        ')
+            ->whereRaw($this->sqlEcheanceDepassee())
             ->count();
     }
     /**
@@ -1843,7 +1819,7 @@ class DemandeRhController extends Controller
             ->orderBy('libelle')
             ->get();
 
-        // ⭐ Statistiques complètes
+        // Statistiques complètes
         $statistiques = $this->statistiquesAgent($agent);
 
         return view('demandesRh.index', compact('demandes', 'types', 'statistiques'));

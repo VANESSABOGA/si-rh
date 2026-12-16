@@ -16,11 +16,11 @@
 
         /* ---- En-tête de page ---- */
         .yako-banner {
-            background: linear-gradient(135deg, var(--yako-green) 0%, var(--yako-green-dark) 100%);
+            background: var(--yako-green);
             border-radius: var(--yako-radius);
             padding: 2rem;
             color: #ffffff;
-            box-shadow: 0 8px 25px rgba(3, 63, 31, 0.15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .yako-btn-back {
@@ -136,7 +136,7 @@
         .btn-yako-gold:hover {
             background-color: var(--yako-gold-hover);
             color: var(--yako-green);
-            transform: translateY(-1px);
+
         }
 
         .btn-yako-outline {
@@ -404,7 +404,7 @@
 
     </div>
 
-    {{-- @push('scripts') --}}
+    @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const select = document.getElementById('type_demande_id');
@@ -451,5 +451,5 @@
             }
         }
     </script>
-    {{-- @endpush --}}
+    @endpush
 @endsection

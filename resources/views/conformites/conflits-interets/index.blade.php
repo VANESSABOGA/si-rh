@@ -31,10 +31,9 @@
             border-radius: var(--rh-radius);
             padding: 1.6rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .ci-hero h1 {
@@ -74,8 +73,7 @@
         .ci-btn-gold:hover {
             background: var(--rh-gold-hover);
             color: var(--rh-primary);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 15px rgba(249, 178, 51, .3);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         /* ============================================================
@@ -113,8 +111,7 @@
         }
 
         .ci-kpi:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(15, 23, 42, .08);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .ci-kpi-icon {
@@ -260,7 +257,7 @@
         }
 
         .ci-table thead {
-            background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+            background: #f8fafc;
             border-bottom: 2px solid var(--rh-gold);
         }
 

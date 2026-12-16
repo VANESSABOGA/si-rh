@@ -94,6 +94,27 @@ abstract class BaseNotification extends Notification implements ShouldQueue
         return true;
     }
 
+    /**
+     * Notification push sur les appareils où l'utilisateur l'a activée
+     * (désactivée par défaut : à activer notification par notification).
+     */
+    protected function envoyerParPush(object $notifiable): bool
+    {
+        return false;
+    }
+
+    /** Texte de la notification push (par défaut : le message). */
+    protected function textePush(object $notifiable): string
+    {
+        return $this->message($notifiable);
+    }
+
+    /** Image affichée dans la notification push (URL absolue), si pertinent. */
+    protected function imagePush(object $notifiable): ?string
+    {
+        return null;
+    }
+
     /** Données métier additionnelles stockées dans la notification applicative. */
     protected function donnees(object $notifiable): array
     {
@@ -121,7 +142,32 @@ abstract class BaseNotification extends Notification implements ShouldQueue
             $canaux[] = 'mail';
         }
 
+        if (
+            $notifiable instanceof \App\Models\User
+            && $this->envoyerParPush($notifiable)
+            && app(\App\Services\WebPush\WebPushService::class)->estConfigure()
+            && \App\Models\PushSubscription::where('user_id', $notifiable->id)->exists()
+        ) {
+            $canaux[] = \App\Notifications\Channels\WebPushChannel::class;
+        }
+
         return $canaux;
+    }
+
+    /**
+     * Contenu de la notification push, lu par le service worker (public/sw.js).
+     */
+    public function toWebPush(object $notifiable): array
+    {
+        return array_filter([
+            'title' => $this->titre($notifiable),
+            'body'  => \Illuminate\Support\Str::limit(trim(strip_tags($this->textePush($notifiable))), 180),
+            'url'   => $this->url($notifiable) ?: url('/'),
+            'icon'  => asset('assets/images/logo-yako.png'),
+            'badge' => asset('assets/images/logo-yako.png'),
+            'image' => $this->imagePush($notifiable),
+            'tag'   => $this->type() . '-' . $this->id,
+        ]);
     }
 
     public function toMail(object $notifiable): MailMessage

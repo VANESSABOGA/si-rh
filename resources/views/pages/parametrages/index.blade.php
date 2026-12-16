@@ -26,7 +26,7 @@
         .card-custom {
             border: 1px solid var(--yako-border-color);
             border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             background-color: #ffffff;
         }
 
@@ -74,7 +74,7 @@
         .btn-yako:hover {
             background-color: var(--yako-green-dark);
             color: #ffffff;
-            transform: translateY(-1px);
+
         }
 
     
@@ -87,8 +87,8 @@
         }
 
         .kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.04);
+
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .kpi-icon-wrapper {
@@ -1394,11 +1394,12 @@
 
 @endsection
 
+@push('scripts')
+
 {{-- ================================================================
 JAVASCRIPT
 ================================================================ --}}
 
-<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 
@@ -1679,3 +1680,4 @@ JAVASCRIPT
 
     });
 </script>
+@endpush

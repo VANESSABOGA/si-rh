@@ -23,14 +23,13 @@
         body {
             min-height: 100vh;
             font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #ffffff 0%, #e8f5ee 50%, #033f1f 100%);
+            background: #ffffff;
             padding-top: 76px;
         }
 
         /* NAVBAR */
         .navbar {
             background: rgba(3, 63, 31, .85);
-            backdrop-filter: blur(12px);
         }
 
         .navbar-brand img {
@@ -58,7 +57,7 @@
             background: #fff;
             border-radius: 35px;
             padding: 50px;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, .15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             margin-bottom: 60px;
         }
 
@@ -110,7 +109,6 @@
         .btn-yako:hover {
             background: #065a30;
             color: #fff;
-            transform: translateY(-3px);
         }
 
         /* INFOS DE CONTACT */

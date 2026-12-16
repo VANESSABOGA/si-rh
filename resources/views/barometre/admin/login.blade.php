@@ -10,7 +10,7 @@
     <style>
         :root { --green-deep: #0E3B2E; --green-mid: #1B5E44; --cream: #FBF8F1; --line: #D8DED6; }
         body { background: var(--cream); min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; }
-        .card-login { max-width: 420px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 36px; box-shadow: 0 12px 32px -18px rgba(14,59,46,.35); }
+        .card-login { max-width: 420px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 36px; box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
         .btn-primary-yako { background: var(--green-deep); border: none; font-weight: 600; }
         .btn-primary-yako:hover { background: var(--green-mid); }
     </style>

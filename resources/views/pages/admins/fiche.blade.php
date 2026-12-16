@@ -26,13 +26,13 @@
             position: relative;
             border-radius: var(--rh-card-radius);
             overflow: hidden;
-            background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, 0.12);
+            background: var(--rh-primary);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .rh-hero-cover {
             height: 100px;
-            background: linear-gradient(120deg, rgba(2, 43, 21, 0.9) 0%, rgba(3, 63, 31, 0.7) 50%, rgba(249, 178, 51, 0.25) 100%);
+            background: rgba(2, 43, 21, 0.9);
         }
 
         .rh-hero-body {
@@ -49,7 +49,7 @@
             width: 110px;
             height: 110px;
             border: 4px solid #ffffff;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             background-color: #ffffff;
         }
 
@@ -92,8 +92,7 @@
         }
 
         .rh-stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .rh-stat-icon {
@@ -184,7 +183,6 @@
             color: #ffffff;
             border: 1px solid rgba(255, 255, 255, 0.3);
             font-weight: 600;
-            backdrop-filter: blur(4px);
             transition: all 0.2s ease;
         }
 
@@ -622,7 +620,7 @@
                 {{-- CONTACT --}}
                 <div class="card rh-card mb-4">
                     <div class="card-header rh-card-header">
-                        <h6><i class="bx bx-phone me-2"></i> Contact</h6>
+                        <h6><i class="bx bx-phone me-2"></i> Contact22</h6>
                     </div>
                     <div class="card-body py-2">
                         <div class="rh-info-row">

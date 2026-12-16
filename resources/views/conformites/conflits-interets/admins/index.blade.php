@@ -33,10 +33,9 @@
             border-radius: var(--rh-radius);
             padding: 1.25rem 1.75rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .ci-hero h1 {
@@ -290,7 +289,6 @@
         .ci-kpi-mini:hover {
             border-color: var(--rh-primary);
             box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
-            transform: translateY(-1px);
         }
 
         .ci-kpi-mini.is-active {
@@ -1134,8 +1132,7 @@
         <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
     @endpush
 
-    {{-- @push('scripts') --}}
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    @push('scripts')
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
     <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
@@ -1339,7 +1336,7 @@
 
                 } else if (type === 'pdf') {
                     // Impression → l'utilisateur choisit "Enregistrer en PDF"
-                    // ⚠️ Le nom proposé par le navigateur sera basé sur le <title> de la page
+                    // Le nom proposé par le navigateur sera basé sur le <title> de la page
                     // Pour forcer un nom, on modifie temporairement le <title>
                     const originalTitle = document.title;
                     document.title = baseName;
@@ -1366,4 +1363,4 @@
             }
         });
     </script>
-    {{-- @endpush --}}
+    @endpush

@@ -257,7 +257,7 @@ class Agent extends Model
 
         $absolutePath = public_path($relativePath);
 
-        // ✅ Cache-buster : timestamp de dernière modification du fichier
+        // Cache-buster : timestamp de dernière modification du fichier
         $v = Cache::remember(
             "agent_photo_v_{$this->id}",
             now()->addHours(24),

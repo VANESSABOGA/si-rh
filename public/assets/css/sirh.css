@@ -1,0 +1,492 @@
+/*
+ * SI-RH YAKO AFRICA — feuille de style commune
+ * Couleurs pleines, bordures fines, pas de dégradé ni d'effet de verre.
+ * Chargée après le thème : elle harmonise toutes les pages.
+ */
+
+:root {
+    --sirh-vert: #033f1f;
+    --sirh-vert-fonce: #022b15;
+    --sirh-vert-moyen: #0b5d32;
+    --sirh-vert-clair: #e8f1ec;
+    --sirh-or: #b8860b;
+    --sirh-or-clair: #f6efdc;
+    --sirh-fond: #f4f6f5;
+    --sirh-surface: #ffffff;
+    --sirh-bordure: #dde3df;
+    --sirh-texte: #1d2a23;
+    --sirh-texte-doux: #5c6b63;
+    --sirh-rouge: #b42318;
+    --sirh-orange: #b54708;
+    --sirh-bleu: #1d4f91;
+    --sirh-rayon: 8px;
+
+    /* Variables utilisées par les pages existantes */
+    --rh-primary: #033f1f;
+    --rh-primary-dark: #022b15;
+    --rh-primary-light: #e8f1ec;
+    --rh-gold: #b8860b;
+    --rh-gold-hover: #9a7009;
+    --rh-gold-light: #f6efdc;
+    --rh-border: #dde3df;
+    --rh-muted: #5c6b63;
+    --yako-green: #033f1f;
+    --yako-green-dark: #022b15;
+    --yako-green-light: #e8f1ec;
+    --yako-gold: #b8860b;
+    --yako-gold-dark: #9a7009;
+}
+
+/* ---------- Base ---------- */
+
+body {
+    background: var(--sirh-fond);
+    color: var(--sirh-texte);
+    font-family: "Roboto", "Segoe UI", Arial, sans-serif;
+}
+
+a {
+    color: var(--sirh-vert-moyen);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--sirh-texte);
+    letter-spacing: 0;
+}
+
+/* ---------- Menu latéral ---------- */
+
+.sidebar-wrapper {
+    background: var(--sirh-vert) !important;
+    border-right: 0;
+    box-shadow: none !important;
+}
+
+.sidebar-wrapper .sidebar-header {
+    background: var(--sirh-surface) !important;
+    border-bottom: 1px solid var(--sirh-bordure);
+    border-right: 1px solid var(--sirh-bordure);
+}
+
+.sidebar-wrapper .sidebar-header .logo-text {
+    color: var(--sirh-vert) !important;
+    letter-spacing: .04em;
+}
+
+.sidebar-wrapper .sidebar-header .toggle-icon {
+    color: var(--sirh-vert) !important;
+}
+
+.sidebar-wrapper .metismenu a,
+.sidebar-wrapper .metismenu .menu-title {
+    color: rgba(255, 255, 255, .86) !important;
+}
+
+.sidebar-wrapper .metismenu a:hover,
+.sidebar-wrapper .metismenu a:focus,
+.sidebar-wrapper .metismenu .mm-active > a {
+    background: rgba(255, 255, 255, .08) !important;
+    color: #fff !important;
+    border-left-color: var(--sirh-or) !important;
+}
+
+.sidebar-wrapper .metismenu ul {
+    background: var(--sirh-vert-fonce) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.sidebar-wrapper .metismenu .menu-label {
+    color: rgba(255, 255, 255, .5) !important;
+    font-size: .7rem;
+    letter-spacing: .08em;
+}
+
+/* ---------- Barre du haut ---------- */
+
+.topbar {
+    background: var(--sirh-surface) !important;
+    border-bottom: 1px solid var(--sirh-bordure) !important;
+    box-shadow: none !important;
+}
+
+.topbar .user-box .user-name {
+    color: var(--sirh-texte);
+    font-weight: 500;
+}
+
+.topbar .user-box .designattion {
+    color: var(--sirh-texte-doux);
+    font-size: .75rem;
+}
+
+/* ---------- Pied de page ---------- */
+
+.page-footer {
+    background: var(--sirh-surface) !important;
+    color: var(--sirh-texte-doux) !important;
+    border-top: 1px solid var(--sirh-bordure);
+    font-size: .8rem;
+}
+
+.page-footer p {
+    color: var(--sirh-texte-doux) !important;
+}
+
+/* ---------- Messages ---------- */
+
+.sirh-flash {
+    margin: 1rem 1.5rem 0;
+    border-radius: var(--sirh-rayon);
+}
+
+/* ---------- En-tête de page ---------- */
+
+.sirh-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.sirh-page-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.sirh-page-subtitle {
+    color: var(--sirh-texte-doux);
+    margin: .25rem 0 0;
+    font-size: .9rem;
+}
+
+/* ---------- Cartes ---------- */
+
+.card {
+    border: 1px solid var(--sirh-bordure) !important;
+    border-radius: var(--sirh-rayon) !important;
+    box-shadow: none !important;
+}
+
+.card-header {
+    background: var(--sirh-surface);
+    border-bottom: 1px solid var(--sirh-bordure);
+    font-weight: 600;
+    color: var(--sirh-texte);
+}
+
+.shadow,
+.shadow-sm,
+.shadow-lg {
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
+}
+
+/* ---------- Boutons ---------- */
+
+.btn {
+    border-radius: 6px;
+    box-shadow: none !important;
+}
+
+.btn-primary,
+.btn-success {
+    background: var(--sirh-vert) !important;
+    border-color: var(--sirh-vert) !important;
+    color: #fff !important;
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    background: var(--sirh-vert-moyen) !important;
+    border-color: var(--sirh-vert-moyen) !important;
+}
+
+.btn-outline-primary,
+.btn-outline-success {
+    color: var(--sirh-vert) !important;
+    border-color: var(--sirh-vert) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-success:hover {
+    background: var(--sirh-vert) !important;
+    color: #fff !important;
+}
+
+.btn-warning {
+    background: var(--sirh-or) !important;
+    border-color: var(--sirh-or) !important;
+    color: #fff !important;
+}
+
+/* ---------- Formulaires ---------- */
+
+.form-control,
+.form-select {
+    border-color: var(--sirh-bordure);
+    border-radius: 6px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--sirh-vert-moyen);
+    box-shadow: 0 0 0 3px rgba(3, 63, 31, .12);
+}
+
+.form-label {
+    font-weight: 500;
+    color: var(--sirh-texte);
+    font-size: .875rem;
+}
+
+/* ---------- Tableaux ---------- */
+
+.table > thead th {
+    background: #f7f9f8;
+    color: var(--sirh-texte-doux);
+    font-weight: 600;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    border-bottom: 1px solid var(--sirh-bordure);
+}
+
+/* ---------- Bandeaux d'en-tête des pages (« hero ») ----------
+   Les pages existantes utilisent plusieurs noms de classes : on les
+   ramène toutes à un bandeau vert uni, sans motif ni halo. */
+
+[class$="-hero"]:not(.profile-hero),
+[class*="-hero "]:not(.profile-hero),
+.page-hero,
+.hero-banner,
+.header-banner,
+.dashboard-header {
+    background: var(--sirh-vert) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+[class$="-hero"]::before,
+[class$="-hero"]::after,
+[class*="-hero "]::before,
+[class*="-hero "]::after {
+    display: none !important;
+}
+
+[class$="-hero"] h1,
+[class$="-hero"] h2,
+[class$="-hero"] h3,
+[class$="-hero"] h4,
+[class$="-hero"] h5,
+[class*="-hero "] h1,
+[class*="-hero "] h2,
+[class*="-hero "] h3,
+[class*="-hero "] h4,
+[class*="-hero "] h5,
+.dashboard-header h4,
+.dashboard-header p {
+    color: #fff !important;
+}
+
+/* ---------- Divers ---------- */
+
+.badge {
+    font-weight: 500;
+    border-radius: 4px;
+}
+
+.back-to-top {
+    background: var(--sirh-vert) !important;
+}
+
+/* Pas d'effet « soulèvement » au survol */
+.card:hover,
+.stat-card:hover,
+.kpi-card:hover {
+    transform: none !important;
+}
+
+@media print {
+    .sidebar-wrapper,
+    .topbar,
+    .page-footer,
+    .back-to-top {
+        display: none !important;
+    }
+
+    .page-wrapper {
+        margin: 0 !important;
+    }
+}
+
+
+/* ---------- Fiche agent (bandeau, avatar, statistiques) ---------- */
+
+/* ===== HERO BANNER & COUVERTURE ===== */
+.profile-hero {
+    position: relative;
+    background: #ffffff;
+    border: none;
+}
+
+.profile-hero-cover {
+    height: 140px;
+    background: var(--sirh-vert);
+    border-radius: 1rem 1rem 0 0;
+}
+
+/* ===== AVATAR & ÉDITION ===== */
+.profile-avatar-wrap {
+    margin-top: -65px;
+}
+
+.profile-avatar {
+    width: 130px;
+    height: 130px;
+    border: 4px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+    background-color: #ffffff;
+    transition: transform 0.3s ease;
+}
+
+.profile-avatar:hover {
+    transform: scale(1.02);
+}
+
+.profile-avatar-edit {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    background-color: #b8860b;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+}
+
+.profile-avatar-edit:hover {
+    background-color: #9c7209;
+    color: #ffffff;
+    transform: scale(1.1);
+}
+
+/* ===== BOUTONS ET BADGES PERSONNALISÉS ===== */
+.btn-gold {
+    background-color: #b8860b;
+    border-color: #b8860b;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(184, 134, 11, 0.25);
+}
+
+.btn-gold:hover,
+.btn-gold:focus {
+    background-color: #9c7209;
+    border-color: #9c7209;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+}
+
+.bg-gold {
+    background-color: #b8860b !important;
+    color: #ffffff !important;
+}
+
+.bg-gold-subtle {
+    background-color: rgba(184, 134, 11, 0.12) !important;
+    color: #805d07 !important;
+    border: 1px solid rgba(184, 134, 11, 0.25);
+}
+
+.bg-green-brand {
+    background-color: #033f1f !important;
+    color: #ffffff !important;
+}
+
+/* ===== STATISTIQUES & ICÔNES ===== */
+.stat-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stat-card:hover {
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Variantes de couleurs d'icônes fluides */
+.bg-light-primary {
+    background-color: rgba(13, 110, 253, 0.1);
+}
+
+.bg-light-success {
+    background-color: rgba(25, 135, 84, 0.1);
+}
+
+.bg-light-info {
+    background-color: rgba(13, 202, 240, 0.1);
+}
+
+.bg-light-warning {
+    background-color: rgba(255, 193, 7, 0.15);
+}
+
+/* ===== RANGÉES D'INFORMATIONS ===== */
+.info-row {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    transition: background-color 0.2s ease;
+}
+
+.info-row:hover {
+    background-color: rgba(0, 0, 0, 0.01);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 991.98px) {
+    .profile-hero-cover {
+        height: 110px;
+    }
+
+    .profile-avatar-wrap {
+        margin-top: -50px;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+    }
+}
+
+/* ---------- Bandeaux : pas de cercles décoratifs ---------- */
+
+.career-header-premium::after,
+.career-header::after,
+.dashboard-header::after,
+.fp-vcard-top::after,
+.rh-doc-hero::after,
+.rh-hero-cover::after,
+.welcome-card::after,
+.welcome-card::before,
+.yako-banner::after {
+    display: none !important;
+}

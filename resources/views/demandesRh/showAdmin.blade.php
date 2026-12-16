@@ -6,7 +6,7 @@
     $priorite = $demande->priorite instanceof \App\Enums\PrioriteDemandeRh ? $demande->priorite->value : ($demande->priorite ?? 'normale');
 @endphp
 
-{{-- @push('styles') --}}
+@push('styles')
 <style>
     /* ==========================================================================
        CHARTE GRAPHIQUE YAKO
@@ -72,7 +72,7 @@
     .card-yako {
         border: none;
         border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         background: #ffffff;
     }
 
@@ -130,7 +130,7 @@
         font-size: 0.95rem;
     }
 </style>
-{{-- @endpush --}}
+@endpush
 
 @section('content')
     <div class="page-content py-4">

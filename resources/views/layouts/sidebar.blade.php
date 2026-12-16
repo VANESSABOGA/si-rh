@@ -23,8 +23,14 @@
         $isAdmin = $user->hasRole('admin');
         $isRH = $user->hasRole('rh');
         $isSuperviseur = $user->hasRole('superviseur');
-        $isManager = $user->hasRole('n1') || $user->hasRole('n+1');
+        $isConformite = $user->hasRole('conformite');
         $isDirection = $user->hasRole('direction') || $user->hasRole('dg');
+        // Manager : rôle N+1 OU au moins un collaborateur rattaché dans l'organigramme
+        $isManager = $user->hasRole('n1')
+            || ($agent && \App\Models\AgentAffectation::where('superieur_id', $agent->id)
+                ->where('agent_id', '!=', $agent->id)
+                ->where('statut', 'actif')
+                ->exists());
     @endphp
 
     <ul class="metismenu" id="menu">
@@ -121,7 +127,7 @@
                     </a>
                 </li>
 
-                @if ($isRH || $isAdmin)
+                @if ($isRH || $isAdmin || $isConformite)
                     <li>
                         <a href="{{ route('admin.conflits.index') }}">
                             <i class="bx bx-shield-check"></i> Administration conflits
@@ -278,8 +284,37 @@
                         </a>
                     </li>
                     <li>
+                        <a href="{{ route('admin.conges.calendrier') }}">
+                            <i class="bx bx-calendar"></i> Calendrier des congés
+                        </a>
+                    </li>
+                    <li>
                         <a href="{{ route('admin.conges.soldes') }}">
                             <i class="bx bx-wallet"></i> Soldes de congés
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        @endif
+
+        {{-- ============================================================
+             PERFORMANCE — OBJECTIFS & ÉVALUATION (RH / Admin)
+        ============================================================ --}}
+        @if ($isRH || $isAdmin)
+            <li>
+                <a href="javascript:;" class="has-arrow" aria-expanded="false">
+                    <div class="parent-icon"><i class="bx bx-target-lock text-white"></i></div>
+                    <div class="menu-title" style="color:#fff">Performance</div>
+                </a>
+                <ul class="mm-collapse">
+                    <li>
+                        <a href="{{ route('admin.evaluations.campagnes.index') }}">
+                            <i class="bx bx-flag"></i> Campagnes d'évaluation
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.evaluations.parametres.index') }}">
+                            <i class="bx bx-slider-alt"></i> Paramètres de l'évaluation
                         </a>
                     </li>
                 </ul>
@@ -302,22 +337,22 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('parametres.directions') }}">
+                        <a href="{{ route('parametres.index') }}#directions">
                             <i class="bx bx-building"></i> Directions
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('parametres.departements') }}">
+                        <a href="{{ route('parametres.index') }}#departements">
                             <i class="bx bx-buildings"></i> Départements
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('parametres.services') }}">
+                        <a href="{{ route('parametres.index') }}#services">
                             <i class="bx bx-network-chart"></i> Services
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('parametres.postes') }}">
+                        <a href="{{ route('parametres.index') }}#postes">
                             <i class="bx bx-briefcase-alt"></i> Postes
                         </a>
                     </li>

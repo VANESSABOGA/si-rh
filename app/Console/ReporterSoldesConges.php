@@ -57,7 +57,7 @@ class ReporterSoldesConges extends Command
             }
         });
 
-        $this->info("✅ {$count} soldes reportés.");
+        $this->info("{$count} soldes reportés.");
 
         return self::SUCCESS;
     }

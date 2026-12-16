@@ -29,7 +29,7 @@ class DemandeCongeSoumise extends AbstractCongeNotification
     protected function lignes(object $notifiable): array
     {
         return $this->demande->depassement_solde
-            ? ['⚠️ Attention : cette demande dépasse le solde de congés disponible de l\'agent.']
+            ? ['Attention : cette demande dépasse le solde de congés disponible de l\'agent.']
             : [];
     }
 

@@ -16,7 +16,7 @@
        HERO DIRECTION
     ============================================================ */
     .direction-hero {
-        background: linear-gradient(135deg, var(--yako-primary) 0%, var(--yako-primary-dark) 100%);
+        background: var(--yako-primary);
         border-radius: 20px;
         padding: 2.5rem 2rem;
         color: #fff;
@@ -32,7 +32,7 @@
         right: -10%;
         width: 350px;
         height: 350px;
-        background: radial-gradient(circle, rgba(249, 178, 51, .15) 0, transparent 70%);
+        background: transparent;
         pointer-events: none;
     }
 
@@ -97,7 +97,6 @@
     .btn-hero-primary:hover {
         background: var(--yako-gold-hover);
         color: var(--yako-primary);
-        transform: translateY(-2px);
     }
 
     .btn-hero-outline {
@@ -111,7 +110,6 @@
         display: inline-flex;
         align-items: center;
         gap: .4rem;
-        backdrop-filter: blur(4px);
         transition: all .2s ease;
         font-size: .88rem;
     }
@@ -175,9 +173,8 @@
     }
 
     .agent-card:hover {
-        transform: translateY(-5px);
         border-color: var(--yako-gold);
-        box-shadow: 0 12px 30px rgba(3, 63, 31, .1);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .agent-card-photo {
@@ -280,7 +277,6 @@
     .agent-card-btn:hover {
         background: var(--yako-gold);
         color: var(--yako-primary);
-        transform: translateY(-1px);
     }
 
     /* ============================================================

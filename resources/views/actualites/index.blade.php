@@ -121,12 +121,12 @@
                                     @endif
                                 @elseif ($actualite->fichier_joint && $isPdf)
                                     <div class="d-flex align-items-center justify-content-center"
-                                        style="height:200px; background:linear-gradient(135deg, rgba(3,63,31,0.08) 0%, rgba(4,109,56,0.15) 100%);">
+                                        style="height:200px; background:transparent;">
                                         <i class="bx bxs-file-pdf" style="font-size:4rem; color:#dc3545;"></i>
                                     </div>
                                 @else
                                     <div class="d-flex align-items-center justify-content-center"
-                                        style="height:120px; background:linear-gradient(135deg, #033f1f 0%, #046d38 100%);">
+                                        style="height:120px; background:#033f1f;">
                                         <i class="bx bx-news" style="font-size:3rem; color:#b5e48c;"></i>
                                     </div>
                                 @endif
@@ -202,7 +202,7 @@
 
         .btn-hover-scale:hover {
             transform: scale(1.03);
-            box-shadow: 0 8px 20px rgba(3, 63, 31, .15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .btn-success {

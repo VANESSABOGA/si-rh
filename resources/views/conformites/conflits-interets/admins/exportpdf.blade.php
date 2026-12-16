@@ -311,7 +311,7 @@
         <div class="filtres-appliques">
             <div class="filtre-titre">Filtres appliqués :</div>
             @if (!empty($filtres['q']))
-                <span class="filtre-badge">🔍 "{{ $filtres['q'] }}"</span>
+                <span class="filtre-badge">"{{ $filtres['q'] }}"</span>
             @endif
             @if (!empty($filtres['statut']))
                 <span class="filtre-badge">Statut : {{ $filtres['statut'] }}</span>

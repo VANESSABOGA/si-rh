@@ -141,7 +141,7 @@ class ValidationN1Controller extends Controller
      */
     public function show(DemandeConge $demande): View
     {
-        // $this->authorize('view', $demande);
+        $this->authorize('voirCommeN1', $demande);
 
         $demande->load(['agent', 'typeConge', 'manager', 'rh']);
 
@@ -153,7 +153,7 @@ class ValidationN1Controller extends Controller
      */
     public function valider(ValiderCongeRequest $request, DemandeConge $demande): RedirectResponse
     {
-        // $this->authorize('validerN1', $demande);
+        $this->authorize('validerN1', $demande);
 
         $n1 = $this->agentConnecte();
         $this->service->validerN1($demande, $n1, $request->input('commentaire'));
@@ -168,7 +168,7 @@ class ValidationN1Controller extends Controller
      */
     public function rejeter(RejeterCongeRequest $request, DemandeConge $demande): RedirectResponse
     {
-        // $this->authorize('rejeter', $demande);
+        $this->authorize('rejeterN1', $demande);
 
         $n1 = $this->agentConnecte();
         $this->service->rejeter(

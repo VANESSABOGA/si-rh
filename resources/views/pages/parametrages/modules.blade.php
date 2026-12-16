@@ -18,7 +18,7 @@
     .card-custom {
         border: none;
         border-radius: 16px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .page-header-icon {
@@ -58,8 +58,8 @@
     }
 
     .kpi-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .kpi-icon-wrapper {
@@ -107,7 +107,7 @@
     .btn-yako:hover {
         background-color: var(--yako-green-dark);
         color: #ffffff;
-        transform: translateY(-1px);
+
     }
 
     .form-section {
@@ -357,7 +357,7 @@
 <div class="modal fade" id="modifierModuleModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
-            <div class="modal-header text-white" style="background: linear-gradient(135deg, var(--yako-green), var(--yako-green-dark));">
+            <div class="modal-header text-white" style="background: var(--yako-green);">
                 <h5 class="modal-title fw-bold"><i class="bx bx-edit-alt me-2"></i> Modifier le Module</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -394,7 +394,6 @@
 
 @push('scripts')
 <!-- jQuery & DataTables JS -->
-<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
 

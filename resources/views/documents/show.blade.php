@@ -19,7 +19,7 @@
             padding: 1.1rem 1.5rem;
             border-radius: 14px 14px 0 0;
             color: #fff;
-            background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
         }
         .rh-viewer-title { display: flex; align-items: center; gap: .75rem; min-width: 0; }

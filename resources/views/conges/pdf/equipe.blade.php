@@ -143,7 +143,7 @@
 
         /* GROUPES */
         .group-header {
-            background: linear-gradient(90deg, #033f1f 0%, #012411 100%);
+            background: #033f1f;
             color: #fff;
             padding: 8px 10px;
             margin-top: 15px;

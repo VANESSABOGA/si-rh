@@ -7,7 +7,7 @@
             <!-- Styles scopés pour la modale RH -->
             <style>
                 #agentModalCreate .modal-header-rh {
-                    background: linear-gradient(135deg, #033f1f 0%, #012411 100%);
+                    background: #033f1f;
                     border-bottom: 3px solid #F9B233;
                 }
 
@@ -310,23 +310,23 @@
                                     </option>
 
                                     <option value="agent" selected>
-                                        👤 Agent (Par défaut)
+                                        Agent (Par défaut)
                                     </option>
 
                                     <option value="n+1">
-                                        👔 Responsable (N+1)
+                                        Responsable (N+1)
                                     </option>
 
                                     <option value="manager">
-                                        🏛️ Directeur
+                                        Directeur
                                     </option>
 
                                     <option value="rh">
-                                        💼 Gestionnaire RH
+                                        Gestionnaire RH
                                     </option>
 
                                     <option value="admin">
-                                        ⚙️ Administrateur Système
+                                        Administrateur Système
                                     </option>
                                 </select>
                             </div>
@@ -369,7 +369,8 @@
 </div>
 
 <script>
-    $(document).ready(function() {
+    // jQuery est chargé en fin de page : on attend le chargement complet du document.
+    document.addEventListener('DOMContentLoaded', function() {
         // Fonction pour gérer l'état du champ selon le type de contrat
         function handleContratDateFin() {
             var selectedValue = $('select[name="type_contrat"]').val();

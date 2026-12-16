@@ -50,7 +50,7 @@
     .yako-card {
         border: 0;
         border-radius: 14px;
-        box-shadow: 0 4px 20px rgba(3, 63, 31, 0.06);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         overflow: hidden;
     }
     .yako-card .card-header {
@@ -62,7 +62,7 @@
 
     /* HEADER */
     .dashboard-header {
-        background: linear-gradient(135deg, var(--yako-green-dark), var(--yako-green));
+        background: var(--yako-green-dark);
         border-radius: 16px;
         padding: 25px 28px;
         color: #fff;
@@ -91,8 +91,7 @@
         transition: all .25s ease;
     }
     .yako-kpi:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
     .kpi-label { color: #7a8793; font-size: 13px; margin-bottom: 8px; }
     .kpi-value {

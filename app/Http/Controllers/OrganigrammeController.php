@@ -74,14 +74,6 @@ class OrganigrammeController extends Controller
             'agents' => $agents,
         ]);
 
-// return
-// response()->json([
-
-// 'titre'  => 'Mon service',
-//             'sousTitre' => $agent->affectationActuelle?->service?->libelle,
-//             'arbre'  => $arbre,
-//             'agents' => $agents,
-// ]);
     }
 
     /**
@@ -132,9 +124,10 @@ class OrganigrammeController extends Controller
 
         // Trouver les racines = agents sans supérieur dans la collection
         $idsPresents = $agents->pluck('id')->map(fn($id) => (string) $id)->toArray();
+        // (un dirigeant est enregistré comme son propre supérieur)
         $racines = $agents->filter(function ($a) use ($idsPresents) {
             $sup = (string) ($a->affectationActuelle?->superieur_id ?? '');
-            return empty($sup) || !in_array($sup, $idsPresents);
+            return empty($sup) || $sup === (string) $a->id || !in_array($sup, $idsPresents);
         })->values();
 
         // Construire récursivement
@@ -152,7 +145,10 @@ class OrganigrammeController extends Controller
             return [];
         }
 
-        return $parSuperieur->get($agentId)->map(function ($enfant) use ($parSuperieur, $profondeur) {
+        return $parSuperieur->get($agentId)
+            ->reject(fn ($enfant) => (string) $enfant->id === $agentId)
+            ->values()
+            ->map(function ($enfant) use ($parSuperieur, $profondeur) {
             return [
                 'agent'   => $enfant,
                 'enfants' => $this->recupererEnfants((string) $enfant->id, $parSuperieur, $profondeur + 1),

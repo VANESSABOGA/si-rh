@@ -39,21 +39,28 @@
             </div>
 
             {{-- Bloc utilisateur --}}
-            {{-- Bloc utilisateur --}}
             <div class="user-box dropdown px-3">
                 @php
-                    $agent = Auth::user()->agent;
-
-                    $photoPath = public_path("assets/images/agents/IMG_{$agent->matricule}.JPG");
-                    $photoUrl = asset("assets/images/agents/IMG_{$agent->matricule}.JPG");
-                    $photoExiste = file_exists($photoPath);
-
-                    if (Auth::user()->type === 'RH') {
-                        $agent->nom = 'ADMIN';
-                        $agent->prenom = 'RH';
-                    }
-
-                    $initiales = strtoupper(Str::substr($agent->nom, 0, 1) . Str::substr($agent->prenom, 0, 1));
+                    // Variables locales : ne jamais modifier le modèle Agent ici
+                    // (il est partagé avec le reste de la page).
+                    $utilisateur = Auth::user();
+                    $agentConnecte = $utilisateur->agent;
+                    $nomAffiche = $agentConnecte
+                        ? trim($agentConnecte->prenom . ' ' . $agentConnecte->nom)
+                        : $utilisateur->name;
+                    $matricule = $agentConnecte?->matricule;
+                    $photoExiste = $matricule && file_exists(public_path("assets/images/agents/IMG_{$matricule}.JPG"));
+                    $photoUrl = $matricule ? asset("assets/images/agents/IMG_{$matricule}.JPG") : null;
+                    $initiales = $agentConnecte
+                        ? strtoupper(Str::substr($agentConnecte->prenom, 0, 1) . Str::substr($agentConnecte->nom, 0, 1))
+                        : strtoupper(Str::substr($utilisateur->name, 0, 2));
+                    $libellesRoles = [
+                        'admin' => 'Administrateur', 'rh' => 'Ressources humaines', 'n1' => 'Responsable',
+                        'manager' => 'Directeur', 'conformite' => 'Conformité', 'agent' => 'Collaborateur',
+                        'direction' => 'Direction', 'dg' => 'Direction générale', 'superviseur' => 'Superviseur',
+                    ];
+                    $role = $utilisateur->getRoleNames()->first();
+                    $libelleRole = $libellesRoles[$role] ?? ($role ? ucfirst($role) : 'Collaborateur');
                 @endphp
 
                 <a class="d-flex align-items-center nav-link dropdown-toggle gap-3 dropdown-toggle-nocaret"
@@ -63,25 +70,24 @@
                     <div class="rounded-circle d-flex align-items-center justify-content-center bg-light shadow-sm"
                         style="width: 40px; height: 40px; overflow: hidden; position: relative;">
                         @if ($photoExiste)
-                            <img src="{{ $photoUrl }}" alt="Photo de {{ $agent->nom }} {{ $agent->prenom }}"
+                            <img src="{{ $photoUrl }}" alt="Photo de {{ $nomAffiche }}"
                                 class="rounded-circle img-fluid" style="width: 100%; height: 100%; object-fit: cover;">
                         @else
-                            <span class="text-primary fw-bold">{{ $initiales }}</span>
+                            <span class="fw-bold" style="color:#033f1f">{{ $initiales }}</span>
                         @endif
                     </div>
 
                     <div class="user-info">
-                        <p class="user-name mb-0">{{ $agent->prenom }} {{ $agent->nom }}</p>
-                        {{-- <p class="designattion mb-0">{{ $agent->fonction ?? Auth::user()->type }}</p> --}}
-                        <p class="designattion mb-0">{{ Auth::user()->getRoleNames()->first() ?? 'Utilisateur' }}</p>
+                        <p class="user-name mb-0">{{ $nomAffiche }}</p>
+                        <p class="designattion mb-0">{{ $libelleRole }}</p>
                     </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item d-flex align-items-center" href="{{ route('ficheAgent') }}"><i
-                                class="bx bx-user fs-5"></i><span>Profil</span></a>
+                                class="bx bx-user fs-5"></i><span>Ma fiche</span></a>
                     </li>
                     <li><a class="dropdown-item d-flex align-items-center" href="{{ route('conflits.index') }}"><i
-                                class="bx bx-check-shield fs-5"></i><span>Déclarations Conflits d'Intérêts</span></a>
+                                class="bx bx-check-shield fs-5"></i><span>Mes déclarations de conflits d'intérêts</span></a>
 
                     </li>
                     <li><a class="dropdown-item d-flex align-items-center" href="{{ route('dashboard') }}"><i

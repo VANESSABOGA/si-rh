@@ -26,10 +26,9 @@
             border-radius: var(--rh-radius);
             padding: 1.5rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                        linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
         .ci-hero h1 { color: #fff; font-size: 1.25rem; font-weight: 700; margin: 0 0 .35rem; }
         .ci-hero p  { margin: 0; color: rgba(255, 255, 255, .82); font-size: .85rem; }
@@ -44,13 +43,12 @@
         }
         .ci-btn-gold:hover {
             background: var(--rh-gold-hover); color: var(--rh-primary);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 15px rgba(249, 178, 51, .3);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         /* ALERTE CAMPAGNE ACTIVE */
         .ci-alert-success {
-            background: linear-gradient(135deg, rgba(25, 135, 84, .08) 0%, #fff 100%);
+            background: #fff;
             border-left: 4px solid var(--rh-success);
             border-radius: 12px;
             padding: 1rem 1.25rem;
@@ -91,7 +89,7 @@
             content: ''; position: absolute; left: 0; top: 0; bottom: 0;
             width: 4px; background: var(--rh-muted);
         }
-        .ci-kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15, 23, 42, .08); }
+        .ci-kpi:hover {box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
 
         .ci-kpi-icon {
             width: 46px; height: 46px; border-radius: 12px;
@@ -129,7 +127,7 @@
         }
         .ci-table { width: 100%; margin: 0; border-collapse: collapse; font-size: .85rem; }
         .ci-table thead {
-            background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+            background: #f8fafc;
             border-bottom: 2px solid var(--rh-gold);
         }
         .ci-table thead th {
@@ -221,7 +219,7 @@
 
         $campagneActive = \App\Models\Campagne::ouverte()->latest('date_ouverture')->first();
 
-        // ⚠️ CORRECTION : statuts MAJUSCULES
+        // CORRECTION : statuts MAJUSCULES
         $totalCampagnes = $campagnes->total();
         $nbOuvertes     = $campagnes->getCollection()->where('statut', 'OUVERTE')->count();
         $nbCloturees    = $campagnes->getCollection()->where('statut', 'CLOTUREE')->count();

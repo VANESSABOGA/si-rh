@@ -1,4 +1,4 @@
-{{-- Contenu générique pour MailService / GenericMail : variables $titre, $corps (⚠️ $message est réservé par Laravel dans les emails), $actionUrl, $actionTexte --}}
+{{-- Contenu générique pour MailService / GenericMail : variables $titre, $corps ($message est réservé par Laravel dans les emails), $actionUrl, $actionTexte --}}
 @if (!empty($titre))
     <h2 style="margin:0 0 16px; font-size:18px; color:#033f1f;">{{ $titre }}</h2>
 @endif

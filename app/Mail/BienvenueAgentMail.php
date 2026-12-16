@@ -36,7 +36,7 @@ class BienvenueAgentMail extends Mailable
         // Les copies (Cc/Bcc) sont désormais configurées dans le .env
         // (SIRH_EMAILS_BIENVENUE_CC / SIRH_EMAILS_BIENVENUE_BCC) au lieu d'être codées en dur.
         return new Envelope(
-            subject: 'Bienvenue chez Yako Africa Assurances Vie 🎉',
+            subject: 'Bienvenue chez Yako Africa Assurances Vie',
             cc: config('sirh.emails.bienvenue_cc', []),
             bcc: config('sirh.emails.bienvenue_bcc', []),
         );

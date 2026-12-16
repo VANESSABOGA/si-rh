@@ -29,10 +29,9 @@
             padding: 1.75rem 2rem;
             color: #fff;
             background:
-                radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+                var(--rh-primary);
             /* border-bottom: 4px solid var(--rh-gold); */
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             overflow: hidden;
         }
 
@@ -44,7 +43,7 @@
             width: 200px;
             height: 200px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(249, 178, 51, .15) 0, transparent 70%);
+            background: transparent;
             pointer-events: none;
         }
 
@@ -174,8 +173,7 @@
         }
 
         .rh-doc-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 26px -10px rgba(3, 63, 31, .25);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .rh-doc-card.indispo {
@@ -273,7 +271,6 @@
             background: var(--rh-gold-hover);
             border-color: var(--rh-gold-hover);
             color: var(--rh-primary);
-            transform: translateY(-1px);
         }
 
         .rh-btn-outline {
@@ -543,7 +540,7 @@
     </div>
 @endsection
 
-{{-- @push('scripts') --}}
+@push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 
@@ -583,4 +580,4 @@
 
     });
 </script>
-{{-- @endpush --}}
+@endpush

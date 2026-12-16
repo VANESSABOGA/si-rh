@@ -141,6 +141,24 @@ class NotificationService
     //  Interne
     // ------------------------------------------------------------------
 
+    /**
+     * Utilisateurs ayant au moins un des rôles donnés (rôles inexistants ignorés).
+     */
+    public function utilisateursDesRoles(array $roles): Collection
+    {
+        return $this->utilisateursAyantRoles($roles);
+    }
+
+    /**
+     * Tous les utilisateurs en activité (agents sortis / inactifs exclus).
+     */
+    public function utilisateursActifs(): Collection
+    {
+        return User::query()
+            ->whereDoesntHave('agent', fn ($q) => $q->whereIn('statut', ['inactif', 'sorti']))
+            ->get();
+    }
+
     private function utilisateursAyantRoles(array $roles): Collection
     {
         $roles = array_values(array_filter($roles));

@@ -32,6 +32,7 @@
     $cfgPrio = $configPriorite[$priorite] ?? $configPriorite['normale'];
 @endphp
 
+@push('styles')
 <style>
     :root {
         --yk-green: #033f1f;
@@ -49,11 +50,11 @@
 
     /* ============ HEADER COMPACT ============ */
     .rh-header {
-        background: linear-gradient(135deg, var(--yk-green) 0%, #045a2c 100%);
+        background: var(--yk-green);
         color: #fff;
         border-radius: 16px;
         padding: 24px 28px;
-        box-shadow: 0 8px 24px rgba(3, 63, 31, .18);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
     .rh-header .ref {
         font-size: 1.4rem; font-weight: 800; letter-spacing: .5px;
@@ -74,7 +75,6 @@
         font-size: .78rem; font-weight: 600;
         background: rgba(255,255,255,.15);
         color: #fff;
-        backdrop-filter: blur(4px);
     }
     .pill.danger  { background: rgba(220, 53, 69, .25); }
     .pill.warning { background: rgba(249, 178, 51, .3); }
@@ -218,6 +218,7 @@
     .yk-alert.warning { background: #FFFBEB; color: #92400E; }
     .yk-alert.danger  { background: #FEF2F2; color: #991B1B; }
 </style>
+@endpush
 
 @section('content')
 <div class="page-shell py-4">
@@ -414,7 +415,7 @@
                             <div class="info-grid mb-4">
                                 <div class="info-item">
                                     <div class="lbl">Nom & Prénoms</div>
-                                    <div class="val">{{ $agent->nom }} {{ $agent->prenoms ?? $agent->prenom ?? '' }}</div>
+                                    <div class="val">{{ $agent->nom }} {{ $agent->prenom ?? $agent->prenom ?? '' }}</div>
                                 </div>
                                 <div class="info-item">
                                     <div class="lbl">Email</div>
@@ -747,7 +748,7 @@
                         <option value="">Choisir...</option>
                         @foreach ($gestionnaires ?? [] as $g)
                             <option value="{{ $g->id }}" @selected(optional($demande->traitePar)->id === $g->id)>
-                                {{ $g->nom }} {{ $g->prenoms ?? '' }}
+                                {{ $g->agent ? trim($g->agent->prenom . ' ' . $g->agent->nom) : $g->name }}
                             </option>
                         @endforeach
                     </select>

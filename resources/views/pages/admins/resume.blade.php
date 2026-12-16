@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-{{-- @push('styles') --}}
+@push('styles')
 <style>
     :root {
         --yako-green: #033f1f;
@@ -38,9 +38,7 @@
         width: 48px;
         height: 48px;
         border-radius: 12px;
-        background: linear-gradient(135deg,
-                var(--yako-green),
-                var(--yako-green-dark));
+        background: var(--yako-green);
         color: #ffffff;
         display: flex;
         align-items: center;
@@ -69,7 +67,7 @@
         border-color: var(--yako-green);
         background-color: var(--yako-green-light);
         color: var(--yako-green);
-        transform: translateY(-1px);
+
     }
 
     /* =========================================================
@@ -236,7 +234,7 @@
         height: 140px;
         border-radius: 50%;
         border: 4px solid var(--yako-purple-light);
-        box-shadow: 0 6px 16px rgba(124, 58, 237, 0.14);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         overflow: hidden;
         position: relative;
         background-color: #f1f5f9;
@@ -318,7 +316,7 @@
     .role-option:hover {
         border-color: var(--yako-green);
         background-color: rgba(3, 63, 31, 0.025);
-        transform: translateY(-1px);
+
     }
 
     .role-option input[type="radio"] {
@@ -368,8 +366,8 @@
     .btn-submit-rh:hover {
         background-color: var(--yako-green-dark);
         color: #ffffff;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(3, 63, 31, 0.30);
+
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .btn-cancel-rh {
@@ -431,7 +429,7 @@
         }
     }
 </style>
-{{-- @endpush --}}
+@endpush
 
 @section('content')
 
@@ -1252,7 +1250,7 @@
 {{-- =========================================================
      JAVASCRIPT
 ========================================================= --}}
-{{-- @push('scripts') --}}
+@push('scripts')
 <script>
     function previewAgentPhoto(input) {
 
@@ -1321,4 +1319,4 @@
 
     }
 </script>
-{{-- @endpush --}}
+@endpush

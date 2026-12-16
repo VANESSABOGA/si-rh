@@ -22,13 +22,12 @@
         body {
             min-height: 100vh;
             font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #ffffff 0%, #e8f5ee 50%, #033f1f 100%);
+            background: #ffffff;
             padding-top: 76px;
         }
 
         .navbar {
             background: rgba(3, 63, 31, .85);
-            backdrop-filter: blur(12px);
         }
         .navbar-brand img { height: 45px; }
 
@@ -44,7 +43,7 @@
             background: #fff;
             border-radius: 35px;
             padding: 50px;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, .15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             margin-bottom: 60px;
         }
 
@@ -84,7 +83,6 @@
         .btn-yako:hover {
             background: #065a30;
             color: #fff;
-            transform: translateY(-3px);
         }
 
         /* Type de demande - cards radio */
@@ -113,8 +111,7 @@
         input[type="radio"]:checked + .type-card {
             border-color: var(--yako);
             background: #e8f5ee;
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(3, 63, 31, .15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         /* Niveau d'urgence */
@@ -206,7 +203,7 @@
     <div class="container">
         <div class="contact-box">
 
-            {{-- ✅ ÉCRAN DE CONFIRMATION (ticket généré) --}}
+            {{-- ÉCRAN DE CONFIRMATION (ticket généré) --}}
             @if (session('ticket'))
                 <div class="ticket-box text-center">
                     <i class="bi bi-check-circle-fill" style="font-size:3rem;color:var(--yako);"></i>

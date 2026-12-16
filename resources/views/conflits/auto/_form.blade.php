@@ -832,7 +832,7 @@
                 return;
             }
 
-            // ✅ Si tout est OK, le formulaire part vers Laravel
+            // Si tout est OK, le formulaire part vers Laravel
         });
 
         /* ================================================================
@@ -840,7 +840,7 @@
         ================================================================ */
         initDynamicLinks();
 
-        // ⭐ Si une réponse est déjà pré-sélectionnée (retour après erreur ou édition),
+        // Si une réponse est déjà pré-sélectionnée (retour après erreur ou édition),
         //    on saute directement à l'étape 2
         const reponseInitiale = form.querySelector('input[name="reponse_q1"]:checked');
         if (reponseInitiale) {

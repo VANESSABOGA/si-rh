@@ -15,8 +15,7 @@
                 }
 
                 .kpi-card:hover {
-                    transform: translateY(-3px);
-                    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08) !important;
+                    box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
                 }
 
                 .kpi-card .card-body {

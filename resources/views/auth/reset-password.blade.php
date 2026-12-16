@@ -15,7 +15,7 @@
     <style>
         body {
             min-height: 100vh;
-            background: linear-gradient(135deg, #ffffff 0%, #e8f5ee 45%, #033f1f 100%);
+            background: #ffffff;
             font-family: 'Segoe UI', sans-serif;
         }
 
@@ -35,14 +35,14 @@
             background: #fff;
             border-radius: 35px;
             overflow: hidden;
-            box-shadow: 0 25px 70px rgba(0, 0, 0, .25);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         /* LEFT */
         .left-side {
             flex: 1;
             background:
-                linear-gradient(rgba(3, 63, 31, .75), rgba(3, 63, 31, .90)),
+                linear-gradient(rgba(3, 63, 31, .75), rgba(3, 63, 31, .75)),
                 url('{{ asset('assets/images/images-2.jpg') }}');
             background-size: cover;
             background-position: center;
@@ -149,7 +149,6 @@
         .btn-yako:hover {
             background: #0b7a42;
             color: #fff;
-            transform: translateY(-3px);
         }
 
         .btn-outline-yako {
@@ -166,7 +165,6 @@
         .btn-outline-yako:hover {
             background: #033f1f;
             color: #fff;
-            transform: translateY(-3px);
         }
 
         .footer-login {
@@ -247,7 +245,7 @@
                 <div>
                     <img src="{{ asset('assets/images/logo.png') }}" alt="YAKO AFRICA">
 
-                    <h1>Nouveau mot de passe 🔑</h1>
+                    <h1>Nouveau mot de passe</h1>
 
                     <h3>Espace RH YAKO AFRICA</h3>
 
@@ -464,7 +462,7 @@
                 strengthLabel.style.color = '#f59e0b';
             } else {
                 strengthBar.classList.add('strength-strong');
-                strengthLabel.textContent = 'Mot de passe fort 💪';
+                strengthLabel.textContent = 'Mot de passe fort';
                 strengthLabel.style.color = '#10b981';
             }
 

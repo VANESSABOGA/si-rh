@@ -28,10 +28,9 @@
             border-radius: var(--rh-radius);
             padding: 3rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .28) 0, transparent 38%),
-                        linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 12px 40px rgba(3, 63, 31, .15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             text-align: center;
             margin-bottom: 2.5rem;
             position: relative;
@@ -43,9 +42,7 @@
             position: absolute;
             inset: 0;
             background-image:
-                radial-gradient(circle at 20% 30%, rgba(255,255,255,.06) 1.5px, transparent 1.5px),
-                radial-gradient(circle at 70% 60%, rgba(255,255,255,.06) 1.5px, transparent 1.5px),
-                radial-gradient(circle at 40% 80%, rgba(255,255,255,.06) 1.5px, transparent 1.5px);
+                none;
             background-size: 80px 80px;
             pointer-events: none;
         }
@@ -140,8 +137,7 @@
         }
 
         .na-etape-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 28px rgba(15, 23, 42, .1);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             border-color: rgba(3, 63, 31, .2);
         }
 
@@ -151,7 +147,7 @@
             justify-content: center;
             width: 38px; height: 38px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             color: var(--rh-gold);
             font-weight: 800;
             font-size: .95rem;
@@ -187,8 +183,7 @@
         }
 
         .na-doc-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 16px 36px rgba(15, 23, 42, .18);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             text-decoration: none;
         }
 
@@ -207,9 +202,7 @@
         .na-doc-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg,
-                        rgba(3, 63, 31, 0) 30%,
-                        rgba(3, 63, 31, .88) 100%);
+            background: rgba(3, 63, 31, 0.5);
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
@@ -286,7 +279,7 @@
            CARTE CONTACT / AIDE
         ============================================================ */
         .na-aide-card {
-            background: linear-gradient(135deg, var(--rh-gold-light) 0%, #fff 100%);
+            background: var(--rh-gold-light);
             border-left: 4px solid var(--rh-gold);
             border-radius: var(--rh-radius);
             padding: 1.5rem 1.75rem;
@@ -307,7 +300,7 @@
             justify-content: center;
             font-size: 1.75rem;
             flex-shrink: 0;
-            box-shadow: 0 6px 16px rgba(249, 178, 51, .35);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .na-aide-body { flex: 1; }
@@ -345,8 +338,7 @@
         .na-aide-btn:hover {
             background: var(--rh-primary-dark);
             color: #fff;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 15px rgba(3, 63, 31, .2);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         /* ============================================================
@@ -443,78 +435,24 @@
                 Tous les documents essentiels pour votre intégration au sein de l'entreprise.
             </p>
 
-            @php
-                $documents = [
-                    [
-                        'route' => 'codeDeontologie',
-                        'image' => 'assets/images/istockphoto-1224531615-612x612.jpg',
-                        'title' => 'Code de Déontologie',
-                        'sub'   => 'À signer dans les 30 jours',
-                        'icon'  => 'bx-book',
-                        'badge' => 'Obligatoire',
-                    ],
-                    [
-                        'route' => 'reglementInterieur',
-                        'image' => 'assets/images/images-3.jpg',
-                        'title' => 'Règlement Intérieur',
-                        'sub'   => 'À lire attentivement',
-                        'icon'  => 'bx-file',
-                        'badge' => 'Important',
-                    ],
-                    [
-                        'route' => 'procedures',
-                        'image' => 'assets/images/istockphoto-1224531615-612x612.jpg',
-                        'title' => 'Procédures internes',
-                        'sub'   => 'Processus et bonnes pratiques',
-                        'icon'  => 'bx-list-check',
-                        'badge' => null,
-                    ],
-                    [
-                        'route' => 'dresscode',
-                        'image' => 'assets/images/istockphoto-1224531615-612x612.jpg',
-                        'title' => 'Dress Code',
-                        'sub'   => 'Politique vestimentaire',
-                        'icon'  => 'bx-closet',
-                        'badge' => null,
-                    ],
-                    [
-                        'route' => 'chartes',
-                        'image' => 'assets/images/istockphoto-1224531615-612x612.jpg',
-                        'title' => 'Charte de l\'entreprise',
-                        'sub'   => 'Valeurs et engagements',
-                        'icon'  => 'bx-award',
-                        'badge' => null,
-                    ],
-                    [
-                        'route' => 'bibliotheque.index',
-                        'image' => 'assets/images/istockphoto-1224531615-612x612.jpg',
-                        'title' => 'Bibliothèque RH',
-                        'sub'   => 'Tous les documents',
-                        'icon'  => 'bx-library',
-                        'badge' => null,
-                    ],
-                ];
-            @endphp
-
             <div class="row g-4">
-                @foreach ($documents as $doc)
+                @foreach ($documents as $slug => $document)
                     <div class="col-md-6 col-lg-4">
-                        <a href="{{ Route::has($doc['route']) ? route($doc['route']) : '#' }}"
-                           class="na-doc-card">
+                        <a href="{{ route('documents.show', $slug) }}" class="na-doc-card">
                             <div class="na-doc-bg"
-                                 style="background-image: url('{{ asset($doc['image']) }}');"></div>
+                                 style="background-image: url('{{ asset($slug === 'reglement-interieur' ? 'assets/images/images-3.jpg' : 'assets/images/istockphoto-1224531615-612x612.jpg') }}');"></div>
 
                             <div class="na-doc-icon">
-                                <i class="bx {{ $doc['icon'] }}"></i>
+                                <i class="bx {{ $document['icone'] }}"></i>
                             </div>
 
-                            @if ($doc['badge'])
-                                <span class="na-doc-badge">{{ $doc['badge'] }}</span>
+                            @if ($document['categorie'] === 'officiel')
+                                <span class="na-doc-badge">Officiel</span>
                             @endif
 
                             <div class="na-doc-overlay">
-                                <h4 class="na-doc-title">{{ $doc['title'] }}</h4>
-                                <p class="na-doc-sub">{{ $doc['sub'] }}</p>
+                                <h4 class="na-doc-title">{{ $document['titre'] }}</h4>
+                                <p class="na-doc-sub">{{ $document['description'] ?: 'Document à consulter' }}</p>
                             </div>
 
                             <div class="na-doc-arrow">

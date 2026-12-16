@@ -23,12 +23,12 @@
     .rh-modal-content {
         border: none;
         border-radius: 16px;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         overflow: hidden;
         background-color: #f8fafc;
     }
     .rh-modal-header {
-        background: linear-gradient(135deg, #033f1f 0%, #012411 100%);
+        background: #033f1f;
         color: #ffffff;
         padding: 1.25rem 1.75rem;
         border-bottom: 2px solid #F9B233;
@@ -110,7 +110,7 @@
         box-shadow: 0 0 0 3px rgba(3, 63, 31, 0.15);
     }
     .rh-summary-card {
-        background: linear-gradient(135deg, #f0f7f3 0%, #e1efe7 100%);
+        background: #f0f7f3;
         border: 1px solid #a3d9b8;
         border-radius: 10px;
         padding: 1rem;

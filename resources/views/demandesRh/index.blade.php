@@ -17,13 +17,11 @@
 
         /* Banner Hero */
         .yako-banner {
-            background: linear-gradient(135deg,
-                    var(--yako-green) 0%,
-                    var(--yako-green-dark) 100%);
+            background: var(--yako-green);
             border-radius: var(--yako-radius);
             padding: 2rem;
             color: #ffffff;
-            box-shadow: 0 8px 25px rgba(3, 63, 31, 0.15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         /* Cards KPI */
@@ -36,8 +34,8 @@
         }
 
         .yako-stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .yako-stat-card.stat-total {

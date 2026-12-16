@@ -26,6 +26,11 @@
         border-radius: 12px;
         box-shadow: 0 1px 2px rgba(0,0,0,.03);
     }
+    .dataTables_length select { min-width: 4.75rem; padding-right: 1.9rem !important; }
+
+    /* Hors .card, Bootstrap ne donne pas de marge intérieure à .card-body */
+    .rh-card > .card-body { padding: 1rem 1.25rem; }
+
     .rh-card-header {
         background: var(--rh-bg-soft);
         border-bottom: 1px solid var(--rh-border);
@@ -48,7 +53,7 @@
         transition: transform .15s ease, box-shadow .15s ease;
         height: 100%;
     }
-    .rh-kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.05); }
+    .rh-kpi:hover {box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
     .rh-kpi-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--rh-muted); font-weight: 600; }
     .rh-kpi-value { font-size: 1.55rem; font-weight: 700; line-height: 1.1; color: var(--rh-primary); }
     .rh-kpi-sub   { font-size: .72rem; color: var(--rh-muted); }
@@ -147,7 +152,7 @@
     @php
         // Fallback minimal — le contrôleur doit normalement fournir ces variables
         $totalAgents     = $totalAgents    ?? $mesAGENTS->count();
-        $agentsActifs    = $agentsActifs   ?? $mesAGENTS->where('statut','actif')->count();
+        $agentsActifs    = $agentsActifs   ?? $mesAGENTS->filter(fn ($a) => \App\Http\Controllers\AgentController::estActif($a))->count();
         $agentsInactifs  = $agentsInactifs ?? ($totalAgents - $agentsActifs);
         $nombreDirections= $nombreDirections ?? 0;
     @endphp
@@ -156,7 +161,7 @@
         @foreach ([
             ['label'=>'Total agents',   'value'=>$totalAgents,     'sub'=>'Collaborateurs',        'icon'=>'bxs-group',       'tone'=>''],
             ['label'=>'Agents actifs',  'value'=>$agentsActifs,    'sub'=>'En activité',           'icon'=>'bxs-user-check',  'tone'=>'success'],
-            ['label'=>'Agents inactifs','value'=>$agentsInactifs,  'sub'=>'Hors activité',         'icon'=>'bxs-user-x',      'tone'=>'accent'],
+            ['label'=>'Autres statuts', 'value'=>$agentsInactifs,  'sub'=>'Inactifs, non renseignés, sortis…', 'icon'=>'bxs-user-x', 'tone'=>'accent'],
             ['label'=>'Directions',     'value'=>$nombreDirections,'sub'=>'Représentées',          'icon'=>'bxs-buildings',   'tone'=>''],
         ] as $kpi)
             <div class="col-6 col-xl-3">
@@ -216,6 +221,12 @@
                         $tranches = $tranchesAnciennete ?? [];
                         $max = $maxTranche ?? (count($tranches) ? max($tranches) : 1);
                     @endphp
+                    @if (($agentsSansDateEmbauche ?? 0) > 0)
+                        <div class="small text-muted mb-2">
+                            <i class="bx bx-info-circle"></i>
+                            Calculée depuis le premier contrat · {{ $agentsSansDateEmbauche }} agent(s) sans contrat ni date d'embauche non comptés.
+                        </div>
+                    @endif
                     @forelse ($tranches as $label => $val)
                         @php $pct = $max > 0 ? min(100, round($val/$max*100)) : 0; @endphp
                         <div class="mb-2">
@@ -290,8 +301,9 @@
                     <label class="rh-filter-label">Statut</label>
                     <select id="filterStatut" class="form-select form-select-sm rh-filter-select">
                         <option value="">Tous</option>
-                        <option value="Actif">Actif</option>
-                        <option value="Inactif">Inactif</option>
+                        @foreach (($repartitionStatuts ?? collect(['Actif' => 0, 'Inactif' => 0])) as $libelleStatut => $nb)
+                            <option value="{{ $libelleStatut }}">{{ $libelleStatut }}@if ($nb) ({{ $nb }})@endif</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-6 col-lg-2 d-flex align-items-end">
@@ -324,7 +336,7 @@
                         @foreach ($mesAGENTS as $agent)
                             @php
                                 $affectation = $agent->affectations->first();
-                                $contrat     = $agent->contrats->first();
+                                $contrat     = $agent->contrats->first(fn ($c) => strtolower((string) $c->statut) === 'actif');
                                 $contact     = $agent->contacts;
 
                                 // Photo
@@ -349,7 +361,7 @@
                                 );
 
                                 $typeContrat = $contrat
-                                    ? ucfirst(str_replace('_', ' ', $contrat->type_contrat))
+                                    ? \App\Http\Controllers\AgentController::libelleTypeContrat($contrat->type_contrat)
                                     : '—';
                             @endphp
 
@@ -394,10 +406,10 @@
                                 </td>
 
                                 <td>
-                                    @if ($agent->statut === 'actif')
+                                    @if (\App\Http\Controllers\AgentController::estActif($agent))
                                         <span class="rh-badge rh-badge-success">Actif</span>
                                     @else
-                                        <span class="rh-badge rh-badge-muted">{{ ucfirst($agent->statut ?? 'Inactif') }}</span>
+                                        <span class="rh-badge rh-badge-muted">{{ \App\Http\Controllers\AgentController::libelleStatut($agent) }}</span>
                                     @endif
                                 </td>
 
@@ -442,7 +454,7 @@
 {{-- ============================================================
      SCRIPTS
 ============================================================= --}}
-{{-- @push('scripts') --}}
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const table = $('#agentsTable').DataTable({
@@ -476,7 +488,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     Object.entries(filterMap).forEach(([sel, col]) => {
         $(sel).on('change', function () {
-            table.column(col).search(this.value).draw();
+            // Recherche exacte : « Actif » ne doit pas trouver « Inactif »
+            const valeur = this.value ? '^\\s*' + $.fn.dataTable.util.escapeRegex(this.value) + '\\s*$' : '';
+            table.column(col).search(valeur, true, false).draw();
         });
     });
 
@@ -487,4 +501,4 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
-{{-- @endpush --}}
+@endpush

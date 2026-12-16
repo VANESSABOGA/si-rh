@@ -16,6 +16,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Notifications\AgentCreatedNotification;
 use App\Notifications\BienvenueCompteAgent;
+use App\Services\HierarchieService;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -39,44 +40,12 @@ class AgentController extends Controller
     /**
      * Liste paginée des agents avec filtres (statut, direction, département, recherche libre).
      */
+    /**
+     * Ancienne URL /admins/agents : la liste des agents est servie par listeAgents().
+     */
     public function index(Request $request)
     {
-        $agents = Agent::query()
-            ->with([
-                'affectations' => fn($q) => $q->whereNull('date_fin')->latest('date_debut')->limit(1),
-                'affectations.poste',
-                'affectations.service.departement.direction',
-                'contrats' => fn($q) => $q->where('statut', 'actif')->latest('date_debut')->limit(1),
-            ])
-            ->when($request->filled('recherche'), function ($q) use ($request) {
-                $terme = $request->string('recherche');
-                $q->where(function ($sub) use ($terme) {
-                    $sub->where('nom', 'like', "%{$terme}%")
-                        ->orWhere('prenom', 'like', "%{$terme}%")
-                        ->orWhere('matricule', 'like', "%{$terme}%")
-                        ->orWhere('identifiant_agent', 'like', "%{$terme}%");
-                });
-            })
-            ->when($request->filled('statut'), fn($q) => $q->where('statut', $request->string('statut')))
-            ->when($request->filled('direction_id'), function ($q) use ($request) {
-                $q->whereHas('affectations', fn($sub) => $sub->whereNull('date_fin')
-                    ->where('direction_id', $request->integer('direction_id')));
-            })
-            ->when($request->filled('departement_id'), function ($q) use ($request) {
-                $q->whereHas('affectations', fn($sub) => $sub->whereNull('date_fin')
-                    ->where('departement_id', $request->integer('departement_id')));
-            })
-            ->orderBy('nom')
-            ->orderBy('prenom')
-            ->paginate(self::PER_PAGE)
-            ->withQueryString();
-
-        $mesAGENTS = $agents;
-
-
-        // return response()->json(['message' => $mesAGENTS]);
-
-        return view('pages.admins.liste-agents', compact('mesAGENTS'));
+        return redirect()->route('list_agents', $request->query());
     }
 
 
@@ -182,16 +151,22 @@ class AgentController extends Controller
         $directions = Direction::orderBy('libelle')->get();
         $departements = Departement::orderBy('libelle')->get();
         $services = Service::orderBy('libelle')->get();
-        $postes = Poste::orderBy('libelle')->get();
 
-        // Rangs hiérarchiques
-        // Le niveau le plus élevé est affiché en premier
-        $rangs = RangHierarchique::orderBy('niveau')->get()->reverse();
+        // Chaque poste porte la direction de son département (filtrage dans le formulaire)
+        $postes = Poste::with('departement:id,direction_id')->orderBy('libelle')->get();
 
-        // Aucun supérieur n'est chargé au départ.
-        // Il sera déterminé dynamiquement selon :
-        // Direction + Département + Rang
-        $superieurs = collect();
+        // Catégories : de la direction générale (niveau 1) aux stagiaires
+        $rangs = RangHierarchique::where('actif', true)->orderBy('niveau')->get();
+
+        // Liste complète pour un choix manuel ; le supérieur conseillé est
+        // proposé par le formulaire (route nouvel_agent.hierarchie).
+        $superieurs = Agent::query()
+            ->whereNotIn('statut', ['inactif', 'sorti'])
+            ->with('affectationActuelle.poste')
+            ->orderBy('nom')
+            ->get(['id', 'nom', 'prenom', 'matricule']);
+
+        $directionGeneraleId = app(HierarchieService::class)->directionGenerale()?->id;
 
         return view(
             'pages.admins.nouvel-agent',
@@ -201,15 +176,61 @@ class AgentController extends Controller
                 'services',
                 'postes',
                 'superieurs',
-                'rangs'
+                'rangs',
+                'directionGeneraleId'
             )
         );
+    }
+
+    /**
+     * Formulaire « Nouvel agent » : supérieur conseillé et responsable actuel
+     * selon la direction, le département et la catégorie choisis (JSON).
+     */
+    public function hierarchieProposee(Request $request)
+    {
+        $validated = $request->validate([
+            'direction_id'         => ['nullable', 'integer'],
+            'departement_id'       => ['nullable', 'integer'],
+            'rang_hierarchique_id' => ['nullable', 'integer'],
+        ]);
+
+        $service = app(HierarchieService::class);
+        $rang = isset($validated['rang_hierarchique_id']) ? RangHierarchique::find($validated['rang_hierarchique_id']) : null;
+        $directionId = $validated['direction_id'] ?? null;
+        $departementId = $validated['departement_id'] ?? null;
+
+        $proposition = $service->proposerSuperieur($directionId, $departementId, $rang);
+        $responsable = $service->responsableActuel($directionId, $departementId, $rang);
+        $equipe = $service->equipeARattacher($directionId, $departementId, $rang)->count();
+
+        $resume = fn (?Agent $a) => $a ? [
+            'id'        => $a->id,
+            'nom'       => trim($a->prenom . ' ' . $a->nom),
+            'matricule' => $a->matricule,
+        ] : null;
+
+        return response()->json([
+            'type'               => $service->type($rang),
+            'superieur'          => $resume($proposition['agent']),
+            'raison'             => $proposition['raison'],
+            'responsable_actuel' => $resume($responsable),
+            'equipe'             => $equipe,
+        ]);
     }
     /**
      * Fiche complète d'un agent, consultée par un administrateur ou un RH.
      */
     public function show(Agent $agent)
     {
+        // Accès : RH / administrateur, l'agent lui-même ou son supérieur direct (N+1)
+        $user = Auth::user();
+        $moi  = $user->agent;
+        $estRh = $user->hasAnyRole(['rh', 'admin']);
+        $estMoi = $moi && (int) $moi->id === (int) $agent->id;
+        $estSonN1 = $moi && (int) ($agent->affectationActuelle?->superieur_id) === (int) $moi->id;
+
+        abort_unless($estRh || $estMoi || $estSonN1, 403, "Vous n'avez pas accès à cette fiche.");
+
         $agent->load([
             'contacts',
             'urgences',
@@ -232,15 +253,8 @@ class AgentController extends Controller
             'affectationActuelle' => $affectationActuelle,
             'contratActuel' => $contratActuel,
             'anciennete' => $this->calculerAnciennete($contratActuel?->date_debut),
-            'isAdminView'         => true | false,            // true = RH regarde un agent, false = self-service
+            'isAdminView'         => $estRh,            // true = RH regarde un agent, false = consultation
         ]);
-    }
-
-    public function edit(Agent $agent)
-    {
-        $agent->load(['contacts', 'urgences', 'affectations' => fn($q) => $q->whereNull('date_fin')]);
-
-        return view('admins.agents.edit', compact('agent'));
     }
 
     /**
@@ -346,10 +360,10 @@ class AgentController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        // 🔹 Vérifier si l'utilisateur courant EST cet agent
+        // Vérifier si l'utilisateur courant EST cet agent
         $estProprietaire = $user->agent && $user->agent->id === $agent->id;
 
-        // 🔹 Vérifier si l'utilisateur est admin/rh
+        // Vérifier si l'utilisateur est admin/rh
         $isAdminView = $user->hasAnyRole(['admin', 'rh']);
 
         // ==================== 3. AUTORISATION ====================
@@ -437,17 +451,17 @@ class AgentController extends Controller
         $user = auth()->user();
         $roles = $user->roles;                 // Collection
 
-        // 🔹 Option A — Un seul rôle attendu
+        // Option A — Un seul rôle attendu
         $roleName = $roles->first()?->name;    // "rh"
         // ou
         $roleName = $user->getRoleNames()->first();
 
-        // 🔹 Option B — Plusieurs rôles possibles
+        // Option B — Plusieurs rôles possibles
         $roleNames = $roles->pluck('name');    // Collection
         // ou
         $roleNames = $user->getRoleNames();
 
-        // // 🔹 Option C — Détection de rôle (le plus propre)
+        // // Option C — Détection de rôle (le plus propre)
         // if ($user->hasRole('rh')) {
         //     // L'utilisateur est RH
         // }
@@ -621,7 +635,7 @@ class AgentController extends Controller
             'contrats' => fn($q) => $q->where('statut', 'actif')
                 ->orderBy('date_debut', 'desc'),
 
-            // ✅ NOUVEAU
+            // NOUVEAU
             'documents' => fn($q) => $q->orderBy('created_at', 'desc')->limit(20),
             'demandes'  => fn($q) => $q->orderBy('created_at', 'desc')->limit(20),
             'conges'    => fn($q) => $q->orderBy('date_debut', 'desc')->limit(20),
@@ -797,7 +811,7 @@ class AgentController extends Controller
                 'nom'                 => $agent->nom,
                 'prenom'              => $agent->prenom,
                 'sexe'                => $agent->sexe,
-                'date_naissance'      => $agent->date_naissance,
+                'date_naissance'      => $agent->date_naissance ? \Carbon\Carbon::parse($agent->date_naissance)->format('d/m/Y') : null,
                 'lieu_naissance'      => $agent->lieu_naissance,
                 'nationalite'         => $agent->nationalite,
                 'situation_familiale' => $agent->situation_familiale,
@@ -823,13 +837,25 @@ class AgentController extends Controller
                 'adresse' => $urgence->adresse,
             ] : null,
             'affectation' => $affectationActuelle ? [
+                // Identifiants : pré-remplissage du formulaire de carrière
+                'direction_id'         => $affectationActuelle->direction_id,
+                'departement_id'       => $affectationActuelle->departement_id,
+                'service_id'           => $affectationActuelle->service_id,
+                'poste_id'             => $affectationActuelle->poste_id,
+                'rang_hierarchique_id' => $affectationActuelle->rang_hierarchique_id,
+                'responsable_id'       => (int) $affectationActuelle->superieur_id === (int) $agent->id ? null : $affectationActuelle->superieur_id,
+                'est_top'              => (int) $affectationActuelle->superieur_id === (int) $agent->id,
+                'date_affectation'     => $affectationActuelle->date_debut
+                    ? \Carbon\Carbon::parse($affectationActuelle->date_debut)->format('d/m/Y')
+                    : null,
+                'anciennete'           => $this->calculerAnciennete($affectationActuelle->date_debut),
                 'direction'           => $affectationActuelle->direction?->libelle,
                 'departement'         => $affectationActuelle->departement?->libelle,
                 'service'             => $affectationActuelle->service?->libelle,
                 'poste'               => $affectationActuelle->poste?->libelle,
-                'superieur'           => $affectationActuelle->superviseur
-                    ? "{$affectationActuelle->superviseur->prenom} {$affectationActuelle->superviseur->nom}"
-                    : null,
+                'superieur'           => $affectationActuelle->superviseur && (int) $affectationActuelle->superieur_id !== (int) $agent->id
+                    ? mb_strtoupper($affectationActuelle->superviseur->nom) . ' ' . $affectationActuelle->superviseur->prenom
+                    : ((int) $affectationActuelle->superieur_id === (int) $agent->id ? 'Aucun (sommet de la hiérarchie)' : null),
                 'matricule_superieur' => $matricule_superieur,
                 'contact_superieur'   => $contact_superieur,
                 'date_debut'          => $affectationActuelle->date_debut,
@@ -837,13 +863,13 @@ class AgentController extends Controller
             ] : null,
             'contrat' => $contratActuel ? [
                 'type_contrat' => $contratActuel->type_contrat,
-                'date_debut'   => $contratActuel->date_debut,
-                'date_fin'     => $contratActuel->date_fin,
+                'date_debut'   => $contratActuel->date_debut ? \Carbon\Carbon::parse($contratActuel->date_debut)->format('d/m/Y') : null,
+                'date_fin'     => $contratActuel->date_fin ? \Carbon\Carbon::parse($contratActuel->date_fin)->format('d/m/Y') : null,
                 'statut'       => $contratActuel->statut,
             ] : null,
             'habilitation' => $agent->habilitation ? [/* … idem … */] : null,
 
-            // ✅ NOUVEAUX BLOCS
+            // NOUVEAUX BLOCS
             'documents'   => $documents,
             'demandes'    => $demandes,
             'conges'      => $conges,
@@ -851,6 +877,23 @@ class AgentController extends Controller
 
             'anciennete'  => $this->calculerAnciennete($contratActuel?->date_debut),
             'historique'  => $historique,
+            'formations'  => \App\Models\Formation::where('agent_id', $agent->id)
+                ->orderByDesc('date_debut')
+                ->get()
+                ->map(fn ($f) => [
+                    'intitule'   => $f->titre,
+                    'organisme'  => $f->organisme,
+                    'date_debut' => $f->date_debut ? \Carbon\Carbon::parse($f->date_debut)->format('d/m/Y') : null,
+                    'date_fin'   => $f->date_fin ? \Carbon\Carbon::parse($f->date_fin)->format('d/m/Y') : null,
+                    'certificat' => $f->certificat,
+                    'statut'     => match ($f->statut) {
+                        'en_cours'  => 'En cours',
+                        'terminee'  => 'Terminée',
+                        'certifiee' => 'Certification obtenue',
+                        default     => $f->statut,
+                    },
+                ])
+                ->values(),
         ]);
     }
 
@@ -923,7 +966,7 @@ class AgentController extends Controller
             'carrieres.service',
             'carrieres.role',
 
-            // ✅ NOUVEAU
+            // NOUVEAU
             'documents',
             'demandes',
             'conges',
@@ -1205,7 +1248,7 @@ class AgentController extends Controller
                 'prochaine_visite_medicale'    => $agent->habilitation->prochaine_visite_medicale,
             ] : null,
 
-            // ✅ NOUVEAUX BLOCS
+            // NOUVEAUX BLOCS
             'documents'    => $documents,
             'demandes'     => $demandes,
             'conges'       => $conges,
@@ -1295,7 +1338,7 @@ class AgentController extends Controller
             'jours_pris' => (float) \App\Models\DemandeConge::where('agent_id', $agent->id)
                 ->where('statut', 'VALIDEE_RH')
                 ->sum('nb_jours'),
-            'jours_acquis' => 30, // ⚠️ à remplacer par un calcul depuis soldes_conges si dispo
+            'jours_acquis' => 30, // à remplacer par un calcul depuis soldes_conges si dispo
         ];
 
         // ============================================================
@@ -1355,15 +1398,8 @@ class AgentController extends Controller
         $anciennete = null;
 
         if ($contratPremier && $contratPremier->date_debut) {
-            try {
-                $anciennete = \Carbon\Carbon::parse($contratPremier->date_debut)
-                    ->diffForHumans(now(), [
-                        'parts' => 2,
-                        'short' => false,
-                    ]);
-            } catch (\Throwable $e) {
-                $anciennete = null;
-            }
+            // « 5 ans 2 mois » (diffForHumans donnait « 5 ans 13 heures avant »)
+            $anciennete = $this->calculerAnciennete($contratPremier->date_debut);
         }
 
         // ============================================================
@@ -1544,10 +1580,12 @@ class AgentController extends Controller
                 'urgences',
                 'habilitation',
 
-                // Affectation active uniquement
+                // Affectations en cours, la plus récente en premier.
+                // (Pas de limit(1) : en Laravel 10 il s'appliquerait à TOUS les agents
+                //  à la fois — un seul agent recevait alors son affectation.)
                 'affectations' => fn($q) => $q->whereNull('date_fin')
-                    ->latest('date_debut')
-                    ->limit(1),
+                    ->orderByDesc('date_debut')
+                    ->orderByDesc('id'),
                 'affectations.direction',
                 'affectations.departement',
                 'affectations.service',
@@ -1555,10 +1593,9 @@ class AgentController extends Controller
                 'affectations.superviseur',
                 'affectations.superviseur.contacts',
 
-                // Contrat actif uniquement
-                'contrats' => fn($q) => $q->where('statut', 'actif')
-                    ->latest('date_debut')
-                    ->limit(1),
+                // Tous les contrats, le plus récent en premier : le contrat actif sert
+                // au type de contrat, le premier contrat à la date d'embauche (ancienneté).
+                'contrats' => fn($q) => $q->orderByDesc('date_debut')->orderByDesc('id'),
             ]);
     }
 
@@ -1599,7 +1636,7 @@ class AgentController extends Controller
             )
             ->orderBy('nom')
             ->orderBy('prenom')
-            // ⚠️ Si vous voulez tout charger d'un coup, remplacez paginate() par get()
+            // Si vous voulez tout charger d'un coup, remplacez paginate() par get()
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
@@ -1651,77 +1688,53 @@ class AgentController extends Controller
         return redirect()->back()->with('success', 'La photo de profil a été mise à jour avec succès.');
     }
 
+    /**
+     * Photo de profil depuis "Ma fiche" : réservé à l'agent lui-même (ou aux RH).
+     */
     public function updatePhoto(Request $request, Agent $agent)
+    {
+        $user = Auth::user();
+        $estProprietaire = (int) ($user->agent?->id) === (int) $agent->id;
+
+        abort_unless($estProprietaire || $user->hasAnyRole(['rh', 'admin']), 403);
+
+        $this->enregistrerPhoto($request, $agent);
+
+        return redirect()->back()->with('success', 'La photo de profil a été mise à jour.');
+    }
+
+    /**
+     * Enregistre la photo sous public/assets/images/agents/IMG_<matricule>.JPG :
+     * c'est le nom que toutes les vues utilisent pour afficher la photo.
+     */
+    private function enregistrerPhoto(Request $request, Agent $agent): void
     {
         $request->validate([
             'photo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        if ($request->hasFile('photo')) {
-            $file = $request->file('photo');
+        $fileName = str_replace(' ', '', "IMG_{$agent->matricule}.JPG");
+        $destinationPath = public_path('assets/images/agents');
 
-            // ✅ Nom unique à chaque upload
-            $fileName = "IMG_{$agent->matricule}_" . time() . ".JPG";
-
-            $destinationPath = public_path('assets/images/agents');
-
-            if (!File::exists($destinationPath)) {
-                File::makeDirectory($destinationPath, 0755, true);
-            }
-
-            // Supprimer l'ancienne photo
-            if ($agent->photo && File::exists($destinationPath . '/' . $agent->photo)) {
-                File::delete($destinationPath . '/' . $agent->photo);
-            }
-
-            $file->move($destinationPath, $fileName);
-
-            $agent->photo = $fileName;
-            $agent->save();
+        if (! File::exists($destinationPath)) {
+            File::makeDirectory($destinationPath, 0755, true);
         }
 
-        return redirect()->back()->with('success', 'La photo de profil a été mise à jour avec succès.');
+        $request->file('photo')->move($destinationPath, $fileName);
+
+        $agent->photo = $fileName;
+        $agent->save();
     }
 
     public function updatePhotoAdmin(Request $request, Agent $agent)
     {
-        $request->validate([
-            'photo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
+        $this->enregistrerPhoto($request, $agent);
 
-        if (!$agent) {
-            abort(Response::HTTP_NOT_FOUND, 'Aucun agent rattaché à ce compte.');
-        }
-
-        if ($request->hasFile('photo')) {
-            $file = $request->file('photo');
-            // $fileName = "IMG_{$agent->matricule}." . $file->getClientOriginalExtension();
-            $fileName = "IMG_{$agent->matricule}." . "JPG";
-            //supprimer les espaces
-            $fileName = str_replace(' ', '', $fileName);
-
-            // dd($fileName, $request->all());
-
-            // Dossier de destination : public/assets/images/agents
-            $destinationPath = public_path('assets/images/agents');
-
-            // Créer le dossier s'il n'existe pas
-            if (!File::exists($destinationPath)) {
-                File::makeDirectory($destinationPath, 0755, true);
-            }
-
-            // Déplacer et remplacer l'image existante
-            $file->move($destinationPath, $fileName);
-
-            $agent->photo = $fileName;
-            $agent->save();
-        }
-
-        //rediriger vers la page route('admins.agents.show', $agent->id)
-
-        return redirect()->route('admins.agents.show', $agent->id)->with('success', 'La photo de profil a été mise à jour avec succès.');
-        // return redirect()->back()->with('success', 'La photo de profil a été mise à jour avec succès.');
+        return redirect()
+            ->route('admins.agents.show', $agent->id)
+            ->with('success', 'La photo de profil a été mise à jour.');
     }
+
     /**
      * Listes partagées par les formulaires d'ajout/modification d'agent.
      */
@@ -1783,7 +1796,8 @@ class AgentController extends Controller
 
         $transformes = $agents->map(function ($agent) {
             $affectation = $agent->affectations->first();
-            $contrat     = $agent->contrats->first();
+            $contrat     = $agent->contrats->first(fn ($c) => strtolower((string) $c->statut) === 'actif');
+            $embauche    = $agent->contrats->pluck('date_debut')->filter()->min();
 
             return [
                 'agent'          => $agent,
@@ -1794,10 +1808,9 @@ class AgentController extends Controller
                 'departement'    => strtoupper($affectation?->departement?->libelle ?? ''),
                 'service'        => strtoupper($affectation?->service?->libelle ?? ''),
                 'poste'          => $affectation?->poste?->libelle ?? '-',
-                'type_contrat'   => $contrat
-                    ? ucfirst(str_replace('_', ' ', $contrat->type_contrat))
-                    : null,
-                'statut_libelle' => $agent->statut === 'actif' ? 'Actif' : 'Inactif',
+                'type_contrat'   => $contrat ? self::libelleTypeContrat($contrat->type_contrat) : null,
+                'statut_libelle' => self::estActif($agent) ? 'Actif' : 'Inactif',
+                'embauche'       => $embauche,
             ];
         });
 
@@ -1818,14 +1831,12 @@ class AgentController extends Controller
         $agentsSansContrat = $transformes->whereNull('type_contrat')->count();
 
         // Ancienneté
+        // Ancienneté : depuis le premier contrat de l'agent (date d'embauche)
         $anciennetes = $transformes
-            ->filter(fn($i) => $i['contrat']?->date_debut)
+            ->filter(fn($i) => $i['embauche'])
             ->map(function ($i) use ($now) {
                 try {
-                    $date = $i['contrat']->date_debut instanceof \Carbon\Carbon
-                        ? $i['contrat']->date_debut
-                        : \Carbon\Carbon::parse($i['contrat']->date_debut);
-                    return ['date' => $date];
+                    return ['date' => \Carbon\Carbon::parse($i['embauche'])];
                 } catch (\Exception $e) {
                     return null;
                 }
@@ -1869,8 +1880,9 @@ class AgentController extends Controller
         return [
             'agentsTransformes'      => $transformes,
             'totalAgents'            => $agents->count(),
-            'agentsActifs'           => $agents->where('statut', 'actif')->count(),
-            'agentsInactifs'         => $agents->where('statut', '!=', 'actif')->count(),
+            'agentsActifs'           => $agents->filter(fn ($a) => self::estActif($a))->count(),
+            'agentsInactifs'         => $agents->reject(fn ($a) => self::estActif($a))->count(),
+            'repartitionStatuts'     => $agents->countBy(fn ($a) => self::libelleStatut($a))->sortDesc(),
             'directions'             => $directions,
             'departements'           => $departements,
             'services'               => $services,
@@ -1887,12 +1899,36 @@ class AgentController extends Controller
         ];
     }
 
+    /** Statut « actif », quelle que soit la casse saisie (actif, Actif, ACTIF). */
+    public static function estActif($agent): bool
+    {
+        return strtolower(trim((string) $agent->statut)) === 'actif';
+    }
+
+    /** CDI, CDD… en majuscules ; les autres types avec une majuscule initiale. */
+    public static function libelleTypeContrat(?string $type): string
+    {
+        $type = trim(str_replace('_', ' ', (string) $type));
+
+        return in_array(strtoupper($type), ['CDI', 'CDD', 'CTT'], true)
+            ? strtoupper($type)
+            : \Illuminate\Support\Str::ucfirst(mb_strtolower($type));
+    }
+
+    /** Libellé du statut pour l'affichage (« Non renseigné » si vide). */
+    public static function libelleStatut($agent): string
+    {
+        $statut = trim((string) $agent->statut);
+
+        return $statut === '' ? 'Non renseigné' : \Illuminate\Support\Str::ucfirst(mb_strtolower($statut));
+    }
+
     // public function listeAgents()
     // {
     //     $mesAGENTS = $this->queryAgents()
     //         // ->whereNotIn('statut', ['inactif', 'Inactif', 'sorti', 'Sorti'])
     //         ->orderBy('nom')->orderBy('prenom')
-    //         ->get();                    // ✅ Tous les agents
+    //         ->get();                    // Tous les agents
 
     //     // $donnees = $this->preparerDonneesListe($mesAGENTS);
 
@@ -2122,6 +2158,7 @@ class AgentController extends Controller
 
         # 1. Vérification de l'email dans la table users
 
+        $agentEmail = null;
         $userEmail = User::where('email', $email)->first();
 
         if ($userEmail) {
@@ -2162,6 +2199,7 @@ class AgentController extends Controller
         }
 
 
+
         #3. Aucun doublon trouvé
 
         return $this->storeSAVE($request);
@@ -2176,33 +2214,11 @@ class AgentController extends Controller
         // 1. Validation
         $validated = $this->validerAgentCreation($request);
 
-        // 2. Vérifier si le matricule existe déjà
-        $matriculeExiste = Agent::where('matricule', $validated['matricule'])->exists();
-
-        // dd($matriculeExiste);
-        if ($matriculeExiste) {
-            // return back()
-            //     ->withInput()
-            //     ->withErrors([
-            //         'matricule' => 'Ce matricule est déjà utilisé par un autre agent.'
-            //     ]);
-
-            return view('errors.index', [
-                // 'code' => 422,
-                // 'title' => 'Opération impossible',
-                // 'message' => 'La modification de la carrière de cet agent ne peut pas être effectuée avec les informations fournies.',
-                // 'reference' => 'CARRIERE-' . $agent->id,
-                // 'homeUrl' => route('agents.index'),
-                'code' => 422,
-                'title' => 'Opération impossible',
-                'message' => 'Ce matricule est déjà utilisé par un autre agent.',
-                'reference' => 'CARRIERE-' . $matriculeExiste->id,
-                'homeUrl' => route('nouvel_agent'),
-            ]);
-        }
-
         // 3. Création de l'agent + données associées
-        $agent = DB::transaction(function () use ($validated) {
+        $rattachement = $validated['rattacher_equipe'] ?? false;
+        $equipeRattachee = 0;
+
+        $agent = DB::transaction(function () use ($validated, $rattachement, &$equipeRattachee) {
 
             // Création du compte utilisateur
             $utilisateur = $this->creerCompteUtilisateur($validated);
@@ -2218,17 +2234,34 @@ class AgentController extends Controller
                 'statut'            => 'actif',
             ]);
 
-            // 4. Affectation
+            // 4. Affectation (supérieur conseillé si aucun n'a été choisi)
+            $hierarchie = app(HierarchieService::class);
+            $rang = $validated['rang_hierarchique_id'] ? RangHierarchique::find($validated['rang_hierarchique_id']) : null;
+
+            $superieurId = $validated['superieur_id']
+                ?? $hierarchie->proposerSuperieur($validated['direction_id'], $validated['departement_id'], $rang, $agent->id)['agent']?->id;
+
             AgentAffectation::create([
-                'agent_id'       => $agent->id,
-                'direction_id'   => $validated['direction_id'],
-                'departement_id' => $validated['departement_id'],
-                'service_id'     => $validated['service_id'] ?? null,
-                'poste_id'       => $validated['poste_id'],
-                'superieur_id'   => $validated['superieur_id'] ?? null,
-                'date_debut'     => $validated['date_embauche'],
-                'statut'         => 'actif',
+                'agent_id'             => $agent->id,
+                'direction_id'         => $validated['direction_id'],
+                'departement_id'       => $validated['departement_id'],
+                'service_id'           => $validated['service_id'] ?? null,
+                'poste_id'             => $validated['poste_id'],
+                'rang_hierarchique_id' => $validated['rang_hierarchique_id'],
+                'superieur_id'         => $superieurId,
+                'date_debut'           => $validated['date_embauche'],
+                'statut'               => 'actif',
             ]);
+
+            // Nouveau chef de département / directeur : il devient le supérieur de son équipe
+            if ($rattachement) {
+                $equipeRattachee = $hierarchie->rattacherEquipe(
+                    $agent,
+                    $validated['direction_id'],
+                    $validated['departement_id'],
+                    $rang
+                );
+            }
 
             // 5. Contact professionnel
             AgentContact::create([
@@ -2319,13 +2352,15 @@ class AgentController extends Controller
         ];
 
         // 12. Afficher la page de résumé
+        $message = "L'agent {$agent->prenom} {$agent->nom} a été créé avec succès.";
+        if ($equipeRattachee > 0) {
+            $message .= " {$equipeRattachee} collaborateur(s) lui sont désormais rattachés.";
+        }
+
         return view('pages.admins.resume', [
             'agent' => $agent,
             'roles' => $roles,
-        ])->with(
-            'success',
-            "L'agent {$agent->prenom} {$agent->nom} a été créé avec succès."
-        );
+        ])->with('success', $message);
     }
 
     /**
@@ -2336,7 +2371,7 @@ class AgentController extends Controller
     private function validerAgentCreation(Request $request): array
     {
 
-        return $request->validate([
+        $validated = $request->validate([
             'email'     => ['required', 'email', 'max:150', 'unique:users,email'],
             'matricule' => ['required', 'string', 'max:50', 'unique:agents,matricule'],
             'telephone' => ['required', 'string', 'max:20'],
@@ -2344,19 +2379,84 @@ class AgentController extends Controller
             'prenom'    => ['required', 'string', 'max:100'],
             // 'role' => ['required', 'string', 'in:rh,admin,manager,superviseur,n+1,agent'],
 
-            'direction_id'   => ['required', 'integer', 'exists:directions,id'],
-            'departement_id' => ['required', 'integer', 'exists:departements,id'],
-            'service_id'     => ['nullable', 'integer', 'exists:services,id'],
-            'poste_id'       => ['required', 'integer', 'exists:postes,id'],
-            'superieur_id'   => ['nullable', 'integer', 'exists:agents,id'],
-            'date_embauche'  => ['required', 'date'],
-            // 'rang_hierarchique_id' => ['required', 'integer', 'exists:rangs_hierarchiques,id'],
+            'rang_hierarchique_id' => ['nullable', 'integer', 'exists:rangs_hierarchiques,id'],
+            'direction_id'         => ['nullable', 'integer', 'exists:directions,id'],
+            'departement_id'       => ['nullable', 'integer', 'exists:departements,id'],
+            'service_id'           => ['nullable', 'integer', 'exists:services,id'],
+            'poste_id'             => ['nullable', 'integer', 'exists:postes,id'],
+            'superieur_id'         => ['nullable', 'integer', 'exists:agents,id'],
+            'rattacher_equipe'     => ['nullable', 'boolean'],
+            'date_embauche'        => ['required', 'date'],
 
             'contrat_reference' => ['nullable', 'string', 'max:100'],
             'type_contrat'      => ['required', 'string', 'max:20'],
             'contrat_date_fin'  => ['nullable', 'date', 'after:date_embauche'],
             'salaire_base'      => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        return $this->validerAffectationInitiale($validated);
+    }
+
+    /**
+     * Cohérence de l'affectation : direction ⊃ département ⊃ poste, et champs
+     * exigés selon la fonction (directeur, chef de département…).
+     */
+    private function validerAffectationInitiale(array $v): array
+    {
+        $hierarchie = app(HierarchieService::class);
+        $rang = ! empty($v['rang_hierarchique_id']) ? RangHierarchique::find($v['rang_hierarchique_id']) : null;
+        $type = $hierarchie->type($rang);
+        $erreurs = [];
+
+        foreach (['rang_hierarchique_id', 'direction_id', 'departement_id', 'service_id', 'poste_id', 'superieur_id'] as $champ) {
+            $v[$champ] = ! empty($v[$champ]) ? (int) $v[$champ] : null;
+        }
+
+        $departement = $v['departement_id'] ? Departement::find($v['departement_id']) : null;
+        $poste = $v['poste_id'] ? Poste::with('departement')->find($v['poste_id']) : null;
+
+        // Direction générale : direction fixée d'office
+        if ($type === HierarchieService::TYPE_DIRECTION_GENERALE && ! $v['direction_id']) {
+            $v['direction_id'] = $hierarchie->directionGenerale()?->id;
+        }
+
+        // Direction déduite du département ou du poste si elle manque
+        $v['direction_id'] ??= $departement?->direction_id ? (int) $departement->direction_id : null;
+        $v['direction_id'] ??= $poste?->departement?->direction_id ? (int) $poste->departement->direction_id : null;
+
+        if ($type === HierarchieService::TYPE_DIRECTEUR) {
+            // Un directeur dirige la direction : pas de département
+            $v['departement_id'] = null;
+            if (! $v['direction_id']) {
+                $erreurs['direction_id'] = 'Choisissez la direction que ce directeur va diriger.';
+            }
+        }
+
+        if ($type === HierarchieService::TYPE_CHEF_DEPARTEMENT && ! $v['departement_id']) {
+            $erreurs['departement_id'] = 'Choisissez le département que ce chef va diriger.';
+        }
+
+        if ($departement && $v['direction_id'] && (int) $departement->direction_id !== $v['direction_id']) {
+            $erreurs['departement_id'] = "Ce département n'appartient pas à la direction choisie.";
+        }
+
+        if ($poste && $poste->departement_id) {
+            if ($v['departement_id'] && (int) $poste->departement_id !== $v['departement_id']) {
+                $erreurs['poste_id'] = "Ce poste n'appartient pas au département choisi.";
+            } elseif (! $v['departement_id'] && $v['direction_id'] && (int) $poste->departement?->direction_id !== $v['direction_id']) {
+                $erreurs['poste_id'] = "Ce poste n'appartient pas à la direction choisie.";
+            }
+        }
+
+        if (! empty($v['rattacher_equipe']) && ! in_array($rang?->code, ['CHEF_DEPARTEMENT', 'DIRECTEUR'], true)) {
+            $v['rattacher_equipe'] = false;
+        }
+
+        if ($erreurs) {
+            throw \Illuminate\Validation\ValidationException::withMessages($erreurs);
+        }
+
+        return $v;
     }
 
     /**
@@ -2523,58 +2623,55 @@ class AgentController extends Controller
         ]);
     }
 
+    /**
+     * Attribue un rôle applicatif à l'agent (remplace ses rôles actuels).
+     */
     public function habiliter(Request $request, Agent $agent)
     {
-
         $validated = $request->validate([
             'role' => ['required', 'string', Rule::in(array_keys($this->rolesDisponibles()))],
         ]);
 
-        // Adaptez selon votre structure : relation user, colonne role sur agent, etc.
-        // $agent->user()->update(['role' => $validated['role']]);
+        abort_unless($agent->user, 422, "Cet agent n'a pas encore de compte utilisateur.");
+
+        $role = \Spatie\Permission\Models\Role::findOrCreate($validated['role'], 'web');
+        $agent->user->syncRoles([$role]);
 
         return redirect()
             ->route('admins.agents.show', $agent->id)
             ->with('success', "Le rôle « {$this->rolesDisponibles()[$validated['role']]} » a été attribué à {$agent->prenom} {$agent->nom}.");
     }
 
+    /**
+     * Ajoute un rôle à un agent sans retirer ses autres rôles.
+     */
     public function donne_role(Request $request)
     {
-        // $validated = $request->validate([
-        //     'agent_id' => ['required', 'integer', 'exists:agents,id'],
-        //     'role'     => ['required', 'string', Rule::in(array_keys($this->rolesDisponibles()))],
-        // ]);
+        $validated = $request->validate([
+            'agent_id' => ['required', 'integer', 'exists:agents,id'],
+            'role'     => ['required', 'string', Rule::in(array_keys($this->rolesDisponibles()))],
+        ]);
 
-        $validated = $request->all();
-        // dd($validated);
         $agent = Agent::with('user')->findOrFail($validated['agent_id']);
 
         if (! $agent->user) {
-            //return back()->with('error', "Aucun utilisateur associé à cet agent.");
-            dd("erreure");
+            return back()->with('error', "Aucun compte utilisateur n'est associé à cet agent.");
         }
 
-        $user = $agent->user;
+        $agent->user->assignRole(\Spatie\Permission\Models\Role::findOrCreate($validated['role'], 'web'));
 
-        // Option A — ajouter le rôle (sans toucher aux autres)
-        $user->assignRole($validated['role']);
-
-        // Option B — remplacer tous les rôles par celui-ci
-        // $user->syncRoles([$validated['role']]);
-
-        dd("Rôle '{$validated['role']}' attribué à {$agent->nom} {$agent->prenom}.");
-        return back()->with('success', "Rôle '{$validated['role']}' attribué à {$agent->nom} {$agent->prenom}.");
+        return back()->with('success', "Rôle « {$this->rolesDisponibles()[$validated['role']]} » attribué à {$agent->prenom} {$agent->nom}.");
     }
 
     private function rolesDisponibles(): array
     {
         return [
-            'agent'   => '👤 Agent (Par défaut)',
-            'n+1'     => '👔 Responsable (N+1)',
-            'manager' => '🏛️ Directeur',
-            'rh'      => '💼 Gestionnaire RH',
-            'admin'   => '⚙️ Administrateur Système',
-            'conformite'   => '⚙️ Administrateur conformite',
+            'agent'      => 'Agent (par défaut)',
+            'n1'         => 'Responsable (N+1)',
+            'manager'    => 'Directeur',
+            'rh'         => 'Gestionnaire RH',
+            'admin'      => 'Administrateur système',
+            'conformite' => 'Responsable conformité',
         ];
     }
 

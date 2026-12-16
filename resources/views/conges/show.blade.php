@@ -23,10 +23,9 @@
             border-radius: var(--rh-radius);
             padding: 1.6rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                        linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
         .ci-hero h1 { color: #fff; font-size: 1.25rem; font-weight: 700; margin: 0 0 .35rem; }
         .ci-hero p  { margin: 0; color: rgba(255, 255, 255, .82); font-size: .85rem; }
@@ -37,7 +36,7 @@
             box-shadow: 0 1px 3px rgba(15, 23, 42, .04); margin-bottom: 1.25rem;
         }
         .ci-card-header {
-            background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+            background: #f8fafc;
             border-bottom: 1px solid var(--rh-border);
             padding: .95rem 1.35rem;
         }
@@ -111,7 +110,7 @@
             font-size: .85rem; text-decoration: none;
             display: inline-flex; align-items: center; gap: .35rem;
         }
-        .ci-btn-primary:hover { background: var(--rh-primary-dark); color: #fff; transform: translateY(-1px); }
+        .ci-btn-primary:hover { background: var(--rh-primary-dark); color: #fff;}
 
         .ci-btn-gold {
             background: var(--rh-gold); color: var(--rh-primary);
@@ -121,7 +120,7 @@
             font-size: .85rem; text-decoration: none;
             display: inline-flex; align-items: center; gap: .35rem;
         }
-        .ci-btn-gold:hover { background: var(--rh-gold-hover); color: var(--rh-primary); transform: translateY(-1px); }
+        .ci-btn-gold:hover { background: var(--rh-gold-hover); color: var(--rh-primary);}
 
         .ci-btn-danger {
             background: var(--rh-danger); color: #fff;
@@ -131,7 +130,7 @@
             font-size: .85rem; text-decoration: none;
             display: inline-flex; align-items: center; gap: .35rem;
         }
-        .ci-btn-danger:hover { background: #b02a37; color: #fff; transform: translateY(-1px); }
+        .ci-btn-danger:hover { background: #b02a37; color: #fff;}
 
         .ci-btn-outline {
             background: #fff; color: var(--rh-muted);
@@ -426,6 +425,8 @@
                         </div>
                     </div>
                 </div>
+
+                @include('conges.partials._fiche_pdf')
 
                 {{-- ACTIONS --}}
                 <div class="ci-card">

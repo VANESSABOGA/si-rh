@@ -19,7 +19,7 @@
         .card-yako {
             border-radius: var(--yako-radius);
             border: 1px solid rgba(3, 63, 31, 0.08);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .btn-yako-primary {
@@ -36,7 +36,6 @@
         .btn-yako-primary:focus {
             background-color: var(--yako-green-dark);
             color: #ffffff;
-            transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(3, 63, 31, 0.2);
         }
 
@@ -183,7 +182,7 @@
 
                     {{-- En-tête --}}
                     <div class="mb-5 text-center text-md-start border-bottom pb-4">
-                        <h2 class="fw-bold text-yako-green mb-2">Bienvenue, {{ $agent->prenom }} 👋</h2>
+                        <h2 class="fw-bold text-yako-green mb-2">Bienvenue, {{ $agent->prenom }}</h2>
                         <p class="text-muted mb-0">
                             Avant d'accéder à votre espace, merci de compléter et vérifier vos informations personnelles.
                             Ces données sont nécessaires au suivi de votre dossier RH et en cas d'urgence.

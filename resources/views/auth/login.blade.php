@@ -15,7 +15,7 @@
     <style>
         body {
             min-height: 100vh;
-            background: linear-gradient(135deg, #ffffff 0%, #e8f5ee 45%, #033f1f 100%);
+            background: #ffffff;
             font-family: 'Segoe UI', sans-serif;
         }
 
@@ -35,14 +35,14 @@
             background: #fff;
             border-radius: 35px;
             overflow: hidden;
-            box-shadow: 0 25px 70px rgba(0, 0, 0, .25);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         /* LEFT */
         .left-side {
             flex: 1;
             background:
-                linear-gradient(rgba(3, 63, 31, .75), rgba(3, 63, 31, .90)),
+                linear-gradient(rgba(3, 63, 31, .75), rgba(3, 63, 31, .75)),
                 url('{{ asset('assets/images/images-2.jpg') }}');
             background-size: cover;
             background-position: center;
@@ -80,7 +80,7 @@
 
         .right-side {
             padding: 60px;
-            /* 🔥 réduit (avant 80px) */
+            /* réduit (avant 80px) */
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -88,12 +88,12 @@
 
         .title-login {
             font-size: 32px;
-            /* 🔥 réduit (plus équilibré écran large) */
+            /* réduit (plus équilibré écran large) */
         }
 
         .input-custom {
             height: 50px;
-            /* 🔥 réduit (plus moderne) */
+            /* réduit (plus moderne) */
             border-radius: 12px;
         }
 
@@ -151,7 +151,6 @@
 
         .btn-yako:hover {
             background: #0b7a42;
-            transform: translateY(-3px);
         }
 
         .footer-login {
@@ -194,7 +193,7 @@
                 <div>
                     <img src="{{ asset('assets/images/logo.png') }}" alt="YAKO AFRICA">
 
-                    <h1>Bienvenue 👋</h1>
+                    <h1>Bienvenue</h1>
 
                     <h3>Espace RH YAKO AFRICA</h3>
 
@@ -264,7 +263,8 @@
                     </div>
 
                     <!-- OPTIONS -->
-                    <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 mb-4">
+                    <div
+                        class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 mb-4">
 
                         {{-- <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="remember" id="remember">
@@ -282,6 +282,9 @@
                         {{-- <a href="{{ route('register.create') }}" class="text-success small">
                             Nouvel agent ? Créer un compte
                         </a> --}}
+                        <a href="{{ route('register') }}" class="text-success small">
+                            Nouvel agent ? Créer un compte
+                        </a>
 
                     </div>
 

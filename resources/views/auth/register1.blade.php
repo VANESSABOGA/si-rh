@@ -23,9 +23,9 @@
             width: 56px; height: 56px; margin: 0 auto .75rem;
             display: flex; align-items: center; justify-content: center;
             border-radius: 14px;
-            background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             color: var(--rh-gold);
-            box-shadow: 0 8px 18px rgba(3, 63, 31, .25);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             border-bottom: 3px solid var(--rh-gold);
         }
         .rh-reg-badge svg { width: 28px; height: 28px; }
@@ -84,7 +84,7 @@
         }
         .rh-reg-btn:hover, .rh-reg-btn:focus-visible {
             background: var(--rh-gold-hover); border-color: var(--rh-gold-hover);
-            transform: translateY(-1px); box-shadow: 0 6px 14px rgba(249, 178, 51, .35); outline: none;
+box-shadow: 0 1px 3px rgba(16, 24, 40, .08); outline: none;
         }
         .rh-reg-btn svg { width: 18px; height: 18px; }
 

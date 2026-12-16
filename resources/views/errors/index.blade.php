@@ -32,7 +32,7 @@
             border-radius: 20px;
             padding: 50px 40px;
             text-align: center;
-            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             border: 1px solid rgba(3, 63, 31, 0.08);
         }
 
@@ -116,7 +116,7 @@
         .btn-yako-primary:hover {
             background: var(--yako-green-dark);
             color: #fff;
-            transform: translateY(-1px);
+
         }
 
         .btn-yako-secondary {
@@ -252,7 +252,7 @@
             background: #012411;
             color: #fff;
 
-            transform: translateY(-1px);
+
         }
     </style>
 

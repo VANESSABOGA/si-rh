@@ -34,6 +34,19 @@ return [
         'limite_cloche' => (int) env('SIRH_NOTIFICATIONS_CLOCHE', 8),
     ],
 
+    /*
+    | Notifications push (navigateur). Clés générées par : php artisan sirh:webpush-cles
+    | Le site doit être servi en HTTPS (ou sur localhost) pour que les navigateurs les acceptent.
+    */
+    'webpush' => [
+        'actif'       => (bool) env('SIRH_WEBPUSH', true),
+        'public_key'  => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject'     => env('VAPID_SUBJECT', 'mailto:' . env('MAIL_FROM_ADDRESS', 'rh@yakoafricassur.com')),
+        // Durée de conservation par le service push si l'appareil est hors ligne (secondes).
+        'ttl'         => (int) env('SIRH_WEBPUSH_TTL', 86400),
+    ],
+
     'emails' => [
         // Boîtes génériques (séparées par des virgules dans le .env).
         'rh'          => $liste(env('SIRH_EMAILS_RH', '')),
@@ -44,7 +57,7 @@ return [
         'bienvenue_cc'  => $liste(env('SIRH_EMAILS_BIENVENUE_CC', '')),
         'bienvenue_bcc' => $liste(env('SIRH_EMAILS_BIENVENUE_BCC', '')),
 
-        // ⚠️ DEV / RECETTE UNIQUEMENT : si renseigné, TOUS les emails sont redirigés
+        // DEV / RECETTE UNIQUEMENT : si renseigné, TOUS les emails sont redirigés
         // vers cette adresse (remplace les adresses de test codées en dur).
         // Ignoré automatiquement en production.
         'rediriger_vers' => env('MAIL_REDIRECT_TO'),

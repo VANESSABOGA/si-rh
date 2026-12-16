@@ -25,10 +25,9 @@
             border-radius: var(--rh-radius);
             padding: 1.75rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .28) 0, transparent 38%),
-                        linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             margin-bottom: 1.5rem;
             display: flex;
             justify-content: space-between;
@@ -86,7 +85,7 @@
             align-items: center;
             gap: .75rem;
             padding: .75rem 1.15rem;
-            background: linear-gradient(90deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-radius: 12px 12px 0 0;
             color: #fff;
             border-bottom: 3px solid var(--rh-gold);
@@ -98,7 +97,7 @@
             position: absolute;
             right: -40px; top: -40px;
             width: 140px; height: 140px;
-            background: radial-gradient(circle, rgba(249, 178, 51, .25) 0, transparent 70%);
+            background: transparent;
             pointer-events: none;
         }
 
@@ -159,8 +158,7 @@
             transition: transform .25s ease;
         }
         .cf-doc:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(15, 23, 42, .1);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             border-color: rgba(3, 63, 31, .2);
         }
         .cf-doc:hover::before { transform: scaleY(1); }
@@ -246,7 +244,7 @@
         }
     </style>
 
-    <div class="container-fluid py-4 cf-page">
+    <div class="container-fluid py-4 ">
 
         {{-- BREADCRUMB --}}
         <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">

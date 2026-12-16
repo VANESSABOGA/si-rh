@@ -32,14 +32,13 @@
             border: 1px solid var(--rh-border);
             border-radius: var(--rh-radius);
             overflow: hidden;
-            box-shadow: 0 20px 50px rgba(15, 23, 42, .1);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         /* Bannière verte */
         .cc-banner {
             height: 130px;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .3) 0, transparent 38%),
-                        linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             position: relative;
             display: flex;
             align-items: center;
@@ -51,8 +50,7 @@
             position: absolute;
             inset: 0;
             background-image:
-                radial-gradient(circle at 20% 30%, rgba(255,255,255,.08) 1.5px, transparent 1.5px),
-                radial-gradient(circle at 70% 60%, rgba(255,255,255,.08) 1.5px, transparent 1.5px);
+                none;
             background-size: 60px 60px;
         }
 
@@ -66,7 +64,7 @@
             align-items: center;
             justify-content: center;
             font-size: 3rem;
-            box-shadow: 0 12px 32px rgba(249, 178, 51, .4);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             border: 5px solid #fff;
             position: relative;
             z-index: 2;
@@ -150,7 +148,7 @@
 
         /* Message de réconfort */
         .cc-message {
-            background: linear-gradient(135deg, var(--rh-gold-light) 0%, #fff 100%);
+            background: var(--rh-gold-light);
             border-left: 4px solid var(--rh-gold);
             border-radius: 12px;
             padding: 1.25rem 1.5rem;
@@ -200,8 +198,7 @@
         .cc-btn-primary:hover {
             background: var(--rh-primary-dark);
             color: #fff;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 18px rgba(3, 63, 31, .25);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .cc-btn-outline {
@@ -283,7 +280,7 @@
 
                 {{-- TITRE --}}
                 <h1 class="cc-title">
-                    Désolé {{ $agentPrenom ?? 'cher(e) agent(e)' }} 🙏
+                    Désolé {{ $agentPrenom ?? 'cher(e) agent(e)' }}
                 </h1>
 
                 <p class="cc-subtitle">

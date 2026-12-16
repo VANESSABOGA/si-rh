@@ -13,7 +13,7 @@ class ModuleController extends Controller
     public function index()
     {
         return view('pages.parametrages.modules', [
-            'modules' => Modules::orderBy('libelle')->get(),
+            'modules' => Module::orderBy('libelle')->get(),
         ]);
     }
 

@@ -29,10 +29,9 @@
             border-radius: var(--rh-radius);
             padding: 1.75rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .ci-hero h1 {
@@ -59,7 +58,7 @@
         }
 
         .ci-card-header {
-            background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+            background: #f8fafc;
             border-bottom: 1px solid var(--rh-border);
             padding: .95rem 1.35rem;
         }
@@ -164,7 +163,7 @@
 
         /* HONNEUR */
         .ci-honneur {
-            background: linear-gradient(135deg, var(--rh-primary-light) 0%, #fff 100%);
+            background: var(--rh-primary-light);
             border-left: 4px solid var(--rh-primary);
             border-radius: 12px;
             padding: 1.15rem 1.35rem;
@@ -195,7 +194,6 @@
         .ci-btn-success:hover {
             background: #146c43;
             color: #fff;
-            transform: translateY(-1px);
         }
 
         .ci-btn-danger {
@@ -211,7 +209,6 @@
         .ci-btn-danger:hover {
             background: #b02a37;
             color: #fff;
-            transform: translateY(-1px);
         }
 
         .ci-btn-outline {
@@ -246,7 +243,6 @@
         .ci-btn-gold:hover {
             background: var(--rh-gold-hover);
             color: var(--rh-primary);
-            transform: translateY(-1px);
         }
 
         .ci-btn-primary {
@@ -264,7 +260,6 @@
         .ci-btn-primary:hover {
             background: var(--rh-primary-dark);
             color: #fff;
-            transform: translateY(-1px);
         }
 
         /* TIMELINE */
@@ -401,7 +396,7 @@
             'AUTRE' => 'Autre',
         ];
 
-        // ⚠️ Sécurisation : le conflit peut être null (Q1 = NON)
+        // Sécurisation : le conflit peut être null (Q1 = NON)
         $conflit = $declaration->conflit;
 
         $natures = [];
@@ -417,10 +412,10 @@
         $isDen = $reftype === 'DEN';
         $isAuto = !$isDen;
 
-        // ⚠️ Peut-on traiter la déclaration ? (toutes les déclarations non traitées)
+        // Peut-on traiter la déclaration ? (toutes les déclarations non traitées)
         $peutTraiter = in_array($declaration->statut, ['SOUMISE', 'MODIFIEE']);
 
-        // ⚠️ Y a-t-il des données de conflit à afficher ?
+        // Y a-t-il des données de conflit à afficher ?
         $hasConflitData = $isOui && $conflit !== null;
     @endphp
 
@@ -875,10 +870,10 @@
 
                 {{-- ============================================================
                  ACTIONS ADMIN — VALIDER / REJETER
-                 ⚠️ Affichées pour TOUTES les déclarations traitables,
+                 Affichées pour TOUTES les déclarations traitables,
                     qu'elles soient AUTO, DEN, Q1=OUI ou Q1=NON
             ============================================================ --}}
-                {{-- ✅ APRÈS — uniquement pour les dénonciations --}}
+                {{-- APRÈS — uniquement pour les dénonciations --}}
                 @if ($peutTraiter && $isDen)
                     <div class="ci-card ci-no-print">
                         <div class="ci-card-header">

@@ -15,7 +15,7 @@
 
                     {{-- HEADER --}}
                     <tr>
-                        <td style="background: linear-gradient(135deg, #033f1f 0%, #046d38 100%); padding: 24px; text-align: center;">
+                        <td style="background: #033f1f; padding: 24px; text-align: center;">
                             <h1 style="color: #fff; margin: 0; font-size: 20px; font-weight: 700;">
                                 {{ $headerTitle ?? 'YAKO AFRICA ASSURANCES VIE' }}
                             </h1>

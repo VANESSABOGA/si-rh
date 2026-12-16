@@ -12,14 +12,14 @@
         }
 
         .page-content {
-            background: linear-gradient(180deg, var(--yako-green-light) 0%, #ffffff 320px);
+            background: var(--yako-green-light);
             min-height: 100vh;
         }
 
         .card-yako {
             border-radius: var(--yako-radius);
             border: 1px solid rgba(3, 63, 31, 0.06);
-            box-shadow: 0 20px 50px -12px rgba(3, 63, 31, 0.12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .btn-yako-primary {
@@ -36,8 +36,7 @@
         .btn-yako-primary:focus {
             background-color: var(--yako-green-dark);
             color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(3, 63, 31, 0.25);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .btn-yako-primary:disabled {

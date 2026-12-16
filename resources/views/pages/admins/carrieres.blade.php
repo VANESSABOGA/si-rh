@@ -124,7 +124,7 @@
 
         /* ---------- HEADER PROFIL ---------- */
         .career-header {
-            background: linear-gradient(135deg, var(--yako-green) 0%, var(--yako-green-dark) 100%);
+            background: var(--yako-green);
             border-radius: var(--yako-radius);
             padding: 28px;
             color: white;
@@ -139,7 +139,7 @@
             width: 250px;
             height: 250px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(249, 178, 51, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+            background: transparent;
             right: -60px;
             top: -60px;
             pointer-events: none;
@@ -159,7 +159,6 @@
             height: 84px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(8px);
             border: 3px solid var(--yako-gold);
             color: white;
             font-size: 26px;
@@ -230,7 +229,6 @@
             border-radius: 9999px;
             font-size: 12px;
             font-weight: 700;
-            backdrop-filter: blur(4px);
         }
 
         .status-active {
@@ -314,7 +312,6 @@
 
         .career-option:hover {
             border-color: var(--yako-gold);
-            transform: translateY(-2px);
             box-shadow: var(--yako-shadow);
         }
 
@@ -358,7 +355,7 @@
 
         /* ---------- CHANGE PREVIEW ---------- */
         .change-preview {
-            background: linear-gradient(135deg, #f8faf9 0%, #fffbf0 100%);
+            background: #f8faf9;
             border: 1px dashed rgba(3, 63, 31, 0.2);
             border-radius: var(--yako-radius-sm);
             padding: 20px;
@@ -406,8 +403,7 @@
         .rh-btn-gold:hover {
             background: var(--yako-gold-dark);
             color: white;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(249, 178, 51, 0.35);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .rh-btn-outline {
@@ -649,6 +645,24 @@
                 </a>
             </div>
         </div>
+
+        {{-- ========== MESSAGES ========== --}}
+        @if (session('error'))
+            <div class="alert alert-danger d-flex align-items-start gap-2 mb-4" role="alert">
+                <i class="bx bx-error-circle fs-5"></i>
+                <div>{{ session('error') }}</div>
+            </div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger mb-4" role="alert">
+                <div class="fw-semibold mb-1"><i class="bx bx-error-circle me-1"></i> L'évolution n'a pas été enregistrée :</div>
+                <ul class="mb-0 ps-3">
+                    @foreach ($errors->all() as $erreur)
+                        <li>{{ $erreur }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         {{-- ========== SÉLECTION AGENT ========== --}}
         <div class="agent-selection-card">
@@ -1056,15 +1070,15 @@
 
                                         {{-- ---------- DÉPARTEMENT ---------- --}}
                                         <div class="col-md-6 career-field-group" data-group="departement">
-                                            <label for="departement_id" class="form-label">Département <span
-                                                    class="required">*</span></label>
+                                            <label for="departement_id" class="form-label">Département</label>
                                             <select name="departement_id" id="departement_id" class="form-select"
-                                                disabled>
+                                                data-required="false" disabled>
                                                 <option value="">-- Sélectionner d'abord la direction --</option>
                                             </select>
                                             <div id="departementPrefilled" class="prefilled-info">
                                                 <i class="bx bx-check-circle me-1"></i> Département actuel de l'agent
                                             </div>
+                                            <div class="form-text">Laisser vide pour un poste rattaché directement à la direction (directeur…).</div>
                                         </div>
 
                                         <input type="hidden" name="service_id" id="service_id">
@@ -1081,11 +1095,22 @@
                                             </div>
                                         </div>
 
+                                        {{-- ---------- CATÉGORIE HIÉRARCHIQUE ---------- --}}
+                                        <div class="col-md-6 career-field-group" data-group="rang">
+                                            <label for="rang_hierarchique_id" class="form-label">Catégorie hiérarchique</label>
+                                            <select name="rang_hierarchique_id" id="rang_hierarchique_id" class="form-select"
+                                                data-required="false">
+                                                <option value="">-- Inchangée --</option>
+                                                @foreach ($rangs ?? [] as $rang)
+                                                    <option value="{{ $rang->id }}">{{ $rang->libelle }}</option>
+                                                @endforeach
+                                            </select>
+                                            <div class="form-text">Ex. : promotion d'un collaborateur au rang de chef de département.</div>
+                                        </div>
+
                                         {{-- ========== RESPONSABLE HIÉRARCHIQUE (NOUVEAU) ========== --}}
                                         <div class="col-12 career-field-group" data-group="responsable">
-                                            <label class="form-label">
-                                                Responsable hiérarchique <span class="required">*</span>
-                                            </label>
+                                            <label class="form-label">Responsable hiérarchique</label>
 
                                             {{-- Switch TOP --}}
                                             <div id="topSwitch" class="top-switch-card mb-3">
@@ -1099,9 +1124,9 @@
                                                     </p>
                                                 </div>
                                                 <div class="form-check form-switch ms-2">
-                                                    {{-- ✅ Champ caché : envoie 0 quand la case n'est PAS cochée --}}
-                                                    <input type="hidden" name="est_top" value="0">
-                                                    {{-- ✅ Checkbox : envoie 1 quand cochée (écrase le hidden) --}}
+                                                    {{-- Champ caché : envoie 0 quand la case n'est PAS cochée --}}
+                                                    <input type="hidden" name="est_top" value="0" data-required="false">
+                                                    {{-- Checkbox : envoie 1 quand cochée (écrase le hidden) --}}
                                                     <input class="form-check-input" type="checkbox" id="est_top_checkbox"
                                                         name="est_top" value="1">
                                                 </div>
@@ -1123,9 +1148,9 @@
                                                 </div>
                                             </div> --}}
                                             <div id="responsableWrapper">
-                                                {{-- ⚠️ Pas de required en HTML — géré dynamiquement en JS --}}
+                                                {{-- Pas de required en HTML — géré dynamiquement en JS --}}
                                                 <select name="responsable_id" id="responsable_id" class="form-select">
-                                                    <option value="">-- Sélectionner un responsable --</option>
+                                                    <option value="">-- Proposé automatiquement --</option>
                                                     @foreach ($responsables ?? ($agents ?? []) as $resp)
                                                         <option value="{{ $resp->id }}">
                                                             {{ $resp->nom }} {{ $resp->prenom }} -
@@ -1135,6 +1160,10 @@
                                                 </select>
                                                 <div id="responsablePrefilled" class="prefilled-info">
                                                     <i class="bx bx-check-circle me-1"></i> Responsable actuel de l'agent
+                                                </div>
+                                                <div class="form-text">
+                                                    Laisser « Proposé automatiquement » : chef du département, sinon directeur de la direction,
+                                                    sinon Directeur Général.
                                                 </div>
                                             </div>
 
@@ -1190,7 +1219,7 @@
                                         <div class="col-md-4 career-field-group" data-group="formation">
                                             <label for="formation_duree" class="form-label">Durée (heures)</label>
                                             <input type="number" name="formation_duree" id="formation_duree"
-                                                class="form-control" min="0" placeholder="Ex: 40">
+                                                class="form-control" min="0" placeholder="Ex: 40" data-required="false">
                                         </div>
 
                                         <div class="col-md-4 career-field-group" data-group="formation">
@@ -1396,22 +1425,22 @@ document.addEventListener('DOMContentLoaded', function () {
     const responsablePrefilled = document.getElementById('responsablePrefilled');
     const topSwitch           = document.getElementById('topSwitch');
 
-    // ✅ NOUVEAU : référence au checkbox (pas au champ caché)
+    // NOUVEAU : référence au checkbox (pas au champ caché)
     const estTopCheckbox      = document.getElementById('est_top_checkbox');
     const responsableWrapper  = document.getElementById('responsableWrapper');
 
     /* ==================== GROUPES DE CHAMPS PAR TYPE ==================== */
     const fieldGroupsByType = {
-        promotion:               ['poste', 'responsable'],
-        mutation:                ['direction', 'departement', 'poste', 'responsable'],
-        changement_poste:        ['poste', 'responsable'],
+        promotion:               ['direction', 'departement', 'poste', 'rang', 'responsable'],
+        mutation:                ['direction', 'departement', 'poste', 'rang', 'responsable'],
+        changement_poste:        ['direction', 'departement', 'poste', 'rang', 'responsable'],
         changement_role:         ['role'],
         changement_statut:       ['statut'],
-        reorganisation:          ['direction', 'departement', 'poste', 'responsable'],
+        reorganisation:          ['direction', 'departement', 'poste', 'rang', 'responsable'],
         changement_type_contrat: ['contrat'],
         formation:               ['formation'],
         certification:           ['certification'],
-        detachement:             ['detachement', 'responsable'],
+        detachement:             ['detachement'],
     };
 
     const apercuVisibleTypes = ['promotion', 'mutation', 'changement_poste', 'reorganisation'];
@@ -1443,14 +1472,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ==================== RESET DU SWITCH TOP ==================== */
     /**
-     * ✅ Réinitialise TOUJOURS le switch à "décoché" (état par défaut).
+     * Réinitialise TOUJOURS le switch à "décoché" (état par défaut).
      * À appeler avant tout pré-remplissage ou changement d'agent.
      */
     function resetTopSwitch() {
         estTopCheckbox.checked = false;
         topSwitch.classList.remove('active');
         responsableWrapper.style.display = '';
-        responsableSelect.setAttribute('required', 'required');
         // Ne pas vider la valeur ici — laissé au pré-remplissage
     }
 
@@ -1466,7 +1494,6 @@ document.addEventListener('DOMContentLoaded', function () {
             estTopCheckbox.checked = false;
             topSwitch.classList.remove('active');
             responsableWrapper.style.display = '';
-            responsableSelect.setAttribute('required', 'required');
         }
     }
 
@@ -1482,6 +1509,8 @@ document.addEventListener('DOMContentLoaded', function () {
         applyTopState(this.checked);
     });
 
+    let typeARouvrir = @json(old('type_carriere'));
+
     /* ==================== CHANGEMENT D'AGENT ==================== */
     agentSelect.addEventListener('change', function () {
         const agentId = this.value;
@@ -1491,7 +1520,7 @@ document.addEventListener('DOMContentLoaded', function () {
         typeCarriere.value = '';
         careerFormFields.style.display = 'none';
 
-        // ✅ RESET du switch TOP à chaque changement
+        // RESET du switch TOP à chaque changement
         resetTopSwitch();
         responsableSelect.value = '';
         responsableSelect.classList.remove('prefilled');
@@ -1524,6 +1553,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             agentInformation.style.display = 'block';
             noAgentSelected.style.display = 'none';
+
+            // Retour après une erreur d'enregistrement : on rouvre le même type d'évolution
+            if (typeARouvrir) {
+                document.querySelector(`.career-option[data-career="${typeARouvrir}"]`)?.click();
+                typeARouvrir = null;
+            }
         })
         .catch(err => {
             console.error(err);
@@ -1540,20 +1575,20 @@ document.addEventListener('DOMContentLoaded', function () {
         const departementId = affectation.departement_id || '';
         const posteId       = affectation.poste_id       || '';
         const serviceId     = affectation.service_id     || '';
-        const responsableId = affectation.responsable_id || affectation.superviseur_id || '';
+        const responsableId = affectation.responsable_id || '';
 
-        // ✅ Détection robuste de est_top (bool, int, string)
+        // Détection robuste de est_top (bool, int, string)
         const estTop = affectation.est_top === true
                     || affectation.est_top === 1
                     || affectation.est_top === '1';
 
-        // ✅ RESET complet avant application
+        // RESET complet avant application
         resetTopSwitch();
         responsableSelect.value = '';
         responsableSelect.classList.remove('prefilled');
         if (responsablePrefilled) responsablePrefilled.style.display = 'none';
 
-        // ✅ Appliquer l'état réel de l'agent
+        // Appliquer l'état réel de l'agent
         if (estTop) {
             applyTopState(true);
         } else {
@@ -1566,6 +1601,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (serviceSelect) serviceSelect.value = serviceId;
+
+        const rangSelect = document.getElementById('rang_hierarchique_id');
+        if (rangSelect) rangSelect.value = affectation.rang_hierarchique_id ? String(affectation.rang_hierarchique_id) : '';
 
         if (directionId) {
             directionSelect.value = String(directionId);
@@ -1601,7 +1639,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (count === 0) {
             departementSelect.disabled = true;
-            resetSelect(departementSelect, '-- Aucun département disponible --');
+            resetSelect(departementSelect, '-- Aucun département dans cette direction --');
+            chargerPostes('', posteId);
             return;
         }
 
@@ -1613,27 +1652,37 @@ document.addEventListener('DOMContentLoaded', function () {
                 departementSelect.value = String(departementId);
                 departementSelect.classList.add('prefilled');
                 if (departementPrefilled) departementPrefilled.style.display = 'block';
-                chargerPostes(departementId, posteId);
             }
         }
+        chargerPostes(departementSelect.value, posteId);
         mettreAJourApercu();
     }
 
     /* ==================== CHARGEMENT POSTES ==================== */
+    const directionDuDepartement = Object.fromEntries((@json($departements ?? [])).map(d => [String(d.id), String(d.direction_id)]));
+
     function chargerPostes(departementId, posteId = null) {
         posteSelect.innerHTML = '';
+        const directionId = directionSelect.value;
 
-        if (!departementId) {
+        if (!departementId && !directionId) {
             posteSelect.disabled = true;
-            posteSelect.appendChild(new Option("-- Sélectionner d'abord le département --", ''));
+            posteSelect.appendChild(new Option("-- Sélectionner d'abord la direction --", ''));
             return;
         }
 
-        const postesFiltres = postesData.filter(p => String(p.departement_id) === String(departementId));
+        // Département choisi : ses postes. Sinon : tous les postes de la direction
+        // (cas d'un directeur, rattaché à la direction sans département).
+        const postesFiltres = departementId
+            ? postesData.filter(p => String(p.departement_id) === String(departementId))
+            : postesData.filter(p => String(p.direction_id || directionDuDepartement[String(p.departement_id)] || '') === String(directionId));
 
         if (postesFiltres.length === 0) {
             posteSelect.disabled = true;
-            posteSelect.appendChild(new Option('-- Aucun poste disponible --', ''));
+            posteSelect.appendChild(new Option(departementId
+                ? '-- Aucun poste dans ce département --'
+                : '-- Aucun poste dans cette direction --', ''));
+            mettreAJourApercu();
             return;
         }
 
@@ -1664,7 +1713,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         posteSelect.innerHTML = '';
         posteSelect.disabled = true;
-        resetSelect(posteSelect, "-- Sélectionner d'abord le département --");
+        resetSelect(posteSelect, "-- Sélectionner d'abord la direction --");
 
         if (!directionId) {
             departementSelect.disabled = true;
@@ -1711,7 +1760,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // ✅ Réapplique l'état du switch TOP quand le groupe responsable devient actif
+        // Réapplique l'état du switch TOP quand le groupe responsable devient actif
         if (groupesActifs.includes('responsable')) {
             applyTopState(estTopCheckbox.checked);
         }
@@ -1957,18 +2006,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const groupesActifs = fieldGroupsByType[type] || [];
 
         if (groupesActifs.includes('direction') && !directionSelect.value) { event.preventDefault(); alert('Veuillez sélectionner une direction.'); directionSelect.focus(); return; }
-        if (groupesActifs.includes('departement') && !departementSelect.value) { event.preventDefault(); alert('Veuillez sélectionner un département.'); departementSelect.focus(); return; }
         if (groupesActifs.includes('poste') && !posteSelect.value) { event.preventDefault(); alert('Veuillez sélectionner un poste.'); posteSelect.focus(); return; }
         if (groupesActifs.includes('role') && !document.getElementById('role').value) { event.preventDefault(); alert('Veuillez sélectionner une habilitation.'); document.getElementById('role').focus(); return; }
         if (groupesActifs.includes('statut') && !document.getElementById('statut').value) { event.preventDefault(); alert('Veuillez sélectionner un statut.'); document.getElementById('statut').focus(); return; }
 
-        // ✅ Responsable requis SAUF si TOP coché
-        if (groupesActifs.includes('responsable') && !estTopCheckbox.checked && !responsableSelect.value) {
-            event.preventDefault();
-            alert('Veuillez sélectionner un responsable hiérarchique ou cocher "Je suis le top".');
-            responsableSelect.focus();
-            return;
-        }
 
         // Contrat
         if (groupesActifs.includes('contrat')) {
@@ -2001,6 +2042,12 @@ document.addEventListener('DOMContentLoaded', function () {
         button.disabled = true;
         button.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Enregistrement...`;
     });
+
+    /* ==================== RETOUR APRÈS ERREUR ==================== */
+    @if (old('agent_id'))
+        agentSelect.value = @json((string) old('agent_id'));
+        agentSelect.dispatchEvent(new Event('change'));
+    @endif
 
 });
 </script>

@@ -80,7 +80,7 @@
                         <div class="card-body pb-0 d-flex align-items-center gap-3">
                             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                                 style="width:48px; height:48px;
-                                        background: linear-gradient(135deg, #033f1f 0%, #046d38 100%);
+                                        background: #033f1f;
                                         color:#b5e48c; font-weight:800; font-size:1rem;">
                                 {{ $initiales }}
                             </div>
@@ -243,7 +243,7 @@
                                             @endphp
                                             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                                                 style="width:42px; height:42px;
-                                                        background: linear-gradient(135deg, #033f1f 0%, #046d38 100%);
+                                                        background: #033f1f;
                                                         color:#b5e48c; font-weight:700; font-size:.9rem;">
                                                 {{ $userInitiales }}
                                             </div>
@@ -298,7 +298,7 @@
                                         <div class="d-flex gap-3 pb-3 {{ !$loop->last ? 'border-bottom' : '' }}">
                                             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                                                 style="width:40px; height:40px;
-                                                        background: {{ $isMine ? 'linear-gradient(135deg, #F9B233 0%, #e09d20 100%)' : '#f1f5f9' }};
+                                                        background: {{ $isMine ? '#F9B233' : '#f1f5f9' }};
                                                         color: {{ $isMine ? '#033f1f' : '#64748b' }};
                                                         font-weight:700; font-size:.85rem;">
                                                 {{ $cInit }}
@@ -370,7 +370,7 @@
                         <div class="card-body text-center p-4">
                             <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
                                 style="width:70px; height:70px;
-                                        background: linear-gradient(135deg, #033f1f 0%, #046d38 100%);
+                                        background: #033f1f;
                                         color:#b5e48c; font-weight:800; font-size:1.5rem;">
                                 {{ $initiales }}
                             </div>
@@ -436,7 +436,7 @@
                                             @else
                                                 <div class="rounded-3 flex-shrink-0 d-flex align-items-center justify-content-center"
                                                     style="width:60px; height:60px;
-                                                            background: linear-gradient(135deg, #033f1f 0%, #046d38 100%);">
+                                                            background: #033f1f;">
                                                     <i class="bx bx-news" style="color:#b5e48c; font-size:1.5rem;"></i>
                                                 </div>
                                             @endif
@@ -622,7 +622,7 @@
                             div.className = 'd-flex gap-3 pb-3 border-bottom';
                             div.innerHTML = `
                                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                                     style="width:40px; height:40px; background: linear-gradient(135deg, #F9B233 0%, #e09d20 100%); color:#033f1f; font-weight:700; font-size:.85rem;">
+                                     style="width:40px; height:40px; background: #F9B233; color:#033f1f; font-weight:700; font-size:.85rem;">
                                     ${data.commentaire.initiales}
                                 </div>
                                 <div class="flex-grow-1 min-w-0">

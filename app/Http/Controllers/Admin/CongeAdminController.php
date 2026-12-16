@@ -555,7 +555,7 @@ class CongeAdminController extends Controller
             'nbAgents'             => $agentsDesN1->count() + $mesAgentsDirects->count(),
             'nbTotal'              => $tousIds->count(),
             'moi'                  => $agent,
-            'monSuperieur'         => $agent->mon_superieur, // 👈 ton supérieur
+            'monSuperieur'         => $agent->mon_superieur, // ton supérieur
         ]);
         //    return response()->json(
         //         [
@@ -569,7 +569,7 @@ class CongeAdminController extends Controller
         //             'nbAgents'             => $agentsDesN1->count() + $mesAgentsDirects->count(),
         //             'nbTotal'              => $tousIds->count(),
         //             'moi'                  => $agent,
-        //             'monSuperieur'         => $agent->mon_superieur, // 👈 ton supérieur
+        //             'monSuperieur'         => $agent->mon_superieur, // ton supérieur
         //         ]
 
         //     );
@@ -801,7 +801,7 @@ $roleIcon = !empty($subordonnes) ? 'bx-buildings' : 'bx-user';
                 'agent'       => $enfant,
                 'niveau'      => $niveau,
 
-                // ✅ Contexte organisationnel
+                // Contexte organisationnel
                 'role_label'  => $roleLabel,
                 'role_icon'   => $roleIcon,
                 'departement' => $aff?->departement?->libelle,
@@ -973,7 +973,7 @@ $roleIcon = !empty($subordonnes) ? 'bx-buildings' : 'bx-user';
 
     private function determinerRole(Agent $agent): array
     {
-        // ✅ Accès via propriété (?->) — pas de ()
+        // Accès via propriété (?->) — pas de ()
         $poste = strtolower($agent->affectationActuelle?->poste?->libelle ?? '');
 
         // --- 1. Directeur Adjoint (AVANT Directeur) ---

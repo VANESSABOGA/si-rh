@@ -138,6 +138,18 @@ class CongeService
             'solde_apres'    => $demande->solde_apres,
         ]);
 
+        // Fiche PDF + formulaire officiel pré-rempli (consultables par le demandeur, le N+1 et les RH).
+        // Un échec de génération ne doit pas bloquer la validation : le PDF sera
+        // régénéré à la première consultation.
+        try {
+            app(DemandeCongePdfService::class)->genererTout($demande);
+        } catch (\Throwable $e) {
+            Log::error('Génération du PDF de congé impossible', [
+                'demande' => $demande->reference,
+                'erreur'  => $e->getMessage(),
+            ]);
+        }
+
         $this->notifierAgent($demande);
     }
 

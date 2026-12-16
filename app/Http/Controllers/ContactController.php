@@ -24,7 +24,7 @@ class ContactController extends Controller
             'copie'     => 'nullable|boolean',
         ]);
 
-        // 👉 Envoi du mail à la direction RH (adresse configurée dans le .env)
+        // Envoi du mail à la direction RH (adresse configurée dans le .env)
         $destinataires = config('sirh.emails.contact_rh', []);
 
         if (empty($destinataires)) {

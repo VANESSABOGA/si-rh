@@ -311,7 +311,7 @@ class ConflitInteretController extends Controller
         // ============================================================
         $campagneActive = Campagne::active()->latest('date_ouverture')->first();
         // dd($campagneActive);
-        // ⚠️ Optionnel : bloquer si aucune campagne n'est active
+        // Optionnel : bloquer si aucune campagne n'est active
         if (! $campagneActive) {
             return back()
                 ->withInput()
@@ -915,16 +915,18 @@ class ConflitInteretController extends Controller
             return;
         }
 
-        // 3. N+1 du déclarant
-        if ($agent && $this->isN1Of($agent, $declaration)) {
-            return;
+        // 3. Une dénonciation n'est jamais visible par la hiérarchie du déclarant
+        //    (protection du lanceur d'alerte) : propriétaire et conformité uniquement.
+        $estDenonciation = ($declaration->type ?? null) === 'DENONCIATION'
+            || str_starts_with((string) $declaration->reference, 'DEN-');
+
+        if ($estDenonciation) {
+            abort(403, 'Accès non autorisé.');
         }
 
-        // 4. Protection : un agent ne peut pas voir une dénonciation le concernant
-        if (($declaration->type ?? 'AUTO') === 'DENONCIATION') {
-            if ($agent && (int) $declaration->agent_denonce_id === (int) $agent->id) {
-                abort(403, 'Accès non autorisé.');
-            }
+        // 4. N+1 du déclarant (auto-déclarations uniquement)
+        if ($agent && $this->isN1Of($agent, $declaration)) {
+            return;
         }
 
         abort(403, 'Accès non autorisé à cette déclaration.');

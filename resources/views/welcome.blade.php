@@ -22,7 +22,7 @@
         body {
             min-height: 100vh;
             font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #ffffff 0%, #e8f5ee 50%, #033f1f 100%);
+            background: #ffffff;
             padding-top: 76px;
             /* compense la navbar fixe */
         }
@@ -30,7 +30,6 @@
         /* NAVBAR */
         .navbar {
             background: rgba(3, 63, 31, .85);
-            backdrop-filter: blur(12px);
         }
 
         .navbar-brand img {
@@ -49,7 +48,7 @@
             background: #fff;
             border-radius: 35px;
             padding: 60px;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, .15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .badge-yako {
@@ -73,7 +72,7 @@
         /* IMAGE */
         .hero-img {
             border-radius: 35px;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, .3);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             transition: .5s;
             max-width: 100%;
             height: auto;
@@ -96,7 +95,6 @@
         .btn-yako:hover {
             background: #065a30;
             color: #fff;
-            transform: translateY(-3px);
         }
 
         /* CARDS */
@@ -105,12 +103,11 @@
             border-radius: 25px;
             padding: 30px;
             height: 100%;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, .08);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             transition: .3s;
         }
 
         .service-card:hover {
-            transform: translateY(-10px);
         }
 
         .service-card i {
@@ -124,7 +121,7 @@
             border-radius: 20px;
             padding: 20px;
             text-align: center;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, .1);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .stat h3 {

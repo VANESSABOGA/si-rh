@@ -2,7 +2,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
                 <div class="modal-header text-white"
-                    style="background: linear-gradient(135deg, var(--yako-green), var(--yako-green-dark));">
+                    style="background: var(--yako-green);">
                     <h5 class="modal-title fw-bold"><i class="bx bx-edit-alt me-2"></i> Modifier le Poste</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
                         aria-label="Close"></button>

@@ -2,46 +2,7 @@
 
 @section('content')
 
-<style>
-    /* Réutilise les styles de ton organigramme existant */
-    /* ... copie les styles de ton organigramme.blade.php ... */
-
-    /* Ajout : onglets de périmètre */
-    .og-perimetre-tabs {
-        display: flex;
-        gap: .4rem;
-        background: #fff;
-        border: 1px solid var(--rh-border);
-        border-radius: 10px;
-        padding: .4rem;
-        margin-bottom: 1rem;
-        overflow-x: auto;
-    }
-    .og-perimetre-tab {
-        flex: 1;
-        min-width: 140px;
-        text-align: center;
-        padding: .6rem 1rem;
-        border-radius: 8px;
-        text-decoration: none;
-        color: var(--rh-muted);
-        font-size: .82rem;
-        font-weight: 600;
-        transition: all .2s ease;
-        white-space: nowrap;
-    }
-    .og-perimetre-tab:hover {
-        background: var(--rh-primary-light);
-        color: var(--rh-primary);
-    }
-    .og-perimetre-tab.active {
-        background: var(--rh-primary);
-        color: #fff;
-    }
-    .og-perimetre-tab i {
-        margin-right: .35rem;
-    }
-</style>
+@include('organigramme.partials.styles')
 
 <div class="page-content">
 
@@ -62,21 +23,7 @@
         </div>
     </div>
 
-    {{-- ONGLETS DE PÉRIMÈTRE --}}
-    <div class="og-perimetre-tabs">
-        <a href="{{ route('organigramme.moi') }}"
-           class="og-perimetre-tab {{ request()->routeIs('organigramme.moi') ? 'active' : '' }}">
-            <i class="bx bx-user-circle"></i> Mon équipe
-        </a>
-        <a href="{{ route('organigramme.service') }}"
-           class="og-perimetre-tab {{ request()->routeIs('organigramme.service') ? 'active' : '' }}">
-            <i class="bx bx-sitemap"></i> Mon service
-        </a>
-        <a href="{{ route('organigramme.direction') }}"
-           class="og-perimetre-tab {{ request()->routeIs('organigramme.direction') ? 'active' : '' }}">
-            <i class="bx bx-buildings"></i> Ma direction
-        </a>
-    </div>
+    @include('organigramme.partials.tabs')
 
     {{-- HERO --}}
     <div class="og-hero mb-4">

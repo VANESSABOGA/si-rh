@@ -517,7 +517,7 @@
     ============================================================ --}}
     <div class="status-line">
         @if ($declaration->reponse_q1 === 'OUI')
-            <span class="badge badge-ko">⚠ Conflit d'intérêts déclaré</span>
+            <span class="badge badge-ko">Conflit d'intérêts déclaré</span>
         @else
             <span class="badge badge-ok">✓ Aucun conflit d'intérêts déclaré</span>
         @endif

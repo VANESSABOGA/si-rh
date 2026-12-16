@@ -26,10 +26,9 @@
         border-radius: var(--rh-radius);
         padding: 1.5rem 2rem;
         color: #fff;
-        background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                    linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+        background: var(--rh-primary);
         border-bottom: 4px solid var(--rh-gold);
-        box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
     .ci-hero h1 { color: #fff; font-size: 1.25rem; font-weight: 700; margin: 0 0 .35rem; }
     .ci-hero p { margin: 0; color: rgba(255,255,255,.82); font-size: .85rem; }
@@ -54,7 +53,7 @@
         overflow: hidden;
         transition: all .2s ease;
     }
-    .ci-kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15,23,42,.08); }
+    .ci-kpi:hover {box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
     .ci-kpi::before {
         content: ''; position: absolute; left: 0; top: 0; bottom: 0;
         width: 4px; background: var(--rh-muted);
@@ -135,7 +134,7 @@
         transition: all .2s ease; font-size: .85rem;
         text-decoration: none; display: inline-flex; align-items: center; gap: .35rem;
     }
-    .ci-btn-gold:hover { background: var(--rh-gold-hover); color: var(--rh-primary); transform: translateY(-1px); }
+    .ci-btn-gold:hover { background: var(--rh-gold-hover); color: var(--rh-primary);}
 
     /* CARTE MEMBRE */
     .ci-member-card {
@@ -148,18 +147,17 @@
         display: flex; flex-direction: column; gap: .75rem;
     }
     .ci-member-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 22px rgba(15,23,42,.1);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         border-color: rgba(3,63,31,.2);
     }
     .ci-member-card.is-absent  { border-left: 4px solid var(--rh-info); }
     .ci-member-card.is-anniv   {
         border-left: 4px solid var(--rh-danger);
-        background: linear-gradient(180deg, rgba(220,53,69,.03) 0%, #fff 40%);
+        background: #fff;
     }
     .ci-member-card.is-n1 {
         border-left: 4px solid var(--rh-gold);
-        background: linear-gradient(180deg, rgba(249,178,51,.04) 0%, #fff 40%);
+        background: #fff;
     }
 
     /* AVATAR */
@@ -177,7 +175,7 @@
     }
     .ci-avatar-initials {
         display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+        background: var(--rh-primary);
         color: var(--rh-gold);
         font-weight: 800;
         font-size: 1.15rem;
@@ -533,7 +531,7 @@
                                   title="{{ $enCongeActuel ? 'En congé' : 'Présent' }}"></span>
 
                             @if ($annivAujourdhui)
-                                <span class="ci-badge-cake" title="Anniversaire aujourd'hui !">🎂</span>
+                                <span class="ci-badge-cake" title="Anniversaire aujourd'hui !"></span>
                             @endif
                         </div>
 

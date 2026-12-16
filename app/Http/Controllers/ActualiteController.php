@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Actualites;
+use App\Notifications\ActualitePubliee;
+use App\Services\NotificationService;
 use App\Models\Commentaires;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -107,9 +109,32 @@ class ActualiteController extends Controller
             'slug' => $slug,
         ]);
 
+        // Cloche + notification push aux personnes concernées, envoyées après
+        // l'affichage de la page pour ne pas ralentir la publication.
+        $this->notifierPublication($actualite, (int) Auth::id());
+
         return redirect()
             ->route('actualites.show', $actualite->id)
             ->with('success', 'L\'actualité a été publiée.');
+    }
+
+    /**
+     * Destinataires selon la visibilité : tout le personnel, la direction ou l'équipe RH.
+     * L'auteur n'est pas notifié de sa propre publication.
+     */
+    private function notifierPublication(Actualites $actualite, int $auteurId): void
+    {
+        dispatch(function () use ($actualite, $auteurId) {
+            $service = app(NotificationService::class);
+
+            $destinataires = match ($actualite->visibilite) {
+                'rh'        => $service->equipeRh(),
+                'direction' => $service->utilisateursDesRoles(['direction', 'admin']),
+                default     => $service->utilisateursActifs(),
+            };
+
+            $service->envoyer($destinataires, new ActualitePubliee($actualite), [$auteurId]);
+        })->afterResponse();
     }
 
     public function store22(Request $request): RedirectResponse

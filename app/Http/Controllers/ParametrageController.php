@@ -13,6 +13,8 @@ use App\Models\Departement;
 use App\Models\Direction;
 use App\Models\Formation;
 use App\Models\Poste;
+use App\Models\RangHierarchique;
+use App\Services\HierarchieService;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\View\View;
@@ -120,27 +122,27 @@ class ParametrageController extends Controller
         [
             'id' => '1',
             'role' => 'agent',
-            'libelle' => '👤 Agent (Par défaut)',
+            'libelle' => 'Agent (par défaut)',
         ],
         [
             'id' => '2',
-            'role' => 'n+1',
-            'libelle' => '👔 Responsable (N+1)',
+            'role' => 'n1',
+            'libelle' => 'Responsable (N+1)',
         ],
         [
             'id' => '3',
             'role' => 'manager',
-            'libelle' => '🏛️ Directeur',
+            'libelle' => 'Directeur',
         ],
         [
             'id' => '4',
             'role' => 'rh',
-            'libelle' => '💼 Gestionnaire RH',
+            'libelle' => 'Gestionnaire RH',
         ],
         [
             'id' => '5',
             'role' => 'admin',
-            'libelle' => '⚙️ Administrateur Système',
+            'libelle' => 'Administrateur système',
         ],
     ];
 
@@ -416,6 +418,11 @@ class ParametrageController extends Controller
         $departements = Departement::all();
         // return view('parametrage.index', compact('departements'));
         return response()->json($departements);
+    }
+
+    public function getRetourneServices()
+    {
+        return response()->json(Service::with('departement')->orderBy('libelle')->get());
     }
 
     public function getRetournePostes()
@@ -858,6 +865,7 @@ class ParametrageController extends Controller
             'agents'       => $agents,
             'statuts'       => $statuts,
             'roles'        => Role::orderBy('name')->get(),
+            'rangs'        => RangHierarchique::where('actif', true)->orderBy('niveau')->get(['id', 'code', 'libelle', 'niveau']),
         ]);
     }
 
@@ -1259,7 +1267,7 @@ class ParametrageController extends Controller
             'motif'         => ['required', 'string'],
             'commentaire'   => ['nullable', 'string', 'max:1000'],
 
-            // ✅ Nouveau : responsable hiérarchique
+            // Nouveau : responsable hiérarchique
             'est_top'        => ['nullable', 'boolean'],
             'responsable_id' => ['nullable', 'exists:agents,id'],
         ];
@@ -1285,7 +1293,7 @@ class ParametrageController extends Controller
             $rules['nouvelle_date_fin_contrat']   = ['nullable', 'date', 'after:nouvelle_date_debut_contrat'];
         }
 
-        // ✅ FORMATION
+        // FORMATION
         // if ($type === 'formation') {
         //     $rules['formation_intitule']  = ['required', 'string', 'max:255'];
         //     $rules['formation_organisme'] = ['required', 'string', 'max:255'];
@@ -1294,7 +1302,7 @@ class ParametrageController extends Controller
         //     $rules['formation_date_fin']  = ['nullable', 'date', 'after_or_equal:formation_date_debut'];
         // }
 
-        // // ✅ CERTIFICATION
+        // // CERTIFICATION
         // if ($type === 'certification') {
         //     $rules['certification_intitule']         = ['required', 'string', 'max:255'];
         //     $rules['certification_organisme']        = ['required', 'string', 'max:255'];
@@ -1303,7 +1311,7 @@ class ParametrageController extends Controller
         //     $rules['certification_date_expiration']  = ['nullable', 'date', 'after_or_equal:certification_date_obtention'];
         // }
 
-        // // ✅ DÉTACHEMENT
+        // // DÉTACHEMENT
         // if ($type === 'detachement') {
         //     $rules['detachement_structure']  = ['required', 'string', 'max:255'];
         //     $rules['detachement_pays']       = ['nullable', 'string', 'max:100'];
@@ -1311,7 +1319,7 @@ class ParametrageController extends Controller
         //     $rules['detachement_date_fin']   = ['required', 'date', 'after:detachement_date_debut'];
         // }
 
-        // ✅ Responsable requis SAUF si est_top
+        // Responsable requis SAUF si est_top
         if (in_array($type, ['promotion', 'mutation', 'changement_poste', 'reorganisation', 'detachement'], true)) {
             $rules['responsable_id'] = [
                 'nullable',
@@ -1334,7 +1342,7 @@ class ParametrageController extends Controller
             return back()->with('error', "Cet agent n'a pas de compte utilisateur associé.");
         }
 
-        // ✅ Récupération de l'affectation ACTIVE (peut être null)
+        // Récupération de l'affectation ACTIVE (peut être null)
         $affectation = AgentAffectation::where('agent_id', $agent->id)
             ->first();
 
@@ -1362,7 +1370,7 @@ class ParametrageController extends Controller
                     $affectation->date_debut = $validated['date_effet'];
                 }
 
-                // ✅ Détecter un vrai changement (direction, département, poste)
+                // Détecter un vrai changement (direction, département, poste)
                 $changementReel =
                     $affectation->exists && (
                         (int) $affectation->direction_id   !== (int) $direction->id   ||
@@ -1386,7 +1394,7 @@ class ParametrageController extends Controller
                 $affectation->poste_id       = $poste->id;
                 $affectation->service_id     = $validated['service_id'] ?? $affectation->service_id;
 
-                // ✅ RESPONSABLE HIÉRARCHIQUE
+                // RESPONSABLE HIÉRARCHIQUE
                 if (!empty($validated['est_top'])) {
                     // L'agent est le top → aucun supérieur
                     $affectation->est_top        = true;
@@ -1574,10 +1582,9 @@ class ParametrageController extends Controller
         }
     }
 
-    public function updateCarriere(Request $request)
+    public function updateCarriere(Request $request, HierarchieService $hierarchie)
     {
-        $type  = $request->input('type_carriere');
-        $motif = $request->input('motif', $type);
+        $type = $request->input('type_carriere');
 
         // ============================================================
         // 1. VALIDATION
@@ -1587,20 +1594,22 @@ class ParametrageController extends Controller
             'type_carriere' => [
                 'required',
                 'string',
-                'in:promotion,mutation,changement_poste,changement_role,changement_statut,reorganisation,changement_type_contrat,formation,certification,detachement'
+                'in:promotion,mutation,changement_poste,changement_role,changement_statut,reorganisation,changement_type_contrat,formation,certification,detachement',
             ],
             'date_effet'    => ['required', 'date'],
-            'motif'         => ['required', 'string'],
+            'motif'         => ['required', 'string', 'max:100'],
             'commentaire'   => ['nullable', 'string', 'max:1000'],
-
-            'est_top'        => ['nullable', 'boolean'],
-            'responsable_id' => ['nullable', 'exists:agents,id'],
         ];
 
-        if (in_array($type, self::TYPES_AVEC_AFFECTATION, true)) {
-            $rules['direction_id']   = ['required', 'exists:directions,id'];
-            $rules['departement_id'] = ['required', 'exists:departements,id'];
-            $rules['poste_id']       = ['required', 'exists:postes,id'];
+        $avecAffectation = in_array($type, self::TYPES_AVEC_AFFECTATION, true);
+
+        if ($avecAffectation) {
+            $rules['direction_id']         = ['required', 'exists:directions,id'];
+            $rules['departement_id']       = ['nullable', 'exists:departements,id'];
+            $rules['poste_id']             = ['required', 'exists:postes,id'];
+            $rules['rang_hierarchique_id'] = ['nullable', 'exists:rangs_hierarchiques,id'];
+            $rules['est_top']              = ['nullable', 'boolean'];
+            $rules['responsable_id']       = ['nullable', 'exists:agents,id', 'different:agent_id'];
         }
 
         if ($type === 'changement_role') {
@@ -1608,7 +1617,7 @@ class ParametrageController extends Controller
         }
 
         if ($type === 'changement_statut') {
-            $rules['statut'] = ['required'];
+            $rules['statut'] = ['required', 'integer', 'between:1,' . count(self::STATUTS)];
         }
 
         if ($type === 'changement_type_contrat') {
@@ -1617,221 +1626,291 @@ class ParametrageController extends Controller
             $rules['nouvelle_date_fin_contrat']   = ['nullable', 'date', 'after:nouvelle_date_debut_contrat'];
         }
 
-        if (in_array($type, ['promotion', 'mutation', 'changement_poste', 'reorganisation', 'detachement'], true)) {
-            $rules['responsable_id'] = [
-                'nullable',
-                'required_unless:est_top,1',
-                'exists:agents,id',
-            ];
+        if ($type === 'formation') {
+            $rules['formation_intitule']   = ['required', 'string', 'max:255'];
+            $rules['formation_organisme']  = ['required', 'string', 'max:255'];
+            $rules['formation_duree']      = ['nullable', 'integer', 'min:0', 'max:10000'];
+            $rules['formation_date_debut'] = ['nullable', 'date'];
+            $rules['formation_date_fin']   = ['nullable', 'date', 'after_or_equal:formation_date_debut'];
         }
 
-        $validated = $request->validate($rules);
-
-
-
-        // ✅ NORMALISATION CRITIQUE
-        $estTop = filter_var($validated['est_top'] ?? false, FILTER_VALIDATE_BOOLEAN);
-
-        // ============================================================
-        // 2. RÉCUPÉRATION DE L'AGENT
-        // ============================================================
-        $agent = Agent::findOrFail($validated['agent_id']);
-        $user  = $agent->user;
-
-        // dd($validated, $user);
-        if (!$user) {
-            return back()->with('error', "Cet agent n'a pas de compte utilisateur associé.");
+        if ($type === 'certification') {
+            $rules['certification_intitule']        = ['required', 'string', 'max:255'];
+            $rules['certification_organisme']       = ['required', 'string', 'max:255'];
+            $rules['certification_numero']          = ['nullable', 'string', 'max:100'];
+            $rules['certification_date_obtention']  = ['nullable', 'date'];
+            $rules['certification_date_expiration'] = ['nullable', 'date', 'after_or_equal:certification_date_obtention'];
         }
 
-        // ✅✅✅ CORRECTION MAJEURE : Récupérer l'affectation ACTIVE (pas la première venue)
-        $affectation = AgentAffectation::where('agent_id', $agent->id)->first();
+        if ($type === 'detachement') {
+            $rules['detachement_structure']  = ['required', 'string', 'max:255'];
+            $rules['detachement_pays']       = ['nullable', 'string', 'max:100'];
+            $rules['detachement_date_debut'] = ['required', 'date'];
+            $rules['detachement_date_fin']   = ['required', 'date', 'after_or_equal:detachement_date_debut'];
+        }
+
+        $validated = $request->validate($rules, [
+            'poste_id.required'        => 'Veuillez choisir le poste.',
+            'direction_id.required'    => 'Veuillez choisir la direction.',
+            'responsable_id.different' => "L'agent ne peut pas être son propre responsable hiérarchique.",
+        ]);
+
+        $agent = Agent::with('affectationActuelle')->findOrFail($validated['agent_id']);
+
+        // Le compte utilisateur n'est indispensable que pour changer l'habilitation
+        if ($type === 'changement_role' && !$agent->user) {
+            return back()->withInput()->with('error', "Cet agent n'a pas de compte utilisateur : impossible de changer son habilitation.");
+        }
+
+        if ($avecAffectation) {
+            $this->verifierCoherenceAffectation($validated);
+        }
 
         // ============================================================
-        // 3. TRAITEMENT DANS UNE TRANSACTION
+        // 2. TRAITEMENT
         // ============================================================
         try {
-            DB::beginTransaction();
+            $carriere = DB::transaction(function () use ($validated, $type, $agent, $avecAffectation, $hierarchie) {
 
-            // ========================================================
-            // 3.1 GESTION DE L'AFFECTATION
-            // ========================================================
-            if (in_array($type, self::TYPES_AVEC_AFFECTATION, true)) {
+                $affectation   = $agent->affectationActuelle;
+                $libelleStatut = null;
+                $role          = null;
 
-                $direction   = Direction::findOrFail($validated['direction_id']);
-                $departement = Departement::findOrFail($validated['departement_id']);
-                $poste       = Poste::findOrFail($validated['poste_id']);
-
-                // Si aucune affectation active → en créer une
-                if (!$affectation) {
-                    $affectation = new AgentAffectation();
-                    $affectation->agent_id   = $agent->id;
-                    $affectation->date_debut = $validated['date_effet'];
+                // ---------- 2.1 Affectation ----------
+                if ($avecAffectation) {
+                    $affectation = $this->appliquerAffectation($agent, $affectation, $validated, $hierarchie);
                 }
 
-                // Détection d'un vrai changement
-                $changementReel = $affectation->exists && (
-                    (int) $affectation->direction_id   !== (int) $direction->id   ||
-                    (int) $affectation->departement_id !== (int) $departement->id ||
-                    (int) $affectation->poste_id       !== (int) $poste->id
-                );
-
-                Log::info("-----------------------------------------");
-                Log::info($direction);
-                Log::info($departement);
-                Log::info($poste);
-                Log::info($affectation);
-                Log::info($changementReel);
-
-
-                if ($changementReel) {
-                    $affectation->date_fin = $validated['date_effet'];
-                    $affectation->save();
-
-                    $affectation = new AgentAffectation();
-                    $affectation->agent_id   = $agent->id;
-                    $affectation->date_debut = $validated['date_effet'];
+                // ---------- 2.2 Statut ----------
+                if ($type === 'changement_statut') {
+                    $libelleStatut = self::STATUTS[(int) $validated['statut'] - 1]['libelle'];
+                    $agent->statut = $libelleStatut;
+                    $agent->save();
                 }
 
-                $affectation->direction_id   = $direction->id;
-                $affectation->departement_id = $departement->id;
-                $affectation->poste_id       = $poste->id;
-                $affectation->service_id     = $validated['service_id'] ?? $affectation->service_id;
-
-
-                Log::info($estTop);
-                // ✅ RESPONSABLE HIÉRARCHIQUE (corrigé avec $estTop normalisé)
-                if ($estTop) {
-                    // $affectation->est_top        = true;
-                    $affectation->superieur_id = $affectation->agent_id;
-                } else {
-                    // $affectation->est_top = false;
-
-                    if (!empty($validated['responsable_id'])) {
-                        $affectation->superieur_id = $validated['responsable_id'];
-                    } else {
-                        // ✅ Fallback corrigé : whereNull au lieu de first()
-                        $superieur = Agent::where('id', '!=', $agent->id)
-                            ->whereHas('affectations', function ($query) use ($direction) {
-                                $query->where('direction_id', $direction->id)
-                                    ->whereNull('date_fin');    // ✅ CORRIGÉ
-                            })
-                            ->whereHas('user', function ($q) {
-                                $q->whereHas('roles', function ($r) {
-                                    $r->whereIn('name', ['n1', 'superviseur', 'rh', 'admin']);
-                                });
-                            })
-                            ->orderBy('nom')
-                            ->first();
-
-                        $affectation->superviseur_id = $superieur?->id;
-                    }
+                // ---------- 2.3 Habilitation ----------
+                if ($type === 'changement_role') {
+                    $role = Role::findOrFail($validated['role']);
+                    $agent->user->syncRoles([$role->name]);
                 }
 
-                Log::info("SAVE CRITIQUE");
-                // ✅ SAVE CRITIQUE
-                $affectation->save();
+                // ---------- 2.4 Contrat ----------
+                if ($type === 'changement_type_contrat') {
+                    Contrat::where('agent_id', $agent->id)
+                        ->where('statut', 'actif')
+                        ->update([
+                            'statut'   => 'termine',
+                            'date_fin' => $validated['nouvelle_date_debut_contrat'],
+                        ]);
 
-                if (!empty($validated['rang_hierarchique_id'])) {
-                    $agent->rang_hierarchique_id = $validated['rang_hierarchique_id'];
-                }
-            }
-
-
-            // ========================================================
-            // 3.2 STATUT
-            // ========================================================
-            $libelleStatut = null;
-
-            if ($type === 'changement_statut') {
-                $statut = collect(self::STATUTS)->firstWhere('id', (int) $validated['statut']);
-
-                if (!$statut) {
-                    DB::rollBack();
-                    return back()->with('error', 'Statut invalide.');
+                    Contrat::create([
+                        'agent_id'     => $agent->id,
+                        'reference'    => $this->referenceContrat($agent, $validated['nouvelle_date_debut_contrat']),
+                        'type_contrat' => $validated['nouveau_type_contrat'],
+                        'date_debut'   => $validated['nouvelle_date_debut_contrat'],
+                        'date_fin'     => $validated['nouvelle_date_fin_contrat'] ?? null,
+                        'statut'       => 'actif',
+                    ]);
                 }
 
-                $libelleStatut = is_array($statut) ? $statut['libelle'] : $statut->libelle;
-                $agent->statut = $libelleStatut;
-            }
-
-            // ========================================================
-            // 3.3 RÔLE
-            // ========================================================
-            $role = null;
-
-            if ($type === 'changement_role') {
-                $role = Role::find($validated['role']);
-
-                if (!$role) {
-                    DB::rollBack();
-                    return back()->with('error', 'Rôle invalide.');
+                // ---------- 2.5 Formation / certification ----------
+                if ($type === 'formation') {
+                    $this->enregistrerFormation($agent, [
+                        'titre'      => $validated['formation_intitule'],
+                        'organisme'  => $validated['formation_organisme'],
+                        'date_debut' => $validated['formation_date_debut'] ?? $validated['date_effet'],
+                        'date_fin'   => $validated['formation_date_fin'] ?? null,
+                        'certificat' => null,
+                        'statut'     => !empty($validated['formation_date_fin']) && $validated['formation_date_fin'] < now()->toDateString()
+                            ? 'terminee' : 'en_cours',
+                    ]);
                 }
 
-                $user->syncRoles([$role->name]);
-            }
-
-            // ========================================================
-            // 3.4 CONTRAT
-            // ========================================================
-            if ($type === 'changement_type_contrat') {
-                $ancienContrat = Contrat::where('agent_id', $agent->id)
-                    ->where('statut', 'actif')
-                    ->latest()
-                    ->first();
-
-                if ($ancienContrat) {
-                    $ancienContrat->statut   = 'termine';
-                    $ancienContrat->date_fin = $validated['nouvelle_date_debut_contrat'];
-                    $ancienContrat->save();
+                if ($type === 'certification') {
+                    $this->enregistrerFormation($agent, [
+                        'titre'      => $validated['certification_intitule'],
+                        'organisme'  => $validated['certification_organisme'],
+                        'date_debut' => $validated['certification_date_obtention'] ?? $validated['date_effet'],
+                        'date_fin'   => $validated['certification_date_expiration'] ?? null,
+                        'certificat' => $validated['certification_numero'] ?? $validated['certification_intitule'],
+                        'statut'     => 'certifiee',
+                    ]);
                 }
 
-                Contrat::create([
-                    'agent_id'     => $agent->id,
-                    'type_contrat' => $validated['nouveau_type_contrat'],
-                    'date_debut'   => $validated['nouvelle_date_debut_contrat'],
-                    'date_fin'     => $validated['nouvelle_date_fin_contrat'] ?? null,
-                    'statut'       => 'actif',
+                // ---------- 2.6 Historique ----------
+                return $agent->carrieres()->create([
+                    'type_carriere'  => $type,
+                    'statut'         => $libelleStatut ?? ($agent->statut ?: 'actif'),
+                    'role_id'        => $role?->id,
+                    'direction_id'   => $affectation?->direction_id,
+                    'departement_id' => $affectation?->departement_id,
+                    'service_id'     => $affectation?->service_id,
+                    'poste_id'       => $affectation?->poste_id,
+                    'date_effet'     => $validated['date_effet'],
+                    'motif'          => $validated['motif'],
+                    'commentaire'    => $this->commentaireCarriere($type, $validated),
                 ]);
-            }
-
-            // ========================================================
-            // 3.5 SAUVEGARDE AGENT
-            // ========================================================
-            $agent->save();
-
-            // ========================================================
-            // 3.6 HISTORIQUE CARRIÈRE
-            // ========================================================
-            $carriere = $agent->carrieres()->create([
-                'type_carriere'  => $type,
-                'statut'         => $libelleStatut ?? $agent->statut,
-                'role_id'        => $role?->id,
-                'direction_id'   => $affectation?->direction_id,
-                'departement_id' => $affectation?->departement_id,
-                'service_id'     => $affectation?->service_id,
-                'poste_id'       => $affectation?->poste_id,
-                'date_effet'     => $validated['date_effet'],
-                'motif'          => $validated['motif'],
-                'commentaire'    => $validated['commentaire'] ?? null,
-            ]);
-
-            DB::commit();
-
-            // Notification de l'agent (applicative + email)
-            $this->envoyerNotificationCarriere($agent, $carriere);
-
-            return redirect()
-                ->route('admins.agents.show', $agent->id)
-                ->with('success', "La carrière de {$agent->nom} {$agent->prenom} a été mise à jour avec succès.")
-                ->with('career_updated', true);
+            });
         } catch (\Throwable $e) {
-            DB::rollBack();
             report($e);
 
             return back()
                 ->withInput()
-                ->with('error', "Erreur lors de la mise à jour : " . $e->getMessage());
+                ->with('error', "La mise à jour n'a pas pu être enregistrée. Détail : " . $e->getMessage());
         }
+
+        // Notification de l'agent (applicative + email) : un échec d'envoi ne bloque pas l'enregistrement
+        try {
+            $this->envoyerNotificationCarriere($agent, $carriere);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return redirect()
+            ->route('admins.agents.show', $agent->id)
+            ->with('success', "La carrière de {$agent->nom} {$agent->prenom} a été mise à jour avec succès.")
+            ->with('career_updated', true);
+    }
+
+    /**
+     * Le département doit appartenir à la direction, le poste au département
+     * (ou, à défaut de département, à la direction).
+     */
+    private function verifierCoherenceAffectation(array $v): void
+    {
+        $erreurs = [];
+
+        $departement = !empty($v['departement_id']) ? Departement::find($v['departement_id']) : null;
+        $poste       = Poste::find($v['poste_id']);
+
+        if ($departement && (int) $departement->direction_id !== (int) $v['direction_id']) {
+            $erreurs['departement_id'] = "Le département « {$departement->libelle} » n'appartient pas à la direction choisie.";
+        }
+
+        if ($poste) {
+            $posteDirection = $poste->direction_id ?: $poste->departement?->direction_id;
+
+            if ($departement && $poste->departement_id && (int) $poste->departement_id !== (int) $departement->id) {
+                $erreurs['poste_id'] = "Le poste « {$poste->libelle} » n'appartient pas au département choisi.";
+            } elseif ($posteDirection && (int) $posteDirection !== (int) $v['direction_id']) {
+                $erreurs['poste_id'] = "Le poste « {$poste->libelle} » n'appartient pas à la direction choisie.";
+            }
+        }
+
+        if ($erreurs) {
+            throw \Illuminate\Validation\ValidationException::withMessages($erreurs);
+        }
+    }
+
+    /**
+     * Met à jour l'affectation en cours ou, si la direction / le département / le poste
+     * changent, clôt l'affectation en cours et en ouvre une nouvelle (historique conservé).
+     */
+    private function appliquerAffectation(Agent $agent, ?AgentAffectation $actuelle, array $v, HierarchieService $hierarchie): AgentAffectation
+    {
+        $departementId = !empty($v['departement_id']) ? (int) $v['departement_id'] : null;
+        $rangId        = $v['rang_hierarchique_id'] ?? $actuelle?->rang_hierarchique_id;
+        $rang          = $rangId ? RangHierarchique::find($rangId) : null;
+
+        $changement = !$actuelle
+            || (int) $actuelle->direction_id !== (int) $v['direction_id']
+            || (int) $actuelle->departement_id !== (int) $departementId
+            || (int) $actuelle->poste_id !== (int) $v['poste_id'];
+
+        if ($changement) {
+            if ($actuelle) {
+                $actuelle->update([
+                    'date_fin' => $v['date_effet'],
+                    'statut'   => 'termine',
+                ]);
+            }
+
+            $affectation = new AgentAffectation([
+                'agent_id'           => $agent->id,
+                'service_id'         => $actuelle && (int) $actuelle->departement_id === (int) $departementId ? $actuelle->service_id : null,
+                'date_debut'         => $v['date_effet'],
+                'statut'             => 'actif',
+            ]);
+        } else {
+            $affectation = $actuelle;
+        }
+
+        $affectation->direction_id         = $v['direction_id'];
+        $affectation->departement_id       = $departementId;
+        $affectation->poste_id             = $v['poste_id'];
+        $affectation->rang_hierarchique_id = $rangId;
+
+        // Responsable hiérarchique : top (son propre supérieur), choisi, sinon proposé
+        // (chef du département → directeur de la direction → Directeur Général).
+        if (filter_var($v['est_top'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            $affectation->superieur_id = $agent->id;
+        } elseif (!empty($v['responsable_id'])) {
+            $affectation->superieur_id = $v['responsable_id'];
+        } else {
+            $proposition = $hierarchie->proposerSuperieur((int) $v['direction_id'], $departementId, $rang, $agent->id);
+            $affectation->superieur_id = $proposition['agent']?->id;
+        }
+
+        $affectation->save();
+
+        return $affectation;
+    }
+
+    /** Référence unique du contrat (colonne unique) : CTR-<matricule>-<AAAAMMJJ>[-n]. */
+    private function referenceContrat(Agent $agent, string $dateDebut): string
+    {
+        $base = 'CTR-' . ($agent->matricule ?: $agent->id) . '-' . \Carbon\Carbon::parse($dateDebut)->format('Ymd');
+        $reference = $base;
+
+        for ($i = 2; Contrat::where('reference', $reference)->exists(); $i++) {
+            $reference = $base . '-' . $i;
+        }
+
+        return $reference;
+    }
+
+    private function enregistrerFormation(Agent $agent, array $donnees): void
+    {
+        $formation = new Formation();
+        $formation->agent_id = $agent->id;
+        foreach ($donnees as $champ => $valeur) {
+            $formation->{$champ} = $valeur;
+        }
+        $formation->save();
+    }
+
+    /**
+     * Commentaire enregistré dans l'historique : le commentaire saisi, complété
+     * des informations propres à la formation / certification / au détachement.
+     */
+    private function commentaireCarriere(string $type, array $v): ?string
+    {
+        $details = match ($type) {
+            'formation' => array_filter([
+                'Formation : ' . $v['formation_intitule'],
+                'Organisme : ' . $v['formation_organisme'],
+                !empty($v['formation_duree']) ? 'Durée : ' . $v['formation_duree'] . ' h' : null,
+                !empty($v['formation_date_debut']) ? 'Du ' . \Carbon\Carbon::parse($v['formation_date_debut'])->format('d/m/Y')
+                    . (!empty($v['formation_date_fin']) ? ' au ' . \Carbon\Carbon::parse($v['formation_date_fin'])->format('d/m/Y') : '') : null,
+            ]),
+            'certification' => array_filter([
+                'Certification : ' . $v['certification_intitule'],
+                'Organisme : ' . $v['certification_organisme'],
+                !empty($v['certification_numero']) ? 'N° : ' . $v['certification_numero'] : null,
+                !empty($v['certification_date_obtention']) ? 'Obtenue le ' . \Carbon\Carbon::parse($v['certification_date_obtention'])->format('d/m/Y') : null,
+                !empty($v['certification_date_expiration']) ? 'Expire le ' . \Carbon\Carbon::parse($v['certification_date_expiration'])->format('d/m/Y') : null,
+            ]),
+            'detachement' => array_filter([
+                'Détachement auprès de : ' . $v['detachement_structure'] . (!empty($v['detachement_pays']) ? ' (' . $v['detachement_pays'] . ')' : ''),
+                'Du ' . \Carbon\Carbon::parse($v['detachement_date_debut'])->format('d/m/Y')
+                    . ' au ' . \Carbon\Carbon::parse($v['detachement_date_fin'])->format('d/m/Y'),
+            ]),
+            default => [],
+        };
+
+        $texte = trim(implode("\n", array_filter([implode(' — ', $details), $v['commentaire'] ?? null])));
+
+        return $texte !== '' ? $texte : null;
     }
 
     /**

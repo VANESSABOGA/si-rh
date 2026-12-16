@@ -119,6 +119,7 @@ class OnboardingController extends Controller
     public function showDeontologie(): View|RedirectResponse
     {
         $agent = Auth::user()->agent;
+        // dd(__FUNCTION__, $agent);
 
         if (!$agent->profilComplet()) {
             return redirect()->route('onboarding.profil');
@@ -130,6 +131,8 @@ class OnboardingController extends Controller
             // ->where('statut', 'valide')
             ->exists();
 
+
+
         if ($dejaSigne) {
             if (!$agent->verifier) {
                 $agent->verifier = true;
@@ -139,9 +142,10 @@ class OnboardingController extends Controller
                 return redirect()->route('dashboard');
             }
         } else {
+
+            // dd(__FUNCTION__, $agent, $dejaSigne);
             return view('onboarding.deontologie', compact('agent', 'dejaSigne'));
         }
-
     }
 
     public function signDeontologie11(Request $request): RedirectResponse
@@ -380,6 +384,8 @@ class OnboardingController extends Controller
             return redirect()->route('onboarding.profil');
         }
 
+
+        // dd(__FUNCTION__, $agent);
         // Vérifier qu'un code a bien été envoyé
         if (!Cache::has($this->cleCache($agent->id))) {
             return redirect()
@@ -439,7 +445,7 @@ class OnboardingController extends Controller
             ]);
         }
 
-        // ✅ Code correct → Enregistrement de la signature
+        // Code correct → Enregistrement de la signature
         $agent->documents()->create([
             'uuid'          => (string) \Illuminate\Support\Str::uuid(),
             'type_document'          => 'deontologie',
@@ -480,6 +486,8 @@ class OnboardingController extends Controller
         if (!$agent) {
             return redirect()->route('onboarding.profil');
         }
+
+        // dd(__FUNCTION__, $agent);
 
         $cle = $this->cleCache($agent->id);
         $data = Cache::get($cle);
@@ -562,7 +570,7 @@ class OnboardingController extends Controller
 
 
 
-        // ⭐ 4. Envoi du PDF signé à l'agent par e-mail
+        // 4. Envoi du PDF signé à l'agent par e-mail
         if (!empty($cheminPdfSigne)) {
             try {
                 Mail::to(Auth::user()->email)
@@ -583,7 +591,7 @@ class OnboardingController extends Controller
 
         Cache::forget($cle);
 
-        // ⭐ 5. Information de l'équipe RH (notification applicative)
+        // 5. Information de l'équipe RH (notification applicative)
         app(NotificationService::class)->envoyer(
             app(NotificationService::class)->equipeRh(),
             new OnboardingTermine($agent),

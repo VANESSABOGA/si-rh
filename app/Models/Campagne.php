@@ -75,7 +75,7 @@ class Campagne extends Model
             ->where('date_cloture', '>=', now());
     }
 
-    // ✅ APRÈS
+    // APRÈS
     public function scopeActive($query)
     {
         return $query->where('statut', 'OUVERTE')

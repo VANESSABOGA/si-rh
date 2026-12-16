@@ -37,12 +37,12 @@
 
     // Couleur variée par agent
     $couleurs = [
-        'linear-gradient(135deg, #033f1f 0%, #012411 100%)',
-        'linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%)',
-        'linear-gradient(135deg, #6f42c1 0%, #59359a 100%)',
-        'linear-gradient(135deg, #dc3545 0%, #b02a37 100%)',
-        'linear-gradient(135deg, #fd7e14 0%, #d96704 100%)',
-        'linear-gradient(135deg, #20c997 0%, #1aa179 100%)',
+        '#033f1f',
+        '#0d6efd',
+        '#6f42c1',
+        '#dc3545',
+        '#fd7e14',
+        '#20c997',
     ];
     $couleurAvatar = $couleurs[crc32(($membre->nom ?? '') . ($membre->prenom ?? '')) % count($couleurs)];
 @endphp
@@ -66,7 +66,7 @@
                   title="{{ $enCongeActuel ? 'En congé' : 'Présent' }}"></span>
 
             @if ($annivAujourdhui)
-                <span class="ci-badge-cake" title="Anniversaire aujourd'hui !">🎂</span>
+                <span class="ci-badge-cake" title="Anniversaire aujourd'hui !"></span>
             @endif
         </div>
 

@@ -72,7 +72,7 @@
             flex-direction: column;
             justify-content: flex-end;
             padding: 30px 20px;
-            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .layout-sidebar-banner::before {
@@ -82,7 +82,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(180deg, rgba(3, 63, 31, 0.2) 0%, rgba(1, 36, 17, 0.85) 100%);
+            background: rgba(1, 36, 17, 0.85);
             z-index: 1;
         }
 
@@ -123,7 +123,7 @@
         /* ===== COMPOSANTS PROFILE & UI ===== */
         .profile-hero-cover {
             height: 140px;
-            background: linear-gradient(135deg, var(--yako-green-dark) 0%, var(--yako-green) 50%, var(--yako-gold) 100%);
+            background: var(--yako-green-dark);
             border-radius: 1rem 1rem 0 0;
         }
 
@@ -135,7 +135,7 @@
             width: 130px;
             height: 130px;
             border: 4px solid #ffffff;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             background-color: #ffffff;
         }
 

@@ -15,10 +15,7 @@ body {
 
     background:
 
-        linear-gradient(135deg,
-            #ffffff 0%,
-            #e8f5ee 50%,
-            #033f1f 100%);
+        #ffffff;
 
 }
 
@@ -29,7 +26,7 @@ body {
 
     background: rgba(3, 63, 31, .85);
 
-    backdrop-filter: blur(12px);
+
 
 }
 
@@ -66,7 +63,7 @@ body {
 
     box-shadow:
 
-        0 30px 60px rgba(0, 0, 0, .15);
+        0 1px 3px rgba(16, 24, 40, .08);
 
 }
 
@@ -115,7 +112,7 @@ h1 {
 
     box-shadow:
 
-        0 30px 60px rgba(0, 0, 0, .3);
+        0 1px 3px rgba(16, 24, 40, .08);
 
     transition: .5s;
 
@@ -158,7 +155,7 @@ h1 {
 
     color: white;
 
-    transform: translateY(-3px);
+
 
 }
 
@@ -180,7 +177,7 @@ h1 {
 
     box-shadow:
 
-        0 15px 35px rgba(0, 0, 0, .08);
+        0 1px 3px rgba(16, 24, 40, .08);
 
     transition: .3s;
 
@@ -189,7 +186,7 @@ h1 {
 
 .service-card:hover {
 
-    transform: translateY(-10px);
+
 
 }
 
@@ -218,7 +215,7 @@ h1 {
 
     box-shadow:
 
-        0 10px 25px rgba(0, 0, 0, .1);
+        0 1px 3px rgba(16, 24, 40, .08);
 
 }
 
@@ -252,7 +249,7 @@ footer {
 
     padding: 30px;
 
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .06);
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
 
 }
 
@@ -286,7 +283,7 @@ footer {
 
     border-color: #198754;
 
-    transform: translateY(-2px);
+
 
 }
 
@@ -398,7 +395,7 @@ footer {
 
     border-radius: 50px;
 
-    background: linear-gradient(135deg, #F9B233, #033f1f);
+    background: #F9B233;
 
     color: #fff !important;
 
@@ -410,7 +407,7 @@ footer {
     border: none;
 
     box-shadow:
-        0 10px 25px rgba(0, 102, 179, .35);
+        0 1px 3px rgba(16, 24, 40, .08);
 
     transition: all .35s ease;
 
@@ -449,10 +446,10 @@ footer {
 
 .btn-start:hover {
 
-    transform: translateY(-4px);
+
 
     box-shadow:
-        0 15px 35px rgba(146, 179, 0, 0.45);
+        0 1px 3px rgba(16, 24, 40, .08);
 
 }
 

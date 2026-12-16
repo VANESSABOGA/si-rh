@@ -1,6 +1,6 @@
 $(function() {
 	"use strict";
-	new PerfectScrollbar(".header-message-list"), new PerfectScrollbar(".header-notifications-list"),
+	document.querySelector(".header-message-list") && new PerfectScrollbar(".header-message-list"), document.querySelector(".header-notifications-list") && new PerfectScrollbar(".header-notifications-list"),
 
 
 	    $(".mobile-search-icon").on("click", function() {

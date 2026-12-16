@@ -29,10 +29,9 @@
             border-radius: var(--rh-radius);
             padding: 1.75rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             margin-bottom: 1.5rem;
             display: flex;
             justify-content: space-between;
@@ -157,8 +156,7 @@
         }
 
         .an-agent-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 24px rgba(15, 23, 42, .1);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             border-color: rgba(3, 63, 31, .2);
             text-decoration: none;
             color: inherit;
@@ -269,7 +267,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             color: var(--rh-gold);
             font-weight: 800;
             font-size: 1.05rem;
@@ -446,7 +444,7 @@
                             <span class="an-agent-status" title="Actif"></span>
 
                             @if ($annivAujourdhui)
-                                <span class="an-agent-cake" title="Anniversaire aujourd'hui !">🎂</span>
+                                <span class="an-agent-cake" title="Anniversaire aujourd'hui !"></span>
                             @endif
                         </div>
 
@@ -508,7 +506,7 @@
                             <span class="an-agent-status" title="Actif"></span>
 
                             @if ($annivAujourdhui)
-                                <span class="an-agent-cake" title="Anniversaire aujourd'hui !">🎂</span>
+                                <span class="an-agent-cake" title="Anniversaire aujourd'hui !"></span>
                             @endif
                         </div>
 

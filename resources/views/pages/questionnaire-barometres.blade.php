@@ -73,7 +73,7 @@
         }
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--green-mid), var(--gold));
+            background: var(--green-mid);
             border-radius: 4px;
             transition: width .45s cubic-bezier(.65, 0, .35, 1);
             width: 0%;
@@ -203,10 +203,10 @@
         /* Intro Info Blocks */
         .seal {
             width: 80px; height: 80px; border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 70%);
+            background: var(--gold-soft);
             display: flex; align-items: center; justify-content: center;
             margin: 0 auto 20px;
-            box-shadow: 0 8px 20px -8px rgba(198,151,30,0.55);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
         .notice-box {
             background: var(--green-soft); border: 1px solid rgba(14,59,46,0.15);
@@ -219,7 +219,7 @@
         .kpi-card .kpi-num { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; color: var(--green-deep); }
         .kpi-card .kpi-title { font-size: 12.5px; font-weight: 600; margin-top: 8px; }
         .stat-bar-track { height: 8px; background: var(--green-soft); border-radius: 6px; overflow: hidden; }
-        .stat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green-mid), var(--gold)); }
+        .stat-bar-fill { height: 100%; background: var(--green-mid); }
         .text-answer { background: var(--cream); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 13.5px; margin-bottom: 8px; }
 
         footer {

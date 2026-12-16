@@ -31,16 +31,14 @@
             position: relative;
             border-radius: var(--rh-card-radius);
             overflow: hidden;
-            background: linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, 0.12);
+            background: var(--rh-primary);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .rh-hero-cover {
             height: 110px;
             background:
-                radial-gradient(circle at 15% 30%, rgba(249, 178, 51, 0.18) 0%, transparent 40%),
-                radial-gradient(circle at 85% 70%, rgba(249, 178, 51, 0.12) 0%, transparent 45%),
-                linear-gradient(120deg, rgba(2, 43, 21, 0.9) 0%, rgba(3, 63, 31, 0.7) 50%, rgba(249, 178, 51, 0.25) 100%);
+                rgba(2, 43, 21, 0.9);
         }
 
         .rh-hero-body {
@@ -57,7 +55,7 @@
             width: 110px;
             height: 110px;
             border: 4px solid #ffffff;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             background-color: #ffffff;
         }
 
@@ -103,8 +101,8 @@
         }
 
         .rh-stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
 
         .rh-stat-icon {
@@ -199,7 +197,7 @@
             color: #ffffff;
             border: 1px solid rgba(255, 255, 255, 0.3);
             font-weight: 600;
-            backdrop-filter: blur(4px);
+
             transition: all 0.2s ease;
         }
 
@@ -235,10 +233,10 @@
             align-items: center;
             gap: 14px;
             padding: 14px 20px;
-            background: linear-gradient(120deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-radius: 10px;
             margin-bottom: 24px;
-            box-shadow: 0 4px 14px rgba(3, 63, 31, 0.15);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             position: relative;
             overflow: hidden;
         }
@@ -251,7 +249,7 @@
             width: 140px;
             height: 140px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(249, 178, 51, 0.22) 0%, transparent 70%);
+            background: transparent;
             pointer-events: none;
         }
 
@@ -313,10 +311,7 @@
             top: 10px;
             bottom: 10px;
             width: 2px;
-            background: linear-gradient(180deg,
-                var(--rh-gold) 0%,
-                rgba(249, 178, 51, 0.5) 40%,
-                #e2e8f0 100%);
+            background: var(--rh-gold);
             border-radius: 2px;
         }
 
@@ -344,7 +339,7 @@
             width: 32px;
             height: 32px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--rh-gold) 0%, var(--rh-gold-hover) 100%);
+            background: var(--rh-gold);
             border: 3px solid #ffffff;
             box-shadow:
                 0 0 0 2px rgba(249, 178, 51, 0.3),
@@ -364,43 +359,43 @@
 
         /* Couleur différenciée selon le type */
         .career-timeline-dot.type-promotion {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            background: #10b981;
             color: #fff;
             box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25), 0 4px 10px rgba(16, 185, 129, 0.25);
         }
 
         .career-timeline-dot.type-mutation {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            background: #3b82f6;
             color: #fff;
             box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25), 0 4px 10px rgba(59, 130, 246, 0.25);
         }
 
         .career-timeline-dot.type-changement_poste {
-            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            background: #8b5cf6;
             color: #fff;
             box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25), 0 4px 10px rgba(139, 92, 246, 0.25);
         }
 
         .career-timeline-dot.type-changement_role {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            background: #f59e0b;
             color: #fff;
             box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25), 0 4px 10px rgba(245, 158, 11, 0.25);
         }
 
         .career-timeline-dot.type-changement_statut {
-            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            background: #06b6d4;
             color: #fff;
             box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25), 0 4px 10px rgba(6, 182, 212, 0.25);
         }
 
         .career-timeline-dot.type-reorganisation {
-            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            background: #ec4899;
             color: #fff;
             box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.25), 0 4px 10px rgba(236, 72, 153, 0.25);
         }
 
         .career-timeline-dot.type-changement_type_contrat {
-            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            background: #64748b;
             color: #fff;
             box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.25), 0 4px 10px rgba(100, 116, 139, 0.25);
         }
@@ -430,7 +425,7 @@
 
         .career-timeline-card:hover {
             border-color: var(--rh-gold);
-            box-shadow: 0 8px 24px rgba(3, 63, 31, 0.08);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             transform: translateX(4px);
         }
 
@@ -556,7 +551,7 @@
         .career-card-comment {
             margin-top: 12px;
             padding: 10px 14px;
-            background: linear-gradient(90deg, var(--rh-gold-light) 0%, #fffdf7 100%);
+            background: var(--rh-gold-light);
             border-left: 3px solid var(--rh-gold);
             border-radius: 6px;
             font-size: 0.82rem;
@@ -578,7 +573,7 @@
         .career-empty {
             text-align: center;
             padding: 48px 20px;
-            background: linear-gradient(135deg, #fafbfc 0%, #f8fafc 100%);
+            background: #fafbfc;
             border: 2px dashed var(--rh-border);
             border-radius: 12px;
         }
@@ -618,7 +613,7 @@
             max-width: 420px;
             background: #ffffff;
             border-radius: 12px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             overflow: hidden;
             animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             border-left: 4px solid #10b981;

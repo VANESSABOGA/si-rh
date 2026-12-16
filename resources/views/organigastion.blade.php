@@ -29,10 +29,9 @@
             border-radius: var(--rh-radius);
             padding: 1.75rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             margin-bottom: 1.5rem;
             display: flex;
             justify-content: space-between;
@@ -130,7 +129,7 @@
             align-items: center;
             gap: 1rem;
             padding: .85rem 1.25rem;
-            background: linear-gradient(90deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-radius: 12px 12px 0 0;
             color: #fff;
             border-bottom: 3px solid var(--rh-gold);
@@ -145,7 +144,7 @@
             top: -40px;
             width: 140px;
             height: 140px;
-            background: radial-gradient(circle, rgba(249, 178, 51, .25) 0, transparent 70%);
+            background: transparent;
             pointer-events: none;
         }
 
@@ -236,8 +235,7 @@
         }
 
         .an-agent-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 24px rgba(15, 23, 42, .1);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             border-color: rgba(3, 63, 31, .2);
             text-decoration: none;
             color: inherit;
@@ -482,7 +480,7 @@
                     <select name="direction" class="form-select">
                         <option value="">— Toutes —</option>
                         {{-- @foreach (array_keys($agentsParDirection ?? []) as $dir) --}}
-                        {{-- ✅ APRÈS --}}
+                        {{-- APRÈS --}}
                         @foreach ($agentsParDirection->keys() as $dir)
                             <option value="{{ $dir }}" @selected(request('direction') === $dir)>{{ $dir }}</option>
                         @endforeach
@@ -562,7 +560,7 @@
                                             <span class="an-agent-status" title="Actif"></span>
 
                                             @if ($annivAujourdhui)
-                                                <span class="an-agent-cake" title="Anniversaire aujourd'hui !">🎂</span>
+                                                <span class="an-agent-cake" title="Anniversaire aujourd'hui !"></span>
                                             @endif
                                         </div>
 

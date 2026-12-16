@@ -25,10 +25,9 @@
             border-radius: var(--rh-radius);
             padding: 1.5rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                        linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
         .ci-hero h1 { color: #fff; font-size: 1.25rem; font-weight: 700; margin: 0 0 .35rem; }
         .ci-hero p  { margin: 0; color: rgba(255, 255, 255, .82); font-size: .85rem; }
@@ -99,7 +98,7 @@
         }
         .ci-table { width: 100%; margin: 0; border-collapse: collapse; font-size: .85rem; }
         .ci-table thead {
-            background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+            background: #f8fafc;
             border-bottom: 2px solid var(--rh-gold);
         }
         .ci-table thead th {
@@ -152,14 +151,14 @@
         /* Modal */
         .ci-modal-overlay {
             position: fixed; inset: 0; background: rgba(15, 23, 42, .6);
-            backdrop-filter: blur(4px); z-index: 9999;
+z-index: 9999;
             display: flex; align-items: center; justify-content: center;
             padding: 1.5rem;
         }
         .ci-modal {
             background: #fff; border-radius: var(--rh-radius);
             max-width: 480px; width: 100%;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, .25);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             overflow: hidden;
         }
         .ci-modal-header {

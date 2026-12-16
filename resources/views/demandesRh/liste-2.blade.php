@@ -2,7 +2,7 @@
 
 @section('title', 'Gestion des demandes RH')
 
-{{-- @push('styles') --}}
+@push('styles')
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
@@ -33,12 +33,12 @@
            HEADER
         ============================================================ */
     .rh-page-header {
-        background: linear-gradient(135deg, var(--yako-green), var(--yako-green-dark));
+        background: var(--yako-green);
         border-radius: 18px;
         padding: 25px 30px;
         color: #fff;
         margin-bottom: 25px;
-        box-shadow: 0 8px 25px rgba(3, 63, 31, .15);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .rh-page-header h2 {
@@ -85,67 +85,25 @@
     }
 
     .kpi-simple:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
-    .kpi-simple.kpi-total {
-        background: linear-gradient(135deg, #033f1f 0%, #012411 100%);
-        color: #fff;
+    /* Indicateurs : fond blanc, filet de couleur à gauche */
+    .kpi-simple {
+        background: #fff;
+        color: #1d2a23;
+        border: 1px solid #dde3df;
+        border-left: 4px solid #033f1f;
+        border-radius: 8px;
     }
 
-    .kpi-simple.kpi-soumises {
-        background: linear-gradient(135deg, #F9B233 0%, #c98a0a 100%);
-        color: #033f1f;
-    }
-
-    .kpi-simple.kpi-pending {
-        background: linear-gradient(135deg, #F9B233 0%, #e09d20 100%);
-        color: #033f1f;
-    }
-
-    .kpi-simple.kpi-progress {
-        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
-        color: #fff;
-    }
-
-    .kpi-simple.kpi-success {
-        background: linear-gradient(135deg, #198754 0%, #146c43 100%);
-        color: #fff;
-    }
-
-    .kpi-simple.kpi-danger {
-        background: linear-gradient(135deg, #dc3545 0%, #a71d2a 100%);
-        color: #fff;
-    }
-
-    .kpi-simple:hover {
-        color: inherit;
-    }
-
-    .kpi-simple.kpi-total:hover {
-        color: #fff;
-    }
-
-    .kpi-simple.kpi-soumises:hover {
-        color: #033f1f;
-    }
-
-    .kpi-simple.kpi-pending:hover {
-        color: #033f1f;
-    }
-
-    .kpi-simple.kpi-progress:hover {
-        color: #fff;
-    }
-
-    .kpi-simple.kpi-success:hover {
-        color: #fff;
-    }
-
-    .kpi-simple.kpi-danger:hover {
-        color: #fff;
-    }
+    .kpi-simple:hover { color: #1d2a23; background: #f7f9f8; }
+    .kpi-simple.kpi-soumises,
+    .kpi-simple.kpi-pending { border-left-color: #b8860b; }
+    .kpi-simple.kpi-progress { border-left-color: #1d4f91; }
+    .kpi-simple.kpi-success  { border-left-color: #0b5d32; }
+    .kpi-simple.kpi-danger   { border-left-color: #b42318; }
+    .kpi-simple.kpi-danger .kpi-value { color: #b42318; }
 
     .kpi-simple .kpi-label {
         font-size: 12px;
@@ -171,7 +129,6 @@
 
     .kpi-simple:hover .kpi-arrow {
         opacity: 1;
-        transform: translateX(4px);
     }
 
     /* ============================================================
@@ -181,7 +138,7 @@
         background: #fff;
         border: 1px solid var(--yako-border);
         border-radius: 17px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, .035);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         margin-bottom: 25px;
     }
 
@@ -483,7 +440,7 @@
         }
     }
 </style>
-{{-- @endpush --}}
+@endpush
 
 @section('content')
     <div class="container-fluid py-4">
@@ -744,8 +701,7 @@
     </div>
 @endsection
 
-{{-- @push('scripts') --}}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+@push('scripts')
 <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
 <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
@@ -813,7 +769,8 @@
                     name: 'objet',
                     render: function(data) {
                         if (!data) return '-';
-                        const safe = $('<div>').text(data).html();
+                        // Déjà échappé côté serveur (Yajra) : ne pas ré-échapper (sinon « d&#039;adresse »)
+                        const safe = data;
                         return `<div class="objet" title="${safe}">${safe}</div>`;
                     }
                 },
@@ -1108,4 +1065,4 @@
         }
     });
 </script>
-{{-- @endpush --}}
+@endpush

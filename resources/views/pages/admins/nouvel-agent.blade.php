@@ -1,6 +1,14 @@
 @extends('layouts.main')
 
+@push('styles')
 <style>
+    .fonction-info {
+        border: 1px solid #dde3df;
+        border-radius: 6px;
+        padding: .55rem .75rem;
+        background: #f7f9f8;
+    }
+
     :root {
         --yako-green: #033f1f;
         --yako-green-dark: #012411;
@@ -11,7 +19,7 @@
 
     .page-header-icon {
         width: 48px; height: 48px; border-radius: 12px;
-        background: linear-gradient(135deg, var(--yako-green), var(--yako-green-dark));
+        background: var(--yako-green);
         color: #fff; display: flex; align-items: center; justify-content: center;
         font-size: 1.5rem; box-shadow: 0 4px 12px rgba(3, 63, 31, 0.2);
     }
@@ -71,8 +79,8 @@
     }
 
     .btn-submit-rh:hover {
-        color: #fff; transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(3, 63, 31, 0.3);
+        color: #fff;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     }
 
     .btn-cancel-rh {
@@ -82,7 +90,7 @@
 
     .form-actions-sticky {
         position: sticky; bottom: 0;
-        background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px);
+        background: rgba(255, 255, 255, 0.95);
         border-top: 1px solid var(--yako-border); padding: 14px 0;
         margin-top: 2rem; z-index: 100;
     }
@@ -94,6 +102,7 @@
         transition: all 0.3s ease;
     }
 </style>
+@endpush
 
 @section('content')
 <div class="container-fluid py-4">
@@ -312,83 +321,165 @@
                 </div>
             </div>
 
-            {{-- ============ SECTION 3 : AFFECTATION INITIALE (OPTIONNEL) ============ --}}
+            {{-- ============ SECTION 3 : AFFECTATION INITIALE ============ --}}
+            @php
+                $groupesRangs = [
+                    'Direction générale' => ['PDG', 'DG', 'DGA'],
+                    'Direction'          => ['DIRECTEUR', 'DIRECTEUR_ADJOINT'],
+                    'Encadrement'        => ['CHEF_DEPARTEMENT', 'CHEF_SERVICE', 'RESPONSABLE', 'SUPERVISEUR'],
+                ];
+                $codesGroupes = collect($groupesRangs)->flatten()->all();
+                $typeRang = fn ($code) => match (true) {
+                    in_array($code, ['PDG', 'DG', 'DGA'], true) => 'direction_generale',
+                    in_array($code, ['DIRECTEUR', 'DIRECTEUR_ADJOINT'], true) => 'directeur',
+                    $code === 'CHEF_DEPARTEMENT' => 'chef_departement',
+                    default => 'collaborateur',
+                };
+            @endphp
             <div class="card card-rh-section">
                 <div class="card-header rh-card-header">
                     <h6>
                         <i class="bx bx-buildings"></i>
                         Affectation initiale
-                        <span class="badge bg-secondary-subtle text-secondary ms-2 fs-8">Optionnel</span>
                     </h6>
                 </div>
                 <div class="card-body p-4">
                     <p class="text-muted fs-7 mb-3">
-                        <i class="bx bx-info-circle"></i>
-                        Ces informations peuvent être complétées plus tard depuis la fiche de l'agent.
-                        <strong>Astuce :</strong> si la catégorie correspond à un poste existant (ex: PDG, DG),
-                        le poste est automatiquement sélectionné.
+                        La direction filtre les départements, le département filtre les postes.
+                        Le supérieur hiérarchique est proposé automatiquement : chef du département,
+                        sinon directeur de la direction, sinon Directeur Général. Vous pouvez le modifier.
                     </p>
+
                     <div class="row g-3">
 
-                        {{-- Catégorie --}}
-                        <div class="col-md-4">
-                            <label class="form-label form-label-custom">Catégorie hiérarchique</label>
-                            <select name="rang_hierarchique_id" id="rang_hierarchique_id" class="form-select">
-                                <option value="">-- Non définie --</option>
-                                @foreach ($rangs as $rang)
-                                    <option value="{{ $rang->id }}"
-                                        data-libelle="{{ strtoupper(trim($rang->libelle)) }}"
-                                        @selected(old('rang_hierarchique_id') == $rang->id)>
-                                        {{ $rang->libelle }}
-                                    </option>
+                        {{-- Catégorie : détermine la fonction (directeur, chef de département…) --}}
+                        <div class="col-md-6">
+                            <label class="form-label form-label-custom" for="rang_hierarchique_id">Catégorie hiérarchique</label>
+                            <select name="rang_hierarchique_id" id="rang_hierarchique_id"
+                                class="form-select @error('rang_hierarchique_id') is-invalid @enderror">
+                                <option value="" data-type="collaborateur">-- Non définie --</option>
+                                @foreach ($groupesRangs as $groupe => $codes)
+                                    <optgroup label="{{ $groupe }}">
+                                        @foreach ($rangs->whereIn('code', $codes) as $rang)
+                                            <option value="{{ $rang->id }}" data-code="{{ $rang->code }}"
+                                                data-type="{{ $typeRang($rang->code) }}"
+                                                data-libelle="{{ strtoupper(trim($rang->libelle)) }}"
+                                                @selected(old('rang_hierarchique_id') == $rang->id)>
+                                                {{ $rang->libelle }}
+                                            </option>
+                                        @endforeach
+                                    </optgroup>
                                 @endforeach
+                                <optgroup label="Collaborateurs">
+                                    @foreach ($rangs->whereNotIn('code', $codesGroupes) as $rang)
+                                        <option value="{{ $rang->id }}" data-code="{{ $rang->code }}"
+                                            data-type="collaborateur"
+                                            data-libelle="{{ strtoupper(trim($rang->libelle)) }}"
+                                            @selected(old('rang_hierarchique_id') == $rang->id)>
+                                            {{ $rang->libelle }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
                             </select>
+                            @error('rang_hierarchique_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        {{-- Fonction déduite de la catégorie --}}
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div id="fonction_info" class="fonction-info w-100">
+                                <span class="text-muted small">Fonction :</span>
+                                <strong id="fonction_libelle">Collaborateur</strong>
+                            </div>
                         </div>
 
                         {{-- Direction --}}
                         <div class="col-md-4">
-                            <label class="form-label form-label-custom">Direction</label>
-                            <select name="direction_id" class="form-select">
-                                <option value="">-- Non définie --</option>
+                            <label class="form-label form-label-custom" for="direction_id">
+                                Direction <span class="text-danger d-none" id="direction_requise">*</span>
+                            </label>
+                            <select name="direction_id" id="direction_id"
+                                class="form-select @error('direction_id') is-invalid @enderror">
+                                <option value="">-- Choisir --</option>
                                 @foreach ($directions as $d)
                                     <option value="{{ $d->id }}" @selected(old('direction_id') == $d->id)>
                                         {{ $d->libelle }}
                                     </option>
                                 @endforeach
                             </select>
+                            @error('direction_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        {{-- Poste --}}
+                        {{-- Département (filtré par la direction) --}}
+                        <div class="col-md-4" id="departement_wrap">
+                            <label class="form-label form-label-custom" for="departement_id">
+                                Département <span class="text-danger d-none" id="departement_requis">*</span>
+                            </label>
+                            <select name="departement_id" id="departement_id"
+                                class="form-select @error('departement_id') is-invalid @enderror">
+                                <option value="">-- Choisir une direction d'abord --</option>
+                                @foreach ($departements as $dep)
+                                    <option value="{{ $dep->id }}" data-direction="{{ $dep->direction_id }}"
+                                        @selected(old('departement_id') == $dep->id)>
+                                        {{ $dep->libelle }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('departement_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        {{-- Poste (filtré par le département, sinon par la direction) --}}
                         <div class="col-md-4">
-                            <label class="form-label form-label-custom">
+                            <label class="form-label form-label-custom" for="poste_id">
                                 Poste
                                 <span class="text-success small" id="poste_auto_hint" style="display:none;">
-                                    <i class="bx bx-check-circle"></i> Auto-sélectionné
+                                    <i class="bx bx-check-circle"></i> sélectionné d'après la catégorie
                                 </span>
                             </label>
-                            <select name="poste_id" id="poste_id" class="form-select">
+                            <select name="poste_id" id="poste_id"
+                                class="form-select @error('poste_id') is-invalid @enderror">
                                 <option value="">-- Non défini --</option>
                                 @foreach ($postes as $p)
                                     <option value="{{ $p->id }}"
+                                        data-departement="{{ $p->departement_id }}"
+                                        data-direction="{{ $p->direction_id ?: $p->departement?->direction_id }}"
                                         data-libelle="{{ strtoupper(trim($p->libelle)) }}"
                                         @selected(old('poste_id') == $p->id)>
                                         {{ $p->libelle }}
                                     </option>
                                 @endforeach
                             </select>
+                            @error('poste_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        {{-- Supérieur --}}
-                        <div class="col-md-6">
-                            <label class="form-label form-label-custom">Supérieur hiérarchique</label>
-                            <select name="superieur_id" class="form-select">
-                                <option value="">-- Aucun --</option>
+                        {{-- Supérieur hiérarchique (proposé, modifiable) --}}
+                        <div class="col-md-8">
+                            <label class="form-label form-label-custom" for="superieur_id">Supérieur hiérarchique</label>
+                            <select name="superieur_id" id="superieur_id"
+                                class="form-select @error('superieur_id') is-invalid @enderror">
+                                <option value="">-- Proposé automatiquement --</option>
                                 @foreach ($superieurs as $s)
                                     <option value="{{ $s->id }}" @selected(old('superieur_id') == $s->id)>
-                                        {{ $s->nom }} {{ $s->prenom }} ({{ $s->matricule }})
+                                        {{ $s->nom }} {{ $s->prenom }} ({{ $s->matricule }}){{ $s->affectationActuelle?->poste ? ' — ' . $s->affectationActuelle->poste->libelle : '' }}
                                     </option>
                                 @endforeach
                             </select>
+                            <div class="form-text" id="superieur_raison"></div>
+                            @error('superieur_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
+                        {{-- Prise de fonction d'un chef de département / directeur --}}
+                        <div class="col-12 d-none" id="responsable_bloc">
+                            <div class="alert alert-light border mb-0">
+                                <div id="responsable_actuel" class="mb-2"></div>
+                                <div class="form-check">
+                                    <input type="hidden" name="rattacher_equipe" value="0">
+                                    <input class="form-check-input" type="checkbox" name="rattacher_equipe" value="1"
+                                        id="rattacher_equipe" @checked(old('rattacher_equipe'))>
+                                    <label class="form-check-label" for="rattacher_equipe" id="rattacher_equipe_label">
+                                        Rattacher l'équipe à ce nouvel agent
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -409,7 +500,7 @@
 </div>
 @endsection
 
-{{-- @push('scripts') --}}
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -421,7 +512,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const dateEmbauche = document.querySelector('input[name="date_embauche"]');
     const essaiDebut   = document.querySelector('input[name="periode_essai_debut"]');
     const essaiFin     = document.querySelector('input[name="periode_essai_fin"]');
-    const direction    = document.querySelector('input[name="direction_id"]');
 
     function toggleDateFin() {
         if (!typeContrat || !dateFin) return;
@@ -484,69 +574,189 @@ document.addEventListener('DOMContentLoaded', function () {
     toggleLieuAutre();
 
     // ============================================================
-    // 3. AUTO-SÉLECTION DU POSTE selon la CATÉGORIE
+    // 3. AFFECTATION : catégorie → direction → département → poste → supérieur
     // ============================================================
-    const rangSelect  = document.getElementById('rang_hierarchique_id');
-    const posteSelect = document.getElementById('poste_id');
-    const posteHint   = document.getElementById('poste_auto_hint');
+    const rangSelect     = document.getElementById('rang_hierarchique_id');
+    const directionSel   = document.getElementById('direction_id');
+    const departementSel = document.getElementById('departement_id');
+    const departementWrap = document.getElementById('departement_wrap');
+    const posteSelect    = document.getElementById('poste_id');
+    const posteHint      = document.getElementById('poste_auto_hint');
+    const superieurSel   = document.getElementById('superieur_id');
+    const superieurRaison = document.getElementById('superieur_raison');
+    const fonctionLibelle = document.getElementById('fonction_libelle');
+    const responsableBloc = document.getElementById('responsable_bloc');
+    const responsableActuel = document.getElementById('responsable_actuel');
+    const rattacherLabel = document.getElementById('rattacher_equipe_label');
+    const directionGeneraleId = @json($directionGeneraleId);
+    const urlHierarchie = @json(route('nouvel_agent.hierarchie'));
 
-    function autoSelectPosteFromRang() {
-        if (!rangSelect || !posteSelect) return;
+    // Le supérieur a-t-il été choisi à la main ? (on ne l'écrase plus)
+    let superieurManuel = !!superieurSel.value;
+    superieurSel.addEventListener('change', () => { superieurManuel = !!superieurSel.value; });
 
-        //verifie si le rang est renseigné et si c'est PDG ou DG ou PDA 
-        if (!rangSelect.value) {
-            posteHint && (posteHint.style.display = 'none');
-            return;
+    const LIBELLES_FONCTION = {
+        direction_generale: 'Direction générale',
+        directeur: 'Directeur — dirige une direction',
+        chef_departement: 'Chef de département — dirige un département',
+        collaborateur: 'Collaborateur',
+    };
+
+    function rangChoisi() {
+        const opt = rangSelect.options[rangSelect.selectedIndex];
+        return { code: opt?.dataset.code || '', type: opt?.dataset.type || 'collaborateur', libelle: opt?.dataset.libelle || '' };
+    }
+
+    function filtrerOptions(select, attribut, valeur, placeholder) {
+        let selectionValide = false;
+        for (const opt of select.options) {
+            if (!opt.value) {
+                if (placeholder) opt.textContent = placeholder;
+                continue;
+            }
+            const visible = !valeur || opt.dataset[attribut] === String(valeur);
+            opt.hidden = !visible;
+            opt.disabled = !visible;
+            if (visible && opt.selected) selectionValide = true;
         }
-        
-        if(rangSelect.value == 11 || rangSelect.value == 12 || rangSelect.value == 13){
-            alert(rangSelect.value);
+        if (!selectionValide) select.value = '';
+    }
 
-            //disable le select poste
-            direction.disabled = true;
-            // posteHint && (posteHint.style.display = 'none');
+    function appliquerFonction() {
+        const { type } = rangChoisi();
+        fonctionLibelle.textContent = LIBELLES_FONCTION[type];
 
-
-        }
-       
-        const rangOption  = rangSelect.options[rangSelect.selectedIndex];
-        const rangLibelle = (rangOption?.dataset.libelle || '').trim().toUpperCase();
-
-        // alert(rangOption?.dataset.libelle);
-        if (!rangLibelle) {
-            posteHint && (posteHint.style.display = 'none');
-            return;
+        // Direction générale : direction fixée d'office
+        if (type === 'direction_generale' && directionGeneraleId) {
+            directionSel.value = directionGeneraleId;
         }
 
-        // Chercher un poste dont le libellé correspond exactement
-        let match = null;
+        // Un directeur dirige toute la direction : pas de département
+        const sansDepartement = type === 'directeur';
+        departementWrap.classList.toggle('d-none', sansDepartement);
+        if (sansDepartement) departementSel.value = '';
+
+        document.getElementById('direction_requise').classList.toggle('d-none', !['directeur', 'chef_departement'].includes(type));
+        document.getElementById('departement_requis').classList.toggle('d-none', type !== 'chef_departement');
+        directionSel.required = ['directeur', 'chef_departement'].includes(type);
+        departementSel.required = type === 'chef_departement';
+    }
+
+    function filtrerDepartements() {
+        filtrerOptions(departementSel, 'direction', directionSel.value,
+            directionSel.value ? '-- Choisir --' : "-- Choisir une direction d'abord --");
+    }
+
+    function filtrerPostes() {
+        if (departementSel.value) {
+            filtrerOptions(posteSelect, 'departement', departementSel.value);
+        } else {
+            filtrerOptions(posteSelect, 'direction', directionSel.value);
+        }
+    }
+
+    // Poste dont le libellé correspond à la catégorie (ex. « Directeur Général »)
+    function posteDepuisCategorie() {
+        const { libelle } = rangChoisi();
+        posteHint.style.display = 'none';
+        if (!libelle || posteSelect.value) return;
+
         for (const opt of posteSelect.options) {
-            const posteLibelle = (opt.dataset.libelle || '').trim().toUpperCase();
-            if (posteLibelle && posteLibelle === rangLibelle) {
-                match = opt;
+            if (!opt.disabled && opt.dataset.libelle && opt.dataset.libelle === libelle) {
+                posteSelect.value = opt.value;
+                posteHint.style.display = 'inline';
                 break;
             }
         }
+    }
 
-        if (match) {
-            posteSelect.value = match.value;
-            posteSelect.classList.add('select-auto-filled');
-            if (posteHint) posteHint.style.display = 'inline';
+    let requeteEnCours = null;
+    async function proposerSuperieur() {
+        const params = new URLSearchParams({
+            direction_id: directionSel.value || '',
+            departement_id: departementSel.value || '',
+            rang_hierarchique_id: rangSelect.value || '',
+        });
 
-            setTimeout(() => {
-                posteSelect.classList.remove('select-auto-filled');
-            }, 1500);
-        } else {
-            posteHint && (posteHint.style.display = 'none');
+        if (requeteEnCours) requeteEnCours.abort();
+        requeteEnCours = new AbortController();
+
+        let data;
+        try {
+            const reponse = await fetch(urlHierarchie + '?' + params, {
+                headers: { 'Accept': 'application/json' },
+                signal: requeteEnCours.signal,
+            });
+            if (!reponse.ok) return;
+            data = await reponse.json();
+        } catch (e) {
+            return;
         }
+
+        // Supérieur conseillé
+        if (data.superieur) {
+            superieurRaison.textContent = 'Proposé : ' + data.superieur.nom + ' (' + data.superieur.matricule + ') — ' + data.raison + '.';
+            if (!superieurManuel) superieurSel.value = data.superieur.id;
+        } else {
+            superieurRaison.textContent = data.raison;
+            if (!superieurManuel) superieurSel.value = '';
+        }
+
+        // Prise de tête d'un département ou d'une direction
+        const estResponsable = ['chef_departement', 'directeur'].includes(data.type) && rangChoisi().code !== 'DIRECTEUR_ADJOINT';
+        const perimetre = data.type === 'directeur' ? 'la direction' : 'le département';
+        const duPerimetre = data.type === 'directeur' ? 'de la direction' : 'du département';
+        const perimetreChoisi = data.type === 'directeur' ? directionSel.value : departementSel.value;
+
+        if (!estResponsable || !perimetreChoisi) {
+            responsableBloc.classList.add('d-none');
+            return;
+        }
+
+        responsableBloc.classList.remove('d-none');
+        responsableActuel.textContent = data.responsable_actuel
+            ? 'Responsable actuel ' + duPerimetre + ' : ' + data.responsable_actuel.nom + ' (' + data.responsable_actuel.matricule + '). Pensez à mettre à jour son affectation s\'il est remplacé.'
+            : 'Aucun responsable enregistré pour ' + perimetre + '.';
+
+        rattacherLabel.textContent = data.equipe > 0
+            ? 'Faire de ce nouvel agent le supérieur des ' + data.equipe + ' collaborateur(s) ' + duPerimetre
+            : 'Aucun collaborateur à rattacher pour l\'instant';
+        document.getElementById('rattacher_equipe').disabled = data.equipe === 0;
     }
 
-    rangSelect?.addEventListener('change', autoSelectPosteFromRang);
+    rangSelect.addEventListener('change', () => {
+        appliquerFonction();
+        filtrerDepartements();
+        filtrerPostes();
+        posteDepuisCategorie();
+        proposerSuperieur();
+    });
 
-    // Restauration au chargement (old values)
-    if (rangSelect?.value) {
-        autoSelectPosteFromRang();
-    }
+    directionSel.addEventListener('change', () => {
+        filtrerDepartements();
+        filtrerPostes();
+        posteDepuisCategorie();
+        proposerSuperieur();
+    });
+
+    departementSel.addEventListener('change', () => {
+        // Le département impose sa direction
+        const dep = departementSel.options[departementSel.selectedIndex];
+        if (dep?.dataset.direction && directionSel.value !== dep.dataset.direction) {
+            directionSel.value = dep.dataset.direction;
+        }
+        filtrerPostes();
+        posteDepuisCategorie();
+        proposerSuperieur();
+    });
+
+    posteSelect.addEventListener('change', () => { posteHint.style.display = 'none'; });
+
+    // État initial (y compris après une erreur de validation)
+    appliquerFonction();
+    filtrerDepartements();
+    filtrerPostes();
+    proposerSuperieur();
 });
 </script>
-{{-- @endpush --}}
+@endpush

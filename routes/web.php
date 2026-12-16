@@ -3,6 +3,9 @@
 use App\Http\Controllers\ActualiteController;
 use App\Http\Controllers\Admin\BarometreAdminController;
 use App\Http\Controllers\Admin\CongeAdminController;
+use App\Http\Controllers\Admin\CongeCalendrierController;
+use App\Http\Controllers\Admin\Evaluation\CampagneController as EvalCampagneController;
+use App\Http\Controllers\Admin\Evaluation\ParametreController as EvalParametreController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisteredAgentController;
@@ -13,11 +16,13 @@ use App\Http\Controllers\ConflitsCampagneController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandeCongeController;
+use App\Http\Controllers\DemandeCongePdfController;
 use App\Http\Controllers\DemandeRhController;
 use App\Http\Controllers\DocumentRHController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PushAbonnementController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\OrganigrammeController;
 use App\Http\Controllers\ParametrageController;
@@ -56,8 +61,8 @@ require __DIR__ . '/auth.php';
 |==========================================================================
 */
 
-// Route::get('/', fn() => view('welcome'))->name('accueil');
-Route::get('/', fn() => view('404'))->name('accueil');
+Route::get('/', fn() => view('welcome'))->name('accueil');
+// Route::get('/', fn() => view('404'))->name('accueil');
 Route::get('/404', fn() => view('404'))->name('404');
 
 Route::get('/qui-sommes-nous',         [OnboardingController::class, 'quiSommesNous'])->name('qui-sommes-nous');
@@ -82,27 +87,12 @@ Route::prefix('documents')->name('documents.')->group(function () {
 Route::get('/NouvelArrivant', [DocumentRHController::class, 'nouvelleArrivant'])->name('NouvelArrivant');
 
 
+// Coffre-fort personnel de l'agent (documents RH)
 Route::middleware('auth')->prefix('coffreAgent')->name('coffre.agent.')->group(function () {
-    Route::get('/coffre',                              [DocumentRHController::class, 'coffreAgent'])->name('coffre');
-    Route::get('/coffre/{document}',                   [DocumentRHController::class, 'showDocument'])->name('coffre.show');
-    Route::get('/coffre/{document}/download',          [DocumentRHController::class, 'downloadDocument'])->name('coffre.download');
-    Route::get('/coffre/print/all',                    [DocumentRHController::class, 'printAllDocuments'])->name('coffre.print');
+    Route::get('/coffre',                     [DocumentRHController::class, 'coffreAgent'])->name('coffre');
+    Route::get('/coffre/{document}',          [DocumentRHController::class, 'showDocument'])->name('coffre.show')->whereNumber('document');
+    Route::get('/coffre/{document}/download', [DocumentRHController::class, 'downloadDocument'])->name('coffre.download')->whereNumber('document');
 });
-
-// ============================================================
-// ADMIN — Coffre-fort global
-// ============================================================
-Route::middleware(['auth', 'role:rh|admin'])
-    ->prefix('admin/coffre')
-    ->name('admin.coffre.')
-    ->controller(DocumentRHController::class)
-    ->group(function () {
-        Route::get('/',                            'adminCoffre')->name('index');
-        Route::get('/agent/{agent}',               'adminCoffreAgent')->name('agent');
-        Route::get('/{document}',                  'adminShowDocument')->name('show');
-        Route::get('/{document}/download',         'adminDownloadDocument')->name('download');
-        Route::delete('/{document}',               'adminDestroyDocument')->name('destroy');
-    });
 
 
 /*
@@ -125,8 +115,8 @@ Route::middleware('guest')->prefix('register')->name('register.')->group(functio
     Route::post('/compte', [RegisteredAgentController::class, 'store'])->name('account.store');
 });
 
-// Alias de compatibilité (ancienne URL "/register" utilisée en Breeze)
-Route::middleware('guest')->get('register', [RegisteredAgentController::class, 'create'])->name('register.legacy');
+// URL courte "/register" (l'inscription Breeze est désactivée dans auth.php)
+Route::middleware('guest')->get('register', [RegisteredAgentController::class, 'create'])->name('register');
 
 Route::get('/mot-de-passe-oublie', [PasswordController::class, 'showForgotForm'])->name('password.request');
 /*
@@ -162,12 +152,8 @@ Route::middleware('auth')
 */
 
 Route::middleware(['auth', 'verified', 'agent.onboarded'])->group(function () {
-    // Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-  Route::get('/dashboard', fn() => view('404'))->name('dashboard');
-
-    // Route::get('/home',      [HomeController::class, 'index'])->name('home');
-    Route::get('/home', fn() => view('404'))->name('home');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/home',      [HomeController::class, 'index'])->name('home');
     Route::get('/documents/code-deontologie', [OnboardingController::class, 'consulterDeontologie'])->name('codeDeontologie');
 });
 
@@ -188,7 +174,6 @@ Route::middleware('auth')->group(function () {
     Route::prefix('profile')->name('profile.')->group(function () {
         Route::get('/',    [ProfileController::class, 'edit'])->name('edit');
         Route::patch('/',  [ProfileController::class, 'update'])->name('update');
-        Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
     });
 
     /*
@@ -196,17 +181,23 @@ Route::middleware('auth')->group(function () {
     | E.2 — Agents (espace agent connecté)
     |----------------------------------------------------------------------
     */
-    Route::get('/nouvel-agent',   [AgentController::class, 'create'])->name('nouvel_agent');
-    Route::get('/agents',         [AgentController::class, 'listeAgents'])->name('list_agents');
+    // Ma fiche (self-service)
     Route::get('/ma-fiche-agent', [AgentController::class, 'afficheFicheAgent'])->name('ficheAgent');
-    Route::get('/envoi-mail-test', [AgentController::class, 'testEnvoiMail'])->name('testEnvoiMail');
-    Route::put('/agents/{agent}/update-photo', [AgentController::class, 'updatePhoto'])->name('agents.update_photo');
-    Route::put('/agents/{agent}',              [AgentController::class, 'update'])->name('agents.update');
 
-    // routes/web.php
-    // Route::get('/agents', [AgentController::class, 'listeAgents'])->name('list_agents');
-    // Route::get('/agents/nouveau', [AgentController::class, 'create'])->name('nouvel_agent');
-    Route::get('/agents/{agent}', [AgentController::class, 'show'])->name('admins.agents.show');
+    // Mise à jour de sa propre fiche / photo (contrôle propriétaire ou RH dans le contrôleur)
+    Route::put('/agents/{agent}/update-photo', [AgentController::class, 'updatePhoto'])->name('agents.update_photo')->whereNumber('agent');
+    Route::put('/agents/{agent}',              [AgentController::class, 'update'])->name('agents.update')->whereNumber('agent');
+
+    // Gestion des agents : RH / administrateur uniquement
+    Route::middleware('role:rh|admin')->group(function () {
+        Route::get('/nouvel-agent',    [AgentController::class, 'create'])->name('nouvel_agent');
+        Route::get('/nouvel-agent/hierarchie', [AgentController::class, 'hierarchieProposee'])->name('nouvel_agent.hierarchie');
+        Route::get('/agents',          [AgentController::class, 'listeAgents'])->name('list_agents');
+        Route::get('/envoi-mail-test', [AgentController::class, 'testEnvoiMail'])->name('testEnvoiMail');
+    });
+
+    // Fiche d'un agent : RH, son N+1 ou lui-même (contrôlé dans AgentController::show)
+    Route::get('/agents/{agent}', [AgentController::class, 'show'])->name('admins.agents.show')->whereNumber('agent');
 
     /*
     |----------------------------------------------------------------------
@@ -214,17 +205,17 @@ Route::middleware('auth')->group(function () {
     |----------------------------------------------------------------------
     */
     Route::get('/annuaire',             [DashboardController::class, 'annuaire'])->name('agents.annuaire');
-    Route::get('/agents/{agent}/fiche', [DashboardController::class, 'fichePublique'])->name('agents.fiche');
+    Route::get('/agents/{agent}/fiche', [DashboardController::class, 'fichePublique'])->name('agents.fiche')->whereNumber('agent');
 
     /*
     |----------------------------------------------------------------------
     | E.4 — Mes demandes RH
-    | ⚠️ "pieces/{uuid}/download" et "details/{uuid}" AVANT "/{uuid}"
+    | "pieces/{uuid}/download" et "details/{uuid}" AVANT "/{uuid}"
     |----------------------------------------------------------------------
     */
     Route::prefix('mes-demandes-rh')->name('mes-demandes-rh.')->controller(DemandeRhController::class)->group(function () {
         Route::get('/',                         'index')->name('index');
-        Route::get('/liste-demandes',           'liste_demandes_RhV2')->name('liste-demandes');
+        Route::get('/liste-demandes',           'liste_demandes_RhV2')->name('liste-demandes')->middleware('role:rh|admin');
         Route::get('/create',                   'create')->name('create');
         Route::post('/',                        'store')->name('store');
         Route::get('/pieces/{uuid}/download',   'downloadPieceJointe')->name('pieces.download');
@@ -234,23 +225,10 @@ Route::middleware('auth')->group(function () {
 
     /*
     |----------------------------------------------------------------------
-    | E.5 — Mes congés
-    | ⚠️ Statiques AVANT /{demande}
-    |----------------------------------------------------------------------
-    */
-    Route::prefix('conges')->name('conges.')->controller(DemandeCongeController::class)->group(function () {
-        Route::get('/',                    'index')->name('index');
-        Route::get('/nouvelle',            'create')->name('create');
-        Route::post('/',                   'store')->name('store');
-        Route::get('/{demande}/modifier',  'edit')->name('edit');
-        Route::put('/{demande}',           'update')->name('update');
-        Route::patch('/{demande}/annuler', 'annuler')->name('annuler');
-        Route::get('/{demande}',           'show')->name('show');
-    });
-
-    /*
-    |----------------------------------------------------------------------
-    | E.6 — Validation N+1 (manager)
+    | E.5 — Validation N+1 (manager)
+    | Déclarée AVANT "conges/{demande}", sinon "validation-n1" est pris
+    | pour un identifiant de demande (erreur 404).
+    | Le contrôle "suis-je le N+1 du demandeur ?" est fait par DemandeCongePolicy.
     |----------------------------------------------------------------------
     */
     Route::prefix('conges/validation-n1')
@@ -258,10 +236,28 @@ Route::middleware('auth')->group(function () {
         ->controller(ValidationN1Controller::class)
         ->group(function () {
             Route::get('/',                    'index')->name('index');
-            Route::get('/{demande}',           'show')->name('show');
-            Route::patch('/{demande}/valider', 'valider')->name('valider');
-            Route::patch('/{demande}/rejeter', 'rejeter')->name('rejeter');
+            Route::get('/{demande}',           'show')->name('show')->whereNumber('demande');
+            Route::patch('/{demande}/valider', 'valider')->name('valider')->whereNumber('demande');
+            Route::patch('/{demande}/rejeter', 'rejeter')->name('rejeter')->whereNumber('demande');
         });
+
+    /*
+    |----------------------------------------------------------------------
+    | E.6 — Mes congés
+    |----------------------------------------------------------------------
+    */
+    // Fiche PDF d'une demande validée (N+1 + RH) : demandeur, N+1, RH (contrôle dans DemandeCongePolicy::telechargerPdf)
+    Route::get('/conges/{demande}/pdf', DemandeCongePdfController::class)->name('conges.pdf')->whereNumber('demande');
+
+    Route::prefix('conges')->name('conges.')->controller(DemandeCongeController::class)->group(function () {
+        Route::get('/',                    'index')->name('index');
+        Route::get('/nouvelle',            'create')->name('create');
+        Route::post('/',                   'store')->name('store');
+        Route::get('/{demande}/modifier',  'edit')->name('edit')->whereNumber('demande');
+        Route::put('/{demande}',           'update')->name('update')->whereNumber('demande');
+        Route::patch('/{demande}/annuler', 'annuler')->name('annuler')->whereNumber('demande');
+        Route::get('/{demande}',           'show')->name('show')->whereNumber('demande');
+    });
 
     /*
     |----------------------------------------------------------------------
@@ -272,7 +268,7 @@ Route::middleware('auth')->group(function () {
         ->name('conges.mon-equipe.')
         ->controller(CongeAdminController::class)
         ->group(function () {
-            Route::get('/liste',                  'indexEquipes')->name('liste');
+            Route::get('/liste',                  'monEquipes')->name('liste');
             Route::get('/indexEquipes',           'monEquipes')->name('index');
             Route::get('/mon-equipe/organigramme', 'organigramme')->name('organigramme');
             Route::get('/mon-equipe/export/csv',  'exportCsv')->name('export.csv');
@@ -293,18 +289,9 @@ Route::middleware('auth')->group(function () {
     /*
     |----------------------------------------------------------------------
     | E.9 — Conflits d'intérêts (agent)
-    | ⚠️ Statiques AVANT /{declaration}
+    | Statiques AVANT /{declaration}
     |----------------------------------------------------------------------
     */
-
-    // routes/web.php
-    // Route::middleware(['auth', 'role:rh|admin'])
-    //     ->get('/admin/conflits-interets/export-pdf', [ConflitInteretAdminController2::class, 'exportPdf'])
-    //     ->name('admin.conflits.export.pdf');
-
-    Route::middleware(['auth', 'role:rh|admin'])
-        ->get('/admin/conflits-interets/export-pdf', [ConflitInteretAdminController2::class, 'exportPdf'])
-        ->name('admin.conflits.export.pdf');
 
     Route::prefix('conflits')->name('conflits.')->controller(ConflitInteretController::class)->group(function () {
         Route::get('/',        'index')->name('index');
@@ -312,7 +299,7 @@ Route::middleware('auth')->group(function () {
 
         // Auto
         Route::get('/auto/create',  'createAuto')->name('auto.create');
-        Route::post('/auto/store',  'storeAuto')->name('store');
+        Route::post('/store',       'storeAuto')->name('store');      // ancien nom, encore utilisé par certaines vues
         Route::post('/auto/store',  'storeAuto')->name('storeAuto');
         Route::put('/auto/{declaration}/complete-honneur', 'completeHonneur')->name('auto.complete.honneur');
 
@@ -333,7 +320,7 @@ Route::middleware('auth')->group(function () {
     /*
     |----------------------------------------------------------------------
     | E.10 — Actualités
-    | ⚠️ Routes statiques ("create") AVANT /{actualite}
+    | Routes statiques ("create") AVANT /{actualite}
     |----------------------------------------------------------------------
     */
     Route::prefix('actualites')->name('actualites.')->controller(ActualiteController::class)->group(function () {
@@ -363,23 +350,21 @@ Route::middleware('auth')->group(function () {
     |----------------------------------------------------------------------
     */
     Route::prefix('demandes-rh')->name('demandes-rh.')->controller(DemandeRhController::class)->group(function () {
-        Route::patch('/{demande}/prise-en-charge',       'priseEnCharge')->name('prise-en-charge');
-        Route::patch('/{demande}/mettre-en-cours',       'mettreEnCours')->name('mettre-en-cours');
-        Route::patch('/{demande}/demander-informations', 'demanderInformations')->name('demander-informations');
-        Route::patch('/{demande}/valider',               'valider')->name('valider');
-        Route::patch('/{demande}/rejeter',               'rejeter')->name('rejeter');
-        Route::patch('/{demande}/cloturer',              'cloturer')->name('cloturer');
-        Route::patch('/{demande}/affecter',              'affecter')->name('affecter');
-        Route::post('/{demande}/commentaire',            'commentaire')->name('commentaire');
-        Route::post('/{demande}/pieces',                 'ajouterPieceJointe')->name('pieces.store');
-    });
+        // Le collaborateur peut commenter sa propre demande (contrôle dans le contrôleur)
+        Route::post('/{demande}/commentaire', 'commentaire')->name('commentaire');
 
-    /*
-    |----------------------------------------------------------------------
-    | E.12 — Page statique demande de congés
-    |----------------------------------------------------------------------
-    */
-    Route::get('/demande-conges', fn() => view('pages.demande-conges'))->name('demande-conges');
+        // Traitement : RH / administrateur uniquement
+        Route::middleware('role:rh|admin')->group(function () {
+            Route::patch('/{demande}/prise-en-charge',       'priseEnCharge')->name('prise-en-charge');
+            Route::patch('/{demande}/mettre-en-cours',       'mettreEnCours')->name('mettre-en-cours');
+            Route::patch('/{demande}/demander-informations', 'demanderInformations')->name('demander-informations');
+            Route::patch('/{demande}/valider',               'valider')->name('valider');
+            Route::patch('/{demande}/rejeter',               'rejeter')->name('rejeter');
+            Route::patch('/{demande}/cloturer',              'cloturer')->name('cloturer');
+            Route::patch('/{demande}/affecter',              'affecter')->name('affecter');
+            Route::post('/{demande}/pieces',                 'ajouterPieceJointe')->name('pieces.store');
+        });
+    });
 });
 
 
@@ -397,11 +382,11 @@ Route::middleware(['auth', 'role:rh|admin'])
         /*
         |------------------------------------------------------------------
         | F.1 — Demandes RH (back-office)
-        | ⚠️ "/data" et "/pieces/..." AVANT "/{demande}"
+        | "/data" et "/pieces/..." AVANT "/{demande}"
         |------------------------------------------------------------------
         */
         Route::prefix('demandes-rh')->name('demandes-rh.')->controller(DemandeRhController::class)->group(function () {
-            Route::get('/',  'index')->name('liste');
+            Route::get('/',  'liste_demandes_RhV2')->name('liste');
             Route::get('/data', 'dataTableDemandesRh')->name('data');
             Route::get('/pieces/{uuid}/downloadAdmin', 'downloadPieceJointeAdmin')->name('pieces.downloadAdmin');
             Route::get('/{demande}', 'detailDemande')->name('show');
@@ -410,11 +395,13 @@ Route::middleware(['auth', 'role:rh|admin'])
         /*
         |------------------------------------------------------------------
         | F.2 — Congés (administration)
-        | ⚠️ "/soldes" AVANT "/{demande}"
+        | "/calendrier" et "/soldes" AVANT "/{demande}"
         |------------------------------------------------------------------
         */
         Route::prefix('conges')->name('conges.')->controller(CongeAdminController::class)->group(function () {
             Route::get('/',                    'index')->name('index');
+            Route::get('/calendrier',          [CongeCalendrierController::class, 'index'])->name('calendrier');
+            Route::get('/calendrier/evenements', [CongeCalendrierController::class, 'evenements'])->name('calendrier.evenements');
             Route::get('/soldes',              'soldes')->name('soldes');
             Route::patch('/soldes/{solde}',    'updateSolde')->name('soldes.update');
             Route::get('/{demande}',           'show')->name('show');
@@ -424,7 +411,45 @@ Route::middleware(['auth', 'role:rh|admin'])
 
         /*
         |------------------------------------------------------------------
-        | F.3 — Campagnes de conflits (⚠️ AVANT F.4 !)
+        | F.2 bis — Objectifs & Évaluation : paramètres et campagnes (lot 1)
+        |------------------------------------------------------------------
+        */
+        Route::prefix('evaluations')->name('evaluations.')->group(function () {
+            Route::controller(EvalParametreController::class)->prefix('parametres')->name('parametres.')->group(function () {
+                Route::get('/',                         'index')->name('index');
+                Route::put('/generaux',                 'updateParametres')->name('generaux');
+                Route::put('/dimensions',               'updateDimensions')->name('dimensions');
+                Route::put('/sous-dimensions',          'updateSousDimensions')->name('sous-dimensions');
+                Route::post('/sous-dimensions',         'storeSousDimension')->name('sous-dimensions.store');
+                Route::put('/bareme',                   'updateBareme')->name('bareme');
+                Route::put('/tranches',                 'updateTranches')->name('tranches');
+                Route::post('/axes',                    'storeAxe')->name('axes.store');
+                Route::put('/axes/{axe}',               'updateAxe')->name('axes.update');
+                Route::delete('/axes/{axe}',            'destroyAxe')->name('axes.destroy');
+                Route::put('/objectifs-imposes/{objectif}', 'updateObjectifImpose')->name('imposes.update');
+            });
+
+            Route::post('/campagnes/{campagne}/ouvrir',   [EvalCampagneController::class, 'ouvrir'])->name('campagnes.ouvrir');
+            Route::post('/campagnes/{campagne}/cloturer', [EvalCampagneController::class, 'cloturer'])->name('campagnes.cloturer');
+            Route::resource('campagnes', EvalCampagneController::class)->except([]);
+        });
+
+    });
+
+
+/*
+|==========================================================================
+| F bis. CONFORMITÉ — back-office (RH, admin, conformité)
+|==========================================================================
+*/
+
+Route::middleware(['auth', 'role:rh|admin|conformite'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        /*
+        |------------------------------------------------------------------
+        | F.3 — Campagnes de conflits (AVANT F.4 !)
         |------------------------------------------------------------------
         */
         Route::prefix('conflits-interets/campagnes')
@@ -442,15 +467,16 @@ Route::middleware(['auth', 'role:rh|admin'])
         /*
         |------------------------------------------------------------------
         | F.4 — Conflits d'intérêts (admin)
-        | ⚠️ Routes spécifiques AVANT "/{declaration}"
+        | Routes spécifiques AVANT "/{declaration}"
         |------------------------------------------------------------------
         */
         Route::prefix('conflits-interets')->name('conflits.')->controller(ConflitInteretAdminController2::class)->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::get('/export-pdf', 'exportPdf')->name('export.pdf');
 
-            // PDF (avant /{declaration})
-            Route::get('/{declaration}/accuse',      'accusePdf')->name('accuse.pdf');
-            Route::get('/{declaration}/declaration', 'declarationPdf')->name('declaration.pdf');
+            // PDF : mêmes documents que côté déclarant (accès RH/admin contrôlé par authorizeAccess)
+            Route::get('/{declaration}/accuse',      [ConflitInteretController::class, 'accusePdf'])->name('accuse.pdf');
+            Route::get('/{declaration}/declaration', [ConflitInteretController::class, 'declarationPdf'])->name('declaration.pdf');
 
             // Actions
             Route::patch('/{declaration}/valider', 'valider')->name('valider');
@@ -464,32 +490,23 @@ Route::middleware(['auth', 'role:rh|admin'])
 
 /*
 |==========================================================================
-| G. GESTION DES AGENTS (AUTH)
-|==========================================================================
-| ⚠️ Resource AVANT les routes manuelles /{agent} pour respecter l'ordre
-|    naturel (Laravel génère /agents/{agent} via le resource).
+| G. GESTION DES AGENTS (RH / ADMIN)
 |==========================================================================
 */
 
-Route::middleware('auth')
-    ->prefix('admins')
-    ->name('admins.')
-    ->group(function () {
+Route::middleware(['auth', 'role:rh|admin'])->prefix('admins')->name('admins.')->group(function () {
 
-        // Routes manuelles spécifiques AVANT le resource (au cas où)
-        Route::get('/agents/{id}/resume', [AgentController::class, 'resumetest'])->name('agents.resumetest');
+        Route::get('/agents/{id}/resume', [AgentController::class, 'resumetest'])->name('agents.resumetest')->whereNumber('id');
 
-        // Resource (CRUD standard sauf show)
-        Route::resource('agents', AgentController::class)
-            ->except(['show'])
-            ->names('agents');
+        // CRUD (la modification passe par la fenêtre "Modifier" de la fiche : pas de page "edit")
+        Route::resource('agents', AgentController::class)->except(['show', 'edit'])->names('agents');
 
-        // Show (ajouté après pour éviter le conflit avec resource)
-        Route::get('/agents/{agent}', [AgentController::class, 'show'])->name('agents.show');
+        Route::get('/agents/{agent}', [AgentController::class, 'show'])->name('agents.show')->whereNumber('agent');
 
         // Autres actions sur agent
         Route::put('/agents/{agent}/update-photo', [AgentController::class, 'updatePhotoAdmin'])->name('agents.update_photo');
         Route::post('/agents/{agent}/habiliter',   [AgentController::class, 'habiliter'])->name('agents.habiliter');
+        Route::post('/agents/roles',               [AgentController::class, 'donne_role'])->name('donne_role');
 
         // Carrières
         Route::get('/carrieres', [ParametrageController::class, 'carrieres'])->name('carrieres');
@@ -500,11 +517,11 @@ Route::middleware('auth')
 
 /*
 |==========================================================================
-| H. PARAMÉTRAGE (AUTH)
+| H. PARAMÉTRAGE (RH / ADMIN)
 |==========================================================================
 */
 
-Route::middleware('auth')
+Route::middleware(['auth', 'role:rh|admin'])
     ->prefix('parametres')
     ->name('parametres.')
     ->controller(ParametrageController::class)
@@ -588,7 +605,7 @@ Route::prefix('barometre')->name('barometre.')->group(function () {
 |==========================================================================
 | I. NOTIFICATIONS APPLICATIVES (AUTH)
 |==========================================================================
-| ⚠️ Routes statiques AVANT /{id}
+| Routes statiques AVANT /{id}
 */
 
 Route::middleware('auth')
@@ -599,6 +616,12 @@ Route::middleware('auth')
         Route::get('/',            'index')->name('index');
         Route::get('/resume',      'resume')->name('resume');
         Route::post('/tout-lire',  'toutLire')->name('tout-lire');
+
+        // Notifications push (navigateur) sur l'appareil de l'utilisateur
+        Route::post('/push',       [PushAbonnementController::class, 'store'])->name('push.abonner');
+        Route::delete('/push',     [PushAbonnementController::class, 'destroy'])->name('push.desabonner');
+        Route::post('/push/test',  [PushAbonnementController::class, 'test'])->name('push.test');
+
         Route::get('/{id}',        'lire')->name('lire');
         Route::delete('/{id}',     'supprimer')->name('supprimer');
     });
@@ -606,14 +629,14 @@ Route::middleware('auth')
 
 /*
 |==========================================================================
-| J. TECHNIQUES / DEBUG (⚠️ À SUPPRIMER EN PRODUCTION)
+| J. TECHNIQUES
 |==========================================================================
+| Les routes de test "/demo-jm" et "test/donne_role" (attribution de rôle
+| en GET, sans contrôle) ont été supprimées.
 */
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:rh|admin'])->group(function () {
     Route::get('/statistiques/demandes/agent', [DemandeRhController::class, 'statistiquesAgentParId2'])->name('agent.statistiques');
-    Route::get('/demo-jm',                     [DemandeRhController::class, 'dataTableDemandesRh']);
-    Route::get('test/donne_role',              [AgentController::class, 'donne_role'])->name('donne_role');
 
     // Test SMTP : envoie un email à l'utilisateur connecté (désactivé en production)
     Route::get('/test-mail', function () {

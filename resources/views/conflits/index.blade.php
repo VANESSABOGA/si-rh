@@ -313,7 +313,7 @@
                 style="background:#fff;border:1px solid var(--rh-border);border-radius:var(--rh-radius);overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.04);">
                 <table style="width:100%;margin:0;border-collapse:collapse;font-size:.85rem;">
                     <thead
-                        style="background:linear-gradient(90deg,#f8fafc 0%,#fff 100%);border-bottom:2px solid var(--rh-gold);">
+                        style="background:#f8fafc;border-bottom:2px solid var(--rh-gold);">
                         <tr>
                             <th
                                 style="color:var(--rh-primary);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;padding:.85rem 1rem;text-align:left;">

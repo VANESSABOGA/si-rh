@@ -29,7 +29,7 @@
         body {
             min-height: 100vh;
             margin: 0;
-            background: linear-gradient(135deg, #ffffff 0%, #e8f5ee 45%, #033f1f 100%);
+            background: #ffffff;
             background-attachment: fixed;
             font-family: 'Segoe UI', sans-serif;
         }
@@ -50,7 +50,7 @@
             background: #fff;
             border-radius: 30px;
             overflow: hidden;
-            box-shadow: 0 25px 70px rgba(0, 0, 0, .25);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
             align-items: stretch;
         }
 
@@ -58,7 +58,7 @@
         .left-side {
             flex: 0 0 380px;
             background:
-                linear-gradient(rgba(3, 63, 31, .78), rgba(3, 63, 31, .92)),
+                linear-gradient(rgba(3, 63, 31, .78), rgba(3, 63, 31, .78)),
                 url('{{ asset('assets/images/images-2.jpg') }}');
             background-size: cover;
             background-position: center;
@@ -324,7 +324,6 @@
         .rh-reg-btn:hover,
         .rh-reg-btn:focus-visible {
             background: #0b7a42;
-            transform: translateY(-2px);
             outline: none;
         }
 
@@ -439,7 +438,7 @@
             <div class="left-side d-none d-lg-flex">
                 <div>
                     <img src="{{ asset('assets/images/logo.png') }}" alt="YAKO AFRICA">
-                    <h1>Bienvenue 👋</h1>
+                    <h1>Bienvenue</h1>
                     <h3>Espace RH YAKO AFRICA</h3>
                     <p class="mt-4">
                         Votre plateforme digitale pour gérer vos informations professionnelles,

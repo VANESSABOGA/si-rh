@@ -26,10 +26,9 @@
             border-radius: var(--rh-radius);
             padding: 1.5rem 2rem;
             color: #fff;
-            background: radial-gradient(circle at 92% 0%, rgba(249, 178, 51, .25) 0, transparent 38%),
-                        linear-gradient(135deg, var(--rh-primary) 0%, var(--rh-primary-dark) 100%);
+            background: var(--rh-primary);
             border-bottom: 4px solid var(--rh-gold);
-            box-shadow: 0 10px 30px rgba(3, 63, 31, .12);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         }
         .ci-hero h1 { color: #fff; font-size: 1.25rem; font-weight: 700; margin: 0 0 .35rem; }
         .ci-hero p  { margin: 0; color: rgba(255, 255, 255, .82); font-size: .85rem; }
@@ -52,7 +51,7 @@
             content: ''; position: absolute; left: 0; top: 0; bottom: 0;
             width: 4px; background: var(--rh-muted);
         } */
-        .ci-kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15, 23, 42, .08); }
+        .ci-kpi:hover {box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
 
         .ci-kpi-icon {
             width: 42px; height: 42px; border-radius: 10px;
@@ -150,7 +149,7 @@
         }
         .ci-table { width: 100%; margin: 0; border-collapse: collapse; font-size: .85rem; }
         .ci-table thead {
-            background: linear-gradient(90deg, #f8fafc 0%, #fff 100%);
+            background: #f8fafc;
             border-bottom: 2px solid var(--rh-gold);
         }
         .ci-table thead th {
@@ -200,6 +199,15 @@
             display: inline-flex; align-items: center; gap: .25rem;
         }
         .ci-action-btn:hover { background: var(--rh-primary-dark); color: #fff; }
+        .ci-action-btn-outline {
+            background: #fff; color: var(--rh-primary);
+            border: 1px solid var(--rh-border);
+            font-weight: 600; font-size: .75rem;
+            padding: .32rem .6rem; border-radius: 8px;
+            text-decoration: none; transition: all .2s ease;
+            display: inline-flex; align-items: center; gap: .25rem;
+        }
+        .ci-action-btn-outline:hover { background: #f8fafc; color: var(--rh-primary-dark); }
 
         /* Empty state */
         .ci-empty {
@@ -481,6 +489,11 @@
                                 </td>
                                 <td>{{ $formaterDateHeure($d->created_at) }}</td>
                                 <td class="ci-no-print text-end">
+                                    @if ($d->statut === \App\Enums\StatutDemandeConge::VALIDEE_RH)
+                                        <a href="{{ route('conges.pdf', ['demande' => $d, 'modele' => 'formulaire']) }}" target="_blank" rel="noopener" class="ci-action-btn-outline me-1" title="Formulaire de demande (PDF)">
+                                            <i class="bx bxs-file-pdf"></i>
+                                        </a>
+                                    @endif
                                     <a href="{{ route('admin.conges.show', $d) }}" class="ci-action-btn">
                                         <i class="bx bx-show"></i> Voir
                                     </a>

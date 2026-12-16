@@ -8,11 +8,11 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f7f5;padding:30px 0;">
         <tr>
             <td align="center">
-                <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(3,63,31,.1);">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(16, 24, 40, .08);">
 
                     {{-- Header --}}
                     <tr>
-                        <td style="background:linear-gradient(135deg,#033f1f 0%,#012411 100%);padding:30px;text-align:center;">
+                        <td style="background:#033f1f;padding:30px;text-align:center;">
                             <h1 style="color:#F9B233;margin:0;font-size:22px;">YAKO AFRICA</h1>
                             <p style="color:#ffffff;margin:8px 0 0;font-size:14px;">Document signé électroniquement</p>
                         </td>

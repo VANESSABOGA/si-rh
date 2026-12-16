@@ -76,6 +76,7 @@
     $indexActuel = array_search($statut, $ordreEtapes);
 @endphp
 
+@push('styles')
 <style>
     :root {
         --yako-green: #033f1f;
@@ -92,11 +93,11 @@
 
     /* ---- En-tête ---- */
     .yako-banner {
-        background: linear-gradient(135deg, var(--yako-green) 0%, var(--yako-green-dark) 100%);
+        background: var(--yako-green);
         border-radius: var(--yako-radius);
         padding: 2rem;
         color: #fff;
-        box-shadow: 0 8px 25px rgba(3, 63, 31, .15);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
         position: relative;
         overflow: hidden;
     }
@@ -108,7 +109,7 @@
         top: -50px;
         width: 200px;
         height: 200px;
-        background: radial-gradient(circle, rgba(249, 178, 51, .18) 0%, transparent 70%);
+        background: transparent;
         border-radius: 50%;
         pointer-events: none;
     }
@@ -340,6 +341,7 @@
         color: #cbd5e1;
     }
 </style>
+@endpush
 @section('content')
     <div class="page-content py-3">
         <div class="container-fluid">
@@ -397,7 +399,7 @@
         ============================================================ --}}
             @if ($statut === 'infos_demandees')
                 <div class="alert border-0 shadow-sm rounded-3 mb-4"
-                    style="background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);">
+                    style="background: #FEF3C7;">
                     <div class="d-flex align-items-start gap-3">
                         <div class="d-flex align-items-center justify-content-center flex-shrink-0"
                             style="width: 48px; height: 48px; border-radius: 12px; background: rgba(146, 64, 14, .15); color: #92400E; font-size: 1.4rem;">
